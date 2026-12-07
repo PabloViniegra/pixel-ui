@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/marquee",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Content that scrolls in a seamless loop",
   "license": "MIT",
   "repository": {

@@ -1,5 +1,11 @@
 # @pablo-v/progress
 
+## 1.1.0
+
+### Minor Changes
+
+- 9d3187c: Add Stack, Grid and Container layout primitives; Heading, Text and Code typography; EmptyState; CopyButton; Marquee; ButtonGroup in `@pablo-v/button`; and CircularProgress in `@pablo-v/progress`.
+
 ## 1.0.3
 
 ### Patch Changes
