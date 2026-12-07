@@ -1,5 +1,11 @@
 # @pablo-v/marquee
 
+## 0.1.1
+
+### Patch Changes
+
+- af365a4: Make Marquee scroll through its full content before repeating so loops stay seamless.
+
 ## 0.1.0
 
 ### Minor Changes
