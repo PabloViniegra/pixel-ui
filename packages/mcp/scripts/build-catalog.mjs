@@ -3,7 +3,10 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  importedNames,
+  inlineIncludes,
   readApi,
+  readDoc,
   readExports,
   readManifest,
   readStyles,
@@ -99,15 +102,46 @@ durations, and override them on \`:root\` or any container to re-theme.
 ${read(join(packagesDir, 'tokens', 'src', 'tokens.css')).trim()}
 \`\`\``;
 
+const components = readdirSync(packagesDir).sort().flatMap(readComponent);
+
+const owner = new Map(components.flatMap((c) => c.exports.map((name) => [name, c.id])));
+
+function readPattern(file) {
+  const id = file.replace(/\.md$/, '');
+  const dir = join(here, '..', 'patterns');
+  const code = read(join(dir, `${id}.tsx`)).trim();
+  const used = importedNames(code, '@pablo-v/react').map((name) => {
+    const component = owner.get(name);
+    if (!component) throw new Error(`Pattern ${id} imports ${name}, which no component exports`);
+    return component;
+  });
+  return { id, ...readDoc(read(join(dir, file))), components: [...new Set(used)].sort(), code };
+}
+
+const guidesDir = join(here, '..', 'guides');
+const guide = (topic) => inlineIncludes(read(join(guidesDir, `${topic}.md`)), guidesDir).trim();
+
 const catalog = {
-  components: readdirSync(packagesDir).sort().flatMap(readComponent),
-  guides: { setup, design: read(join(root, 'DESIGN.md')).trim(), tokens },
+  components,
+  patterns: readdirSync(join(here, '..', 'patterns'))
+    .filter((file) => file.endsWith('.md'))
+    .sort()
+    .map(readPattern),
+  guides: {
+    setup,
+    design: read(join(root, 'DESIGN.md')).trim(),
+    tokens,
+    'react-hook-form': guide('react-hook-form'),
+    'tanstack-table': guide('tanstack-table'),
+  },
 };
 
 const out = join(here, '..', 'dist', 'catalog.json');
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, JSON.stringify(catalog));
-console.log(`  catalog → dist/catalog.json (${catalog.components.length} components)`);
+console.log(
+  `  catalog → dist/catalog.json (${catalog.components.length} components, ${catalog.patterns.length} patterns)`,
+);
 
 const unguided = catalog.components.filter((component) => !component.usage).map((c) => c.id);
 if (unguided.length > 0) {

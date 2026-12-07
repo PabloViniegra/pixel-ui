@@ -13,11 +13,27 @@ export interface CatalogComponent {
   storybook: string | null;
 }
 
-export const guideTopics = ['setup', 'design', 'tokens'] as const;
+export interface CatalogPattern {
+  id: string;
+  title: string;
+  summary: string;
+  components: string[];
+  notes: string;
+  code: string;
+}
+
+export const guideTopics = [
+  'setup',
+  'design',
+  'tokens',
+  'react-hook-form',
+  'tanstack-table',
+] as const;
 export type GuideTopic = (typeof guideTopics)[number];
 
 export interface Catalog {
   components: CatalogComponent[];
+  patterns: CatalogPattern[];
   guides: Record<GuideTopic, string>;
 }
 
@@ -77,4 +93,32 @@ export function renderComponent(component: CatalogComponent): string {
   }
   if (component.storybook) sections.push(`Live docs: ${component.storybook}`);
   return sections.join('\n\n');
+}
+
+export function findPattern(catalog: Catalog, name: string): CatalogPattern | undefined {
+  const wanted = normalise(name);
+  return catalog.patterns.find((p) => normalise(p.id) === wanted || normalise(p.title) === wanted);
+}
+
+export function renderPatternList(catalog: Catalog): string {
+  return catalog.patterns
+    .map((p) => `- ${p.id}: ${p.title}. ${p.summary} Uses: ${p.components.join(', ')}.`)
+    .join('\n');
+}
+
+export function renderPattern(pattern: CatalogPattern): string {
+  const code = [
+    '## Code',
+    'A complete, type-checked screen importing from `@pablo-v/react` (load `@pablo-v/react/styles.css` once). With per-component packages, import each name from its own package and stylesheet. Replace the props, data and callbacks with your own.',
+    `\`\`\`tsx\n${pattern.code}\n\`\`\``,
+  ].join('\n');
+  return [
+    `# ${pattern.title}`,
+    pattern.summary,
+    `Components: ${pattern.components.join(', ')}. Call get_component for any whose API you need.`,
+    pattern.notes && `## Notes\n${pattern.notes}`,
+    code,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
 }

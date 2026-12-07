@@ -75,3 +75,25 @@ export function toExample(story: string, pkgName: string): string {
     .replace(/from '\.\.\/assets\/([\w.-]+)'/g, "from './$1'")
     .trim();
 }
+
+// Patterns and guides are hand-written markdown: an H1 title, a one-paragraph summary, then notes.
+export function readDoc(markdown: string): { title: string; summary: string; notes: string } {
+  const [heading = '', summary = '', ...rest] = markdown.trim().split(/\n{2,}/);
+  if (!heading.startsWith('# ')) throw new Error(`Expected an H1 title, got "${heading}"`);
+  return { title: heading.slice(2).trim(), summary: summary.trim(), notes: rest.join('\n\n') };
+}
+
+// Examples live in type-checked .tsx files next to the markdown that includes them.
+export function inlineIncludes(markdown: string, dir: string): string {
+  return markdown.replace(/^<!-- include: ([\w.-]+\.tsx) -->$/gm, (_, file: string) => {
+    return `\`\`\`tsx\n${read(join(dir, file)).trim()}\n\`\`\``;
+  });
+}
+
+export function importedNames(code: string, from: string): string[] {
+  return [...code.matchAll(/^import \{([^}]*)\} from '([^']+)';/gm)]
+    .filter((match) => match[2] === from)
+    .flatMap((match) => (match[1] ?? '').split(','))
+    .map((name) => name.trim())
+    .filter((name) => name && !name.startsWith('type '));
+}

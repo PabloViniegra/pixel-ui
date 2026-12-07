@@ -11,3 +11,5 @@ on its own and npm would keep serving stale docs.
 - A new component also needs its usage guide in `packages/mcp/usage/<name>.md`; the MCP build
   lists components that have none.
 - If a component's props or recommended usage change, update its usage guide in the same change.
+- Patterns (`packages/mcp/patterns/`) and integration guides (`packages/mcp/guides/`) are
+  type-checked and tested: fix any that break when a component changes, in the same change.

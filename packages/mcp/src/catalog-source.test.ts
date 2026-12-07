@@ -2,7 +2,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { readExports, readStyles, toExample } from './catalog-source.js';
+import {
+  importedNames,
+  inlineIncludes,
+  readDoc,
+  readExports,
+  readStyles,
+  toExample,
+} from './catalog-source.js';
 
 const root = mkdtempSync(join(tmpdir(), 'pixel-ui-mcp-'));
 afterAll(() => rmSync(root, { recursive: true, force: true }));
@@ -102,5 +109,38 @@ describe('toExample', () => {
         '};',
       ].join('\n'),
     );
+  });
+});
+
+describe('readDoc', () => {
+  it('splits the title, summary and notes', () => {
+    expect(readDoc('# Title\n\nOne line.\n\n- a\n- b\n\nMore.\n')).toEqual({
+      title: 'Title',
+      summary: 'One line.',
+      notes: '- a\n- b\n\nMore.',
+    });
+  });
+
+  it('rejects a document without an H1', () => {
+    expect(() => readDoc('Summary only')).toThrow('H1');
+  });
+});
+
+describe('inlineIncludes', () => {
+  writeFiles('guide', { 'example.tsx': 'export const a = 1;\n' });
+
+  it('replaces an include marker with the fenced file', () => {
+    const doc = inlineIncludes('Intro\n\n<!-- include: example.tsx -->\n', join(root, 'guide'));
+    expect(doc).toBe('Intro\n\n```tsx\nexport const a = 1;\n```\n');
+  });
+});
+
+describe('importedNames', () => {
+  it('lists value imports from one module', () => {
+    const code = [
+      "import { useState } from 'react';",
+      "import {\n  Button,\n  type LogLine,\n  Stack,\n} from '@pablo-v/react';",
+    ].join('\n');
+    expect(importedNames(code, '@pablo-v/react')).toEqual(['Button', 'Stack']);
   });
 });

@@ -12,6 +12,8 @@
   },
   "include": [
     "packages/*/src/**/*",
+    "packages/mcp/patterns/**/*",
+    "packages/mcp/guides/**/*",
     "apps/docs/.storybook/**/*",
     "apps/docs/src/**/*",
     "apps/docs/vitest.config.ts",
