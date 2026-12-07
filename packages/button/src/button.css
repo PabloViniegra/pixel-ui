@@ -186,3 +186,67 @@
 .pxl-button__dots i:nth-child(3) {
   animation-delay: 300ms;
 }
+
+.pxl-button-group {
+  display: inline-flex;
+  gap: var(--pxl-space-2);
+}
+
+.pxl-button-group[data-orientation="vertical"] {
+  flex-direction: column;
+}
+
+.pxl-button-group[data-attached] {
+  gap: 0;
+}
+
+.pxl-button-group[data-attached] > .pxl-button {
+  --_lift: 0px;
+  --_elev: 0 0 #0000;
+}
+
+.pxl-button-group[data-attached] > .pxl-button:is(:hover, :focus-visible) {
+  z-index: 1;
+}
+
+/* Only buttons count as first/last: CopyButton renders a live-region span next to its button. */
+.pxl-button-group[data-attached][data-orientation="horizontal"]
+  > .pxl-button:not(:nth-child(1 of .pxl-button)) {
+  margin-inline-start: -1px;
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.pxl-button-group[data-attached][data-orientation="horizontal"]
+  > .pxl-button:not(:nth-last-child(1 of .pxl-button)) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.pxl-button-group[data-attached][data-orientation="vertical"]
+  > .pxl-button:not(:nth-child(1 of .pxl-button)) {
+  margin-block-start: -1px;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.pxl-button-group[data-attached][data-orientation="vertical"]
+  > .pxl-button:not(:nth-last-child(1 of .pxl-button)) {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+/* Solid fills would merge into one block, so joined primary and danger buttons get a hairline divider. */
+.pxl-button-group[data-attached][data-orientation="horizontal"]
+  > .pxl-button:is([data-variant="primary"], [data-variant="danger"]):not(
+    :nth-child(1 of .pxl-button)
+  ) {
+  --_ring: inset 1px 0 0 color-mix(in srgb, var(--_fg) 28%, transparent);
+}
+
+.pxl-button-group[data-attached][data-orientation="vertical"]
+  > .pxl-button:is([data-variant="primary"], [data-variant="danger"]):not(
+    :nth-child(1 of .pxl-button)
+  ) {
+  --_ring: inset 0 1px 0 color-mix(in srgb, var(--_fg) 28%, transparent);
+}

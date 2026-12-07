@@ -206,6 +206,21 @@
       "path": "packages/password-input"
     },
     {
+      "path": "packages/layout"
+    },
+    {
+      "path": "packages/typography"
+    },
+    {
+      "path": "packages/empty-state"
+    },
+    {
+      "path": "packages/copy-button"
+    },
+    {
+      "path": "packages/marquee"
+    },
+    {
       "path": "packages/react"
     },
     {

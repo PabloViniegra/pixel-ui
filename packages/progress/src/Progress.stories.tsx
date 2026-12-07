@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useEffect, useState } from 'react';
 import pkg from '../package.json' with { type: 'json' };
+import { CircularProgress } from './CircularProgress.js';
 import { Progress } from './Progress.js';
 import './progress.css';
 
@@ -43,4 +44,15 @@ export const Simulated: Story = {
     }, []);
     return <Progress {...args} value={value} tone={value === 100 ? 'success' : 'accent'} />;
   },
+};
+
+export const Circular: Story = {
+  render: (args) => (
+    <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--pxl-space-6)' }}>
+      <CircularProgress value={args.value} label="Upload" size="sm" />
+      <CircularProgress value={args.value} label="Build" showValue />
+      <CircularProgress value={args.value} label="Quota" size="lg" tone="warning" showValue />
+      <CircularProgress label="Connecting" />
+    </div>
+  ),
 };

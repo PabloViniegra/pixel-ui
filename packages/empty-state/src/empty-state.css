@@ -1,0 +1,107 @@
+.pxl-empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--pxl-space-8) var(--pxl-space-6);
+  text-align: center;
+  color: var(--pxl-fg);
+  font-family: var(--pxl-font-sans);
+}
+
+.pxl-empty-state[data-bordered] {
+  border: 1px dashed var(--pxl-gray-500);
+  border-radius: var(--pxl-radius-lg);
+}
+
+.pxl-empty-state__icon {
+  display: grid;
+  place-items: center;
+  width: var(--pxl-size-lg);
+  height: var(--pxl-size-lg);
+  margin-bottom: var(--pxl-space-4);
+  border: 1px solid var(--pxl-border-strong);
+  border-radius: var(--pxl-radius-md);
+  background: var(--pxl-bg);
+  box-shadow: var(--pxl-shadow-pixel);
+  color: var(--pxl-fg);
+}
+
+.pxl-empty-state__icon :where(svg) {
+  width: 24px;
+  height: 24px;
+}
+
+.pxl-empty-state__title {
+  margin: 0;
+  font-size: var(--pxl-text-lg);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+
+.pxl-empty-state__description {
+  max-width: 40ch;
+  margin: var(--pxl-space-2) 0 0;
+  color: var(--pxl-fg-muted);
+  font-size: var(--pxl-text-sm);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.pxl-empty-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--pxl-space-2);
+  margin-top: var(--pxl-space-6);
+}
+
+/* The shadow stays anchored to the page while the tile drops onto it, so the pixel block lands in place. */
+.pxl-empty-state__icon {
+  animation: pxl-empty-state-land var(--pxl-dur-slow) var(--pxl-ease-out) both;
+}
+
+@keyframes pxl-empty-state-land {
+  0% {
+    opacity: 0;
+    transform: translate(-4px, -4px);
+    box-shadow: 8px 8px 0 0 var(--pxl-border-strong);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+    box-shadow: var(--pxl-shadow-pixel);
+  }
+}
+
+.pxl-empty-state > :not(.pxl-empty-state__icon) {
+  --_delay: 120ms;
+
+  animation: pxl-empty-state-rise var(--pxl-dur-base) var(--pxl-ease-out) both;
+  animation-delay: var(--_delay);
+}
+
+.pxl-empty-state > .pxl-empty-state__description {
+  --_delay: 170ms;
+}
+
+.pxl-empty-state > .pxl-empty-state__actions {
+  --_delay: 220ms;
+}
+
+@keyframes pxl-empty-state-rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pxl-empty-state > :not(.pxl-empty-state__icon) {
+    --_delay: 0ms;
+  }
+}

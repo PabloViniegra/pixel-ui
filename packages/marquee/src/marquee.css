@@ -1,0 +1,100 @@
+.pxl-marquee {
+  --_gap: var(--pxl-space-6);
+
+  display: flex;
+  overflow: hidden;
+  color: var(--pxl-fg);
+  font-family: var(--pxl-font-sans);
+}
+
+.pxl-marquee[data-fade] {
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 var(--pxl-space-8),
+    #000 calc(100% - var(--pxl-space-8)),
+    transparent
+  );
+}
+
+.pxl-marquee__track {
+  display: flex;
+  flex: none;
+  gap: var(--_gap);
+  min-width: 100%;
+  animation: pxl-marquee var(--_duration) linear infinite;
+}
+
+.pxl-marquee[data-direction="right"] .pxl-marquee__track {
+  animation-direction: reverse;
+}
+
+.pxl-marquee__group {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--_gap);
+  min-width: 100%;
+  justify-content: space-around;
+}
+
+@media (hover: hover) {
+  .pxl-marquee[data-pause-on-hover]:hover .pxl-marquee__track {
+    animation-play-state: paused;
+  }
+}
+
+.pxl-marquee:is([data-paused], :focus-within) .pxl-marquee__track {
+  animation-play-state: paused;
+}
+
+.pxl-marquee:focus-visible {
+  outline: 2px solid var(--pxl-accent);
+  outline-offset: 2px;
+}
+
+/* The mask would clip the outline too. */
+.pxl-marquee[data-fade]:focus-visible {
+  mask-image: none;
+}
+
+/* The track holds two copies, so shifting by half (plus half a gap) lands on an identical frame. */
+@keyframes pxl-marquee {
+  to {
+    transform: translateX(calc(-50% - var(--_gap) / 2));
+  }
+}
+
+/* Moving content stops entirely and the strip becomes scrollable instead. */
+@media (prefers-reduced-motion: reduce) {
+  .pxl-marquee {
+    overflow-x: auto;
+  }
+
+  .pxl-marquee__track {
+    animation: none;
+  }
+
+  .pxl-marquee__group[aria-hidden] {
+    display: none;
+  }
+}
+
+.pxl-marquee[data-gap="0"] {
+  --_gap: 0px;
+}
+.pxl-marquee[data-gap="1"] {
+  --_gap: var(--pxl-space-1);
+}
+.pxl-marquee[data-gap="2"] {
+  --_gap: var(--pxl-space-2);
+}
+.pxl-marquee[data-gap="3"] {
+  --_gap: var(--pxl-space-3);
+}
+.pxl-marquee[data-gap="4"] {
+  --_gap: var(--pxl-space-4);
+}
+.pxl-marquee[data-gap="8"] {
+  --_gap: var(--pxl-space-8);
+}

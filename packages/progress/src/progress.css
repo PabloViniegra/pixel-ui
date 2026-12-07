@@ -104,15 +104,106 @@
   text-align: right;
 }
 
-.pxl-progress[data-tone="neutral"] {
+:is(.pxl-progress, .pxl-circular-progress)[data-tone="neutral"] {
   --_tone: var(--pxl-fg);
 }
-.pxl-progress[data-tone="success"] {
+:is(.pxl-progress, .pxl-circular-progress)[data-tone="success"] {
   --_tone: var(--pxl-success);
 }
-.pxl-progress[data-tone="warning"] {
+:is(.pxl-progress, .pxl-circular-progress)[data-tone="warning"] {
   --_tone: var(--pxl-warning);
 }
-.pxl-progress[data-tone="danger"] {
+:is(.pxl-progress, .pxl-circular-progress)[data-tone="danger"] {
   --_tone: var(--pxl-danger);
+}
+
+.pxl-circular-progress {
+  --_tone: var(--pxl-accent);
+  --_d: 48px;
+  --_cell-w: 4px;
+  --_cell-h: 10px;
+  --_loop: 1200ms;
+
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--_d);
+  height: var(--_d);
+}
+
+.pxl-circular-progress[data-size="sm"] {
+  --_d: 32px;
+  --_cell-w: 3px;
+  --_cell-h: 7px;
+}
+
+.pxl-circular-progress[data-size="lg"] {
+  --_d: 64px;
+  --_cell-w: 5px;
+  --_cell-h: 12px;
+}
+
+/* Cells pivot around the ring centre; the pop animates `scale`, which composes with this rotation. */
+.pxl-circular-progress__cell {
+  position: absolute;
+  top: 0;
+  left: calc(50% - var(--_cell-w) / 2);
+  width: var(--_cell-w);
+  height: var(--_cell-h);
+  border-radius: var(--pxl-radius-xs);
+  background: var(--pxl-gray-300);
+  box-shadow: inset 0 0 0 1px var(--pxl-gray-500);
+  transform-origin: 50% calc(var(--_d) / 2);
+  transform: rotate(calc(var(--_i) * 360deg / var(--_segments)));
+  transition:
+    background-color var(--pxl-dur-fast) linear,
+    box-shadow var(--pxl-dur-fast) linear;
+  transition-delay: calc(var(--_i) * 18ms);
+}
+
+.pxl-circular-progress__cell[data-lit] {
+  background: var(--_tone);
+  box-shadow: none;
+  animation: pxl-circular-progress-pop var(--pxl-dur-base) var(--pxl-ease-out) both;
+  animation-delay: calc(var(--_i) * 18ms);
+}
+
+@keyframes pxl-circular-progress-pop {
+  0% {
+    scale: 1 0.4;
+  }
+  50% {
+    scale: 1 1.35;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+.pxl-circular-progress[data-state="complete"] .pxl-circular-progress__cell {
+  animation: pxl-progress-flash 420ms var(--pxl-ease-in-out) both;
+  animation-delay: calc(var(--_i) * 12ms);
+}
+
+.pxl-circular-progress[data-state="indeterminate"] .pxl-circular-progress__cell::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--_tone);
+  opacity: 0;
+  content: "";
+  animation: pxl-progress-comet var(--_loop) var(--pxl-ease-out) infinite;
+  animation-delay: calc(var(--_i) * var(--_loop) / var(--_segments) - var(--_loop));
+}
+
+.pxl-circular-progress__value {
+  font-family: var(--pxl-font-mono);
+  font-size: var(--pxl-text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--pxl-fg);
+}
+
+.pxl-circular-progress[data-size="lg"] .pxl-circular-progress__value {
+  font-size: var(--pxl-text-sm);
 }

@@ -99,7 +99,12 @@
     "@pablo-v/rating": "workspace:^",
     "@pablo-v/resizable": "workspace:^",
     "@pablo-v/search-input": "workspace:^",
-    "@pablo-v/password-input": "workspace:^"
+    "@pablo-v/password-input": "workspace:^",
+    "@pablo-v/layout": "workspace:^",
+    "@pablo-v/typography": "workspace:^",
+    "@pablo-v/empty-state": "workspace:^",
+    "@pablo-v/copy-button": "workspace:^",
+    "@pablo-v/marquee": "workspace:^"
   },
   "peerDependencies": {
     "react": "^19.0.0"

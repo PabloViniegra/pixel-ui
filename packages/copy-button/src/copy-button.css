@@ -1,0 +1,81 @@
+.pxl-copy-button[data-icon-only] {
+  width: var(--_h);
+  padding: 0;
+}
+
+.pxl-copy-button[data-icon-only] .pxl-button__label {
+  display: none;
+}
+
+.pxl-copy-button[data-copied] .pxl-button__icon {
+  color: var(--pxl-success);
+  animation: pxl-pop-in var(--pxl-dur-base) var(--pxl-ease-out) both;
+}
+
+.pxl-copy-button[data-error] .pxl-button__icon {
+  color: var(--pxl-danger);
+  animation: pxl-pop-in var(--pxl-dur-base) var(--pxl-ease-out) both;
+}
+
+.pxl-copy-button:is([data-copied], [data-error]):is(
+    [data-variant="primary"],
+    [data-variant="danger"]
+  )
+  .pxl-button__icon {
+  color: inherit;
+}
+
+/* The labels share one grid cell, so the button keeps the width of the longest one when they swap. */
+.pxl-copy-button__labels {
+  display: inline-grid;
+}
+
+.pxl-copy-button__labels > * {
+  grid-area: 1 / 1;
+  text-align: center;
+  transition:
+    opacity var(--pxl-dur-fast) linear,
+    transform var(--pxl-dur-base) var(--pxl-ease-out);
+}
+
+.pxl-copy-button__done,
+.pxl-copy-button__error {
+  opacity: 0;
+  transform: translateY(4px);
+}
+
+.pxl-copy-button:is([data-copied], [data-error]) .pxl-copy-button__idle {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.pxl-copy-button[data-copied] .pxl-copy-button__done,
+.pxl-copy-button[data-error] .pxl-copy-button__error {
+  opacity: 1;
+  transform: none;
+}
+
+.pxl-copy-button .pxl-button__surface::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pxl-success-subtle);
+  opacity: 0;
+}
+
+.pxl-copy-button[data-copied]:is([data-variant="secondary"], [data-variant="ghost"])
+  .pxl-button__surface::before {
+  animation: pxl-copy-button-wash 900ms var(--pxl-ease-out) both;
+}
+
+@keyframes pxl-copy-button-wash {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}

@@ -37,8 +37,9 @@ The component catalogue is grouped below. The groups match the Storybook sidebar
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/react"><code>@pablo-v/react</code></a></td><td>Umbrella package re-exporting the component catalogue</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/mcp"><code>@pablo-v/mcp</code></a></td><td>MCP server with component APIs, examples, and design guidance for coding agents</td></tr>
 <tr><th align="left" colspan="2">Actions</th></tr>
-<tr><td><a href="https://www.npmjs.com/package/@pablo-v/button"><code>@pablo-v/button</code></a></td><td>Button with primary, secondary, ghost and danger variants, three sizes and a loading state</td></tr>
+<tr><td><a href="https://www.npmjs.com/package/@pablo-v/button"><code>@pablo-v/button</code></a></td><td>Button with primary, secondary, ghost and danger variants, three sizes, a loading state and button groups</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/chip"><code>@pablo-v/chip</code></a></td><td>Pill chip that can be toggled or removed</td></tr>
+<tr><td><a href="https://www.npmjs.com/package/@pablo-v/copy-button"><code>@pablo-v/copy-button</code></a></td><td>Button that copies text to the clipboard and confirms it</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/toggle"><code>@pablo-v/toggle</code></a></td><td>Pressable toggle button, toggle group and segmented control</td></tr>
 <tr><th align="left" colspan="2">Forms</th></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/autocomplete"><code>@pablo-v/autocomplete</code></a></td><td>Combobox that filters a list of options as you type</td></tr>
@@ -65,8 +66,9 @@ The component catalogue is grouped below. The groups match the Storybook sidebar
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/time-field"><code>@pablo-v/time-field</code></a></td><td>Segmented time input and time picker</td></tr>
 <tr><th align="left" colspan="2">Feedback</th></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/alert"><code>@pablo-v/alert</code></a></td><td>Inline status message with tone icon, action and dismiss</td></tr>
+<tr><td><a href="https://www.npmjs.com/package/@pablo-v/empty-state"><code>@pablo-v/empty-state</code></a></td><td>Placeholder for empty lists, searches and first-run screens</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/loader"><code>@pablo-v/loader</code></a></td><td>3x3 pixel grid loader with snake, pulse and scan patterns</td></tr>
-<tr><td><a href="https://www.npmjs.com/package/@pablo-v/progress"><code>@pablo-v/progress</code></a></td><td>Segmented progress bar with a determinate value or an indeterminate loop</td></tr>
+<tr><td><a href="https://www.npmjs.com/package/@pablo-v/progress"><code>@pablo-v/progress</code></a></td><td>Segmented progress bar and ring with a determinate value or an indeterminate loop</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/skeleton"><code>@pablo-v/skeleton</code></a></td><td>Loading placeholders</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/toast"><code>@pablo-v/toast</code></a></td><td>Toast notifications with a pixel countdown</td></tr>
 <tr><th align="left" colspan="2">Data display</th></tr>
@@ -74,11 +76,14 @@ The component catalogue is grouped below. The groups match the Storybook sidebar
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/badge"><code>@pablo-v/badge</code></a></td><td>Status badge with neutral, accent and status tones and an optional status dot</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/card"><code>@pablo-v/card</code></a></td><td>Card container with header, title, description, content and footer slots</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/kbd"><code>@pablo-v/kbd</code></a></td><td>Keyboard key and shortcut display</td></tr>
+<tr><td><a href="https://www.npmjs.com/package/@pablo-v/marquee"><code>@pablo-v/marquee</code></a></td><td>Content that scrolls in a seamless loop</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/table"><code>@pablo-v/table</code></a></td><td>Data table primitives</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/timeline"><code>@pablo-v/timeline</code></a></td><td>Vertical list of dated events</td></tr>
+<tr><td><a href="https://www.npmjs.com/package/@pablo-v/typography"><code>@pablo-v/typography</code></a></td><td>Heading, Text and inline Code on the type scale</td></tr>
 <tr><th align="left" colspan="2">Layout</th></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/accordion"><code>@pablo-v/accordion</code></a></td><td>Accordion on native details elements</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/collapsible"><code>@pablo-v/collapsible</code></a></td><td>Single show/hide disclosure section</td></tr>
+<tr><td><a href="https://www.npmjs.com/package/@pablo-v/layout"><code>@pablo-v/layout</code></a></td><td>Stack, Grid and Container layout primitives on the spacing scale</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/resizable"><code>@pablo-v/resizable</code></a></td><td>Resizable panel groups with draggable handles</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/scroll-area"><code>@pablo-v/scroll-area</code></a></td><td>Scroll container with thin, themed scrollbars</td></tr>
 <tr><td><a href="https://www.npmjs.com/package/@pablo-v/separator"><code>@pablo-v/separator</code></a></td><td>Horizontal and vertical separators</td></tr>

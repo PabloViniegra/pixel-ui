@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { fn } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { Button } from './Button.js';
+import { ButtonGroup } from './ButtonGroup.js';
 import './button.css';
 
 const Arrow = () => (
@@ -74,4 +75,48 @@ export const Loading: Story = {
 
 export const Disabled: Story = {
   args: { disabled: true },
+};
+
+export const Group: Story = {
+  render: (args) => (
+    <div style={{ display: 'grid', justifyItems: 'start', gap: 'var(--pxl-space-4)' }}>
+      <ButtonGroup aria-label="Text alignment">
+        <Button {...args} variant="secondary">
+          Left
+        </Button>
+        <Button {...args} variant="secondary">
+          Center
+        </Button>
+        <Button {...args} variant="secondary">
+          Right
+        </Button>
+      </ButtonGroup>
+      <ButtonGroup aria-label="Deploy">
+        <Button {...args}>Deploy</Button>
+        <Button {...args}>Promote</Button>
+      </ButtonGroup>
+      <ButtonGroup aria-label="Form actions" attached={false}>
+        <Button {...args} variant="ghost">
+          Cancel
+        </Button>
+        <Button {...args}>Save</Button>
+      </ButtonGroup>
+    </div>
+  ),
+};
+
+export const VerticalGroup: Story = {
+  render: (args) => (
+    <ButtonGroup aria-label="Zoom" orientation="vertical">
+      <Button {...args} variant="secondary">
+        Zoom in
+      </Button>
+      <Button {...args} variant="secondary">
+        Zoom out
+      </Button>
+      <Button {...args} variant="secondary">
+        Reset
+      </Button>
+    </ButtonGroup>
+  ),
 };

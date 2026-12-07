@@ -1,7 +1,7 @@
 {
   "name": "@pablo-v/progress",
   "version": "1.0.3",
-  "description": "Segmented progress bar with a determinate value or an indeterminate loop",
+  "description": "Segmented progress bar and ring with a determinate value or an indeterminate loop",
   "license": "MIT",
   "repository": {
     "type": "git",

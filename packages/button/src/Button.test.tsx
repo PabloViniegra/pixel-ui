@@ -2,6 +2,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Button } from './Button.js';
+import { ButtonGroup } from './ButtonGroup.js';
 
 describe('Button', () => {
   it('renders a type="button" by default', () => {
@@ -55,5 +56,25 @@ describe('Button', () => {
     const button = screen.getByRole('button');
     expect(button).toHaveAttribute('data-variant', 'danger');
     expect(button).toHaveAttribute('data-size', 'lg');
+  });
+});
+
+describe('ButtonGroup', () => {
+  it('labels the group and exposes its layout', () => {
+    render(
+      <ButtonGroup aria-label="Alignment" orientation="vertical">
+        <Button>Left</Button>
+        <Button>Right</Button>
+      </ButtonGroup>,
+    );
+    const group = screen.getByRole('group', { name: 'Alignment' });
+    expect(group).toHaveAttribute('data-orientation', 'vertical');
+    expect(group).toHaveAttribute('data-attached');
+    expect(screen.getAllByRole('button')).toHaveLength(2);
+  });
+
+  it('drops the attached state when spaced', () => {
+    render(<ButtonGroup aria-label="Actions" attached={false} />);
+    expect(screen.getByRole('group')).not.toHaveAttribute('data-attached');
   });
 });

@@ -416,6 +416,24 @@ importers:
         specifier: workspace:^
         version: link:../pixel-icons
 
+  packages/copy-button:
+    dependencies:
+      '@pablo-v/button':
+        specifier: workspace:^
+        version: link:../button
+      '@pablo-v/core':
+        specifier: workspace:^
+        version: link:../core
+      '@pablo-v/pixel-icons':
+        specifier: workspace:^
+        version: link:../pixel-icons
+      '@pablo-v/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+
   packages/core:
     dependencies:
       react:
@@ -538,6 +556,25 @@ importers:
         specifier: workspace:^
         version: link:../button
 
+  packages/empty-state:
+    dependencies:
+      '@pablo-v/core':
+        specifier: workspace:^
+        version: link:../core
+      '@pablo-v/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+    devDependencies:
+      '@pablo-v/button':
+        specifier: workspace:^
+        version: link:../button
+      '@pablo-v/pixel-icons':
+        specifier: workspace:^
+        version: link:../pixel-icons
+
   packages/field:
     dependencies:
       '@pablo-v/core':
@@ -631,6 +668,18 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1
 
+  packages/layout:
+    dependencies:
+      '@pablo-v/core':
+        specifier: workspace:^
+        version: link:../core
+      '@pablo-v/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+
   packages/link:
     dependencies:
       '@pablo-v/core':
@@ -647,6 +696,18 @@ importers:
         version: 19.3.1
 
   packages/loader:
+    dependencies:
+      '@pablo-v/core':
+        specifier: workspace:^
+        version: link:../core
+      '@pablo-v/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+
+  packages/marquee:
     dependencies:
       '@pablo-v/core':
         specifier: workspace:^
@@ -983,6 +1044,9 @@ importers:
       '@pablo-v/context-menu':
         specifier: workspace:^
         version: link:../context-menu
+      '@pablo-v/copy-button':
+        specifier: workspace:^
+        version: link:../copy-button
       '@pablo-v/core':
         specifier: workspace:^
         version: link:../core
@@ -1001,6 +1065,9 @@ importers:
       '@pablo-v/drawer':
         specifier: workspace:^
         version: link:../drawer
+      '@pablo-v/empty-state':
+        specifier: workspace:^
+        version: link:../empty-state
       '@pablo-v/field':
         specifier: workspace:^
         version: link:../field
@@ -1019,12 +1086,18 @@ importers:
       '@pablo-v/kbd':
         specifier: workspace:^
         version: link:../kbd
+      '@pablo-v/layout':
+        specifier: workspace:^
+        version: link:../layout
       '@pablo-v/link':
         specifier: workspace:^
         version: link:../link
       '@pablo-v/loader':
         specifier: workspace:^
         version: link:../loader
+      '@pablo-v/marquee':
+        specifier: workspace:^
+        version: link:../marquee
       '@pablo-v/menu':
         specifier: workspace:^
         version: link:../menu
@@ -1139,6 +1212,9 @@ importers:
       '@pablo-v/tooltip':
         specifier: workspace:^
         version: link:../tooltip
+      '@pablo-v/typography':
+        specifier: workspace:^
+        version: link:../typography
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -1479,6 +1555,18 @@ importers:
       '@pablo-v/button':
         specifier: workspace:^
         version: link:../button
+
+  packages/typography:
+    dependencies:
+      '@pablo-v/core':
+        specifier: workspace:^
+        version: link:../core
+      '@pablo-v/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
 
 packages:
 

@@ -209,6 +209,21 @@
     },
     {
       "path": "../password-input"
+    },
+    {
+      "path": "../layout"
+    },
+    {
+      "path": "../typography"
+    },
+    {
+      "path": "../empty-state"
+    },
+    {
+      "path": "../copy-button"
+    },
+    {
+      "path": "../marquee"
     }
   ]
 }
