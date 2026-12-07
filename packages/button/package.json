@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/button",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Button with primary, secondary, ghost and danger variants, three sizes, a loading state and button groups",
   "license": "MIT",
   "repository": {

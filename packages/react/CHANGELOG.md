@@ -1,5 +1,84 @@
 # @pablo-v/react
 
+## 0.7.1
+
+### Patch Changes
+
+- Updated dependencies [710ce58]
+  - @pablo-v/alert@0.1.4
+  - @pablo-v/alert-dialog@0.1.2
+  - @pablo-v/autocomplete@0.2.4
+  - @pablo-v/avatar@0.1.4
+  - @pablo-v/badge@1.0.3
+  - @pablo-v/button@1.1.1
+  - @pablo-v/calendar@0.1.4
+  - @pablo-v/card@1.1.2
+  - @pablo-v/chip@0.1.4
+  - @pablo-v/color@0.2.1
+  - @pablo-v/command-menu@1.1.1
+  - @pablo-v/context-menu@0.2.3
+  - @pablo-v/copy-button@0.1.1
+  - @pablo-v/core@0.3.0
+  - @pablo-v/date-field@0.1.3
+  - @pablo-v/date-picker@0.1.4
+  - @pablo-v/date-range-picker@0.1.3
+  - @pablo-v/dialog@1.1.1
+  - @pablo-v/drawer@0.2.1
+  - @pablo-v/field@1.1.4
+  - @pablo-v/file-upload@0.3.1
+  - @pablo-v/flip-clock@1.0.3
+  - @pablo-v/hover-card@0.1.2
+  - @pablo-v/layout@0.1.1
+  - @pablo-v/link@0.1.3
+  - @pablo-v/loader@1.0.1
+  - @pablo-v/menu@1.0.5
+  - @pablo-v/mini-chart@1.0.3
+  - @pablo-v/multi-select@0.2.2
+  - @pablo-v/navbar@0.1.5
+  - @pablo-v/number-field@0.2.1
+  - @pablo-v/pagination@0.1.3
+  - @pablo-v/pixel-avatar@1.0.1
+  - @pablo-v/pixel-icons@1.3.3
+  - @pablo-v/pixel-image@1.0.3
+  - @pablo-v/popover@1.0.4
+  - @pablo-v/progress@1.1.1
+  - @pablo-v/radio@1.0.4
+  - @pablo-v/rating@0.1.3
+  - @pablo-v/resizable@0.2.1
+  - @pablo-v/scramble-text@1.0.1
+  - @pablo-v/select@1.0.5
+  - @pablo-v/separator@1.0.2
+  - @pablo-v/skeleton@1.0.3
+  - @pablo-v/slider@1.0.5
+  - @pablo-v/stepper@0.2.4
+  - @pablo-v/switch@1.0.3
+  - @pablo-v/table@1.1.1
+  - @pablo-v/tabs@1.0.4
+  - @pablo-v/terminal@1.1.2
+  - @pablo-v/time-field@0.1.2
+  - @pablo-v/timeline@0.1.3
+  - @pablo-v/toast@1.2.1
+  - @pablo-v/toggle@0.1.6
+  - @pablo-v/tokens@0.2.6
+  - @pablo-v/toolbar@0.1.2
+  - @pablo-v/tooltip@1.0.3
+  - @pablo-v/accordion@1.0.3
+  - @pablo-v/breadcrumb@1.0.2
+  - @pablo-v/checkbox@1.0.4
+  - @pablo-v/collapsible@0.1.2
+  - @pablo-v/empty-state@0.1.1
+  - @pablo-v/input@1.0.4
+  - @pablo-v/kbd@1.0.2
+  - @pablo-v/marquee@0.1.2
+  - @pablo-v/password-input@0.1.1
+  - @pablo-v/pin-input@0.1.5
+  - @pablo-v/pixel-transition@1.0.1
+  - @pablo-v/scroll-area@0.1.1
+  - @pablo-v/search-input@0.1.1
+  - @pablo-v/sidebar@0.1.2
+  - @pablo-v/textarea@1.0.2
+  - @pablo-v/typography@0.1.1
+
 ## 0.7.0
 
 ### Minor Changes

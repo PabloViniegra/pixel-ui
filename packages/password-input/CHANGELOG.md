@@ -1,5 +1,15 @@
 # @pablo-v/password-input
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [710ce58]
+  - @pablo-v/core@0.3.0
+  - @pablo-v/field@1.1.4
+  - @pablo-v/pixel-icons@1.3.3
+  - @pablo-v/input@1.0.4
+
 ## 0.1.0
 
 ### Minor Changes

@@ -1,5 +1,13 @@
 # @pablo-v/checkbox
 
+## 1.0.4
+
+### Patch Changes
+
+- Updated dependencies [710ce58]
+  - @pablo-v/core@0.3.0
+  - @pablo-v/pixel-icons@1.3.3
+
 ## 1.0.3
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @pablo-v/input
 
+## 1.0.4
+
+### Patch Changes
+
+- Updated dependencies [710ce58]
+  - @pablo-v/core@0.3.0
+  - @pablo-v/field@1.1.4
+
 ## 1.0.3
 
 ### Patch Changes

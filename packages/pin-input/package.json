@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/pin-input",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Segmented OTP and PIN code input",
   "license": "MIT",
   "repository": {
