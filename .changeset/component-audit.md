@@ -54,7 +54,7 @@
 "@pablo-v/timeline": patch
 "@pablo-v/toast": patch
 "@pablo-v/toggle": patch
-"@pablo-v/tokens": minor
+"@pablo-v/tokens": patch
 "@pablo-v/toolbar": patch
 "@pablo-v/tooltip": patch
 ---
