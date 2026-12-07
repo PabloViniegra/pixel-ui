@@ -49,9 +49,11 @@ describe('Autocomplete', () => {
     await userEvent.click(screen.getByRole('option', { name: 'Frankfurt' }));
     expect(onChange).toHaveBeenLastCalledWith('fra1', options[0]);
 
+    const statuses = screen.getAllByRole('status');
+    expect(statuses.map((s) => s.textContent)).not.toContain('No results');
     await userEvent.clear(input);
     await userEvent.type(input, 'xyz');
-    expect(screen.getByText('No results')).toHaveAttribute('role', 'status');
+    expect(statuses.map((s) => s.textContent)).toContain('No results');
     expect(input).not.toHaveAttribute('aria-controls');
     await userEvent.tab();
     expect(input).toHaveValue('Frankfurt');

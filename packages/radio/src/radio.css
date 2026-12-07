@@ -80,8 +80,11 @@
   height: 8px;
   border-radius: var(--pxl-radius-xs);
   background: var(--pxl-accent);
-  transform: scale(0);
-  transition: transform var(--pxl-dur-base) var(--pxl-ease-spring);
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity var(--pxl-dur-fast) linear,
+    transform var(--pxl-dur-base) var(--pxl-ease-spring);
 }
 
 .pxl-radio:has(.pxl-radio__label:hover)
@@ -100,7 +103,8 @@
 }
 
 .pxl-radio__input:checked::after {
-  transform: scale(1);
+  opacity: 1;
+  transform: none;
 }
 
 .pxl-radio__input:focus-visible {
@@ -133,4 +137,12 @@
 
 .pxl-radio[data-disabled] :is(.pxl-radio__input, .pxl-radio__label) {
   cursor: not-allowed;
+}
+
+/* Forced colours replace backgrounds with Canvas, which would hide the selected cell. */
+@media (forced-colors: active) {
+  .pxl-radio__input::after {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
 }

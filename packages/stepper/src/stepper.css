@@ -1,5 +1,5 @@
 .pxl-stepper {
-  --_marker: var(--pxl-size-sm);
+  --_marker: var(--pxl-size-xs);
 
   display: flex;
   gap: var(--pxl-space-2);
@@ -50,7 +50,7 @@
   background: none;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
 }
 
 button.pxl-stepper__body {
@@ -88,8 +88,8 @@ button.pxl-stepper__body:focus-visible {
 
 .pxl-stepper__step[data-status="current"] .pxl-stepper__marker {
   border-color: var(--pxl-accent);
-  background: var(--pxl-accent);
-  color: var(--pxl-accent-fg);
+  background: var(--pxl-accent-subtle);
+  color: var(--pxl-accent-text);
 }
 
 .pxl-stepper__step[data-status="complete"] .pxl-stepper__marker {
@@ -170,6 +170,10 @@ button.pxl-stepper__body:hover .pxl-stepper__label {
 
 .pxl-stepper__connector[data-lit]::after {
   transform: none;
+}
+
+.pxl-stepper__connector:dir(rtl)::after {
+  transform-origin: right;
 }
 
 .pxl-stepper[data-orientation="vertical"] .pxl-stepper__connector {

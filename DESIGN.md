@@ -301,10 +301,12 @@ Nested shapes use a smaller radius than their parent (outer radius minus inner p
 - Do use smooth easing (ease-out for entrances, the spring ease for movement) for state changes; reserve `steps()` for the loader, `ScrambleText`, the terminal cursor, the PixelTransition dissolve and animated PixelIcons, where frame-by-frame motion is the identity.
 - Do keep at most one pixel-signature element per component.
 - Do respect `prefers-reduced-motion` by making transitions instant and stopping loops.
+- Do time ambient loops with the `dur-loop-fast|loop|loop-slow` tokens; colour and background fades use `linear` over `dur-fast`, the system convention for non-spatial changes.
+- Do gate hover motion (lifts, sweeps, icon frames) behind `@media (hover: hover) and (pointer: fine)` so taps on touch screens never trigger it.
 - Don't use hard offset shadows (`shadow-pixel`), notched corners (`clip-notch`) or uppercase pixel labels on interactive controls.
 - Don't use Geist Pixel for body text, labels or anything below the `title` size.
 - Don't introduce a second accent colour; status colours communicate state only.
 
 ## Tailwind CSS v4
 
-`@pablo-v/tokens/tailwind.css` maps the tokens to theme variables with `@theme inline`, so utilities follow the live theme: `font-pixel` (and `font-pixel-grid|circle|triangle|line`), `font-pxl-sans|mono`, `text-pxl-*`, `bg-pxl-*`/`text-pxl-*` colours, `rounded-pxl-*`, `shadow-pixel`, `shadow-pxl-sm|md|lg`, `ease-pxl-*`, plus the `clip-notch` and `pixelated` utilities. The same decorative-only rule applies to `shadow-pixel` and `clip-notch`.
+`@pablo-v/tokens/tailwind.css` maps the tokens to theme variables with `@theme inline`, so utilities follow the live theme: `font-pixel` (and `font-pixel-grid|circle|triangle|line`), `font-pxl-sans|mono`, `text-pxl-*`, `bg-pxl-*`/`text-pxl-*` colours, `rounded-pxl-*`, `shadow-pixel`, `shadow-pxl-sm|md|lg`, `ease-pxl-*`, plus the `clip-notch` and `pixelated` utilities. The same decorative-only rule applies to `shadow-pixel` and `clip-notch`. Import the PixelUI stylesheets with `layer(components)` so utilities can override component styles.

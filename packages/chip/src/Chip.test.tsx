@@ -26,6 +26,18 @@ describe('Chip', () => {
     expect(onRemove).toHaveBeenCalledTimes(2);
   });
 
+  it('is removed by Delete on a selectable chip', async () => {
+    const onRemove = vi.fn();
+    render(
+      <Chip selected={false} onRemove={onRemove}>
+        react
+      </Chip>,
+    );
+    screen.getByRole('button', { name: 'react' }).focus();
+    await userEvent.keyboard('{Delete}');
+    expect(onRemove).toHaveBeenCalledOnce();
+  });
+
   it('is plain text when neither selectable nor removable', () => {
     render(<Chip>static</Chip>);
     expect(screen.queryByRole('button')).not.toBeInTheDocument();

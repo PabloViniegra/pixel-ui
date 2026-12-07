@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { HoverCard } from './HoverCard.js';
@@ -39,6 +39,22 @@ describe('HoverCard', () => {
     expect(card()).toBeNull();
   });
 
+  it('stays open while hovered when focus inside it moves to nothing', () => {
+    vi.useFakeTimers();
+    render(
+      <HoverCard content={<a href="#profile">View profile</a>} openDelay={0}>
+        <a href="#ada">@ada</a>
+      </HoverCard>,
+    );
+    fireEvent.pointerEnter(screen.getByRole('link', { name: '@ada' }), { pointerType: 'mouse' });
+    act(() => vi.advanceTimersByTime(0));
+    const inner = screen.getByRole('link', { name: 'View profile' });
+    fireEvent.pointerEnter(inner);
+    fireEvent.blur(inner, { relatedTarget: null });
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByRole('link', { name: 'View profile' })).toBeInTheDocument();
+  });
+
   it('ignores touch', () => {
     vi.useFakeTimers();
     fireEvent.pointerEnter(setup(), { pointerType: 'touch' });
@@ -57,5 +73,27 @@ describe('HoverCard', () => {
     expect(await screen.findByText('Profile preview')).toBeInTheDocument();
     await userEvent.keyboard('{Escape}');
     expect(card()).toBeNull();
+  });
+
+  it('closes when keyboard focus leaves the card', async () => {
+    const matches = Element.prototype.matches;
+    vi.spyOn(Element.prototype, 'matches').mockImplementation(function (this: Element, s) {
+      return s === ':focus-visible' || matches.call(this, s);
+    });
+    render(
+      <>
+        <HoverCard content={<a href="#profile">View profile</a>}>
+          <a href="#ada">@ada</a>
+        </HoverCard>
+        <button type="button">Next</button>
+      </>,
+    );
+    await userEvent.tab();
+    const inner = await screen.findByRole('link', { name: 'View profile' });
+    await userEvent.tab();
+    expect(inner).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+    await waitFor(() => expect(screen.queryByText('View profile')).toBeNull());
   });
 });

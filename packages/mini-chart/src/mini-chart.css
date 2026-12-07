@@ -111,3 +111,24 @@
 .pxl-chart__tip-label {
   color: color-mix(in oklch, var(--pxl-bg) 70%, transparent);
 }
+
+/* Forced colours replace fills with Canvas, which would erase every lit cell. */
+@media (forced-colors: active) {
+  .pxl-chart .pxl-chart__col .pxl-chart__cell[data-lit] {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .pxl-chart .pxl-chart__col .pxl-chart__cell[data-lit="area"] {
+    background: GrayText;
+  }
+
+  .pxl-chart__col:is([data-highlight], :hover, :focus)
+    .pxl-chart__cell[data-lit]:not([data-lit="area"]) {
+    background: Highlight;
+  }
+
+  .pxl-chart__tip {
+    border: 1px solid CanvasText;
+  }
+}

@@ -49,6 +49,33 @@ describe('Terminal', () => {
     expect(screen.queryByRole('button', { name: /new line/ })).not.toBeInTheDocument();
   });
 
+  it('keeps following when new output lands during the smooth jump to the latest line', () => {
+    const lines = [...base, { id: 3, text: 'Installing' }];
+    const { rerender } = render(<Terminal title="Build logs" lines={base} />);
+    const log = screen.getByRole('log');
+    scrollable(log);
+    rerender(<Terminal title="Build logs" lines={lines} />);
+
+    log.scrollTop = 100;
+    fireEvent.scroll(log);
+    rerender(<Terminal title="Build logs" lines={[...lines, { id: 4, text: 'Building' }]} />);
+
+    // A smooth scroll reports the positions it passes through on the way down.
+    log.scrollTo = (() => {
+      log.scrollTop = 600;
+      fireEvent.scroll(log);
+    }) as typeof log.scrollTo;
+    fireEvent.click(screen.getByRole('button', { name: '1 new line' }));
+    rerender(
+      <Terminal
+        title="Build logs"
+        lines={[...lines, { id: 4, text: 'Building' }, { id: 5, text: 'Done' }]}
+      />,
+    );
+    expect(log.scrollTop).toBe(1000);
+    expect(screen.queryByRole('button', { name: /new line/ })).not.toBeInTheDocument();
+  });
+
   it('shows the placeholder only when idle', () => {
     const { rerender } = render(<Terminal lines={[]} />);
     expect(screen.getByText('No output yet')).toBeInTheDocument();

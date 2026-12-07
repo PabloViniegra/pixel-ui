@@ -6,16 +6,25 @@ export interface ModalDialogProps {
   ref: RefObject<HTMLDialogElement | null>;
   onKeyDown: (event: KeyboardEvent<HTMLDialogElement>) => void;
   onCancel: (event: SyntheticEvent<HTMLDialogElement>) => void;
-  onClose: () => void;
+  onClose: (event: SyntheticEvent<HTMLDialogElement>) => void;
   onPointerDown: (event: PointerEvent<HTMLDialogElement>) => void;
   onClick: (event: MouseEvent<HTMLDialogElement>) => void;
 }
 
-/** Syncs a native `<dialog>` with `open` and routes Escape and backdrop presses to `setOpen`. */
+type DialogHandlers = Partial<Omit<ModalDialogProps, 'ref' | 'onClose'>> & {
+  onClose?: (event: SyntheticEvent<HTMLDialogElement>) => void;
+};
+
+/**
+ * Syncs a native `<dialog>` with `open` and routes Escape and backdrop presses to `setOpen`.
+ * Pass the caller's own handlers as `own`: they run first, and spreading the result after
+ * them keeps the dialog's dismissal logic.
+ */
 export function useModalDialog(
   open: boolean,
   setOpen: (open: boolean) => void,
   dismissible = true,
+  own: DialogHandlers = {},
 ): ModalDialogProps {
   const ref = useRef<HTMLDialogElement>(null);
   const pressedBackdrop = useRef(false);
@@ -31,14 +40,17 @@ export function useModalDialog(
     ref,
     // A cancelled keydown stops the close request before `cancel` fires.
     onKeyDown: (event) => {
+      own.onKeyDown?.(event);
       if (!dismissible && event.key === 'Escape') event.preventDefault();
     },
     onCancel: (event) => {
+      own.onCancel?.(event);
       event.preventDefault();
       if (dismissible) setOpen(false);
     },
     // Chrome skips the cancelable `cancel` on a repeated Escape and closes directly.
-    onClose: () => {
+    onClose: (event) => {
+      own.onClose?.(event);
       if (!open) return;
       if (dismissible) setOpen(false);
       else ref.current?.showModal();
@@ -46,9 +58,11 @@ export function useModalDialog(
     // Only a press that starts and ends on the backdrop closes: dragging a
     // text selection out of the panel must not.
     onPointerDown: (event) => {
+      own.onPointerDown?.(event);
       pressedBackdrop.current = event.target === event.currentTarget;
     },
     onClick: (event) => {
+      own.onClick?.(event);
       if (dismissible && pressedBackdrop.current && event.target === event.currentTarget)
         setOpen(false);
       pressedBackdrop.current = false;

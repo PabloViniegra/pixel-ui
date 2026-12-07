@@ -1,6 +1,6 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   Table,
   TableBody,
@@ -88,5 +88,33 @@ describe('Table', () => {
     );
     expect(screen.queryByRole('button')).toBeNull();
     expect(screen.getByRole('columnheader')).toHaveAttribute('aria-sort', 'ascending');
+  });
+
+  describe('when the table overflows', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('becomes a focusable region named by its caption', () => {
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          observe() {}
+          disconnect() {}
+        },
+      );
+      vi.spyOn(HTMLElement.prototype, 'scrollWidth', 'get').mockReturnValue(800);
+      vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(400);
+      render(
+        <Table>
+          <TableCaption>Usage</TableCaption>
+          <TableBody>
+            <TableRow>
+              <TableCell>main</TableCell>
+            </TableRow>
+          </TableBody>
+        </Table>,
+      );
+      expect(screen.getByRole('region', { name: 'Usage' })).toHaveAttribute('tabindex', '0');
+      vi.restoreAllMocks();
+    });
   });
 });

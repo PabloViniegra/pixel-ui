@@ -52,6 +52,24 @@ describe('Dialog', () => {
     expect(onOpenChange).not.toHaveBeenCalled();
   });
 
+  it('keeps its dismissal logic when the caller adds its own handlers', () => {
+    const onKeyDown = vi.fn();
+    const onClick = vi.fn();
+    const onOpenChange = vi.fn();
+    const { rerender } = render(
+      <Dialog title="Deploying" defaultOpen dismissible={false} onKeyDown={onKeyDown} />,
+    );
+    const dialog = screen.getByRole('dialog');
+    expect(fireEvent.keyDown(dialog, { key: 'Escape' })).toBe(false);
+    expect(onKeyDown).toHaveBeenCalledOnce();
+
+    rerender(<Dialog title="Deploying" open onClick={onClick} onOpenChange={onOpenChange} />);
+    fireEvent.pointerDown(dialog);
+    fireEvent.click(dialog);
+    expect(onClick).toHaveBeenCalledOnce();
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
   it('names the close button with closeLabel', () => {
     render(<Dialog title="Borrar" defaultOpen closeLabel="Cerrar" />);
     expect(screen.getByRole('button', { name: 'Cerrar' })).toBeInTheDocument();

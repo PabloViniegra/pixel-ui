@@ -7,6 +7,7 @@ import {
   type ComponentPropsWithRef,
   type CSSProperties,
   type KeyboardEvent,
+  type MouseEvent,
   useState,
 } from 'react';
 
@@ -75,6 +76,8 @@ export function NumberField({
   const props = useFieldControl(rest, invalid);
   const locked = props.disabled || readOnly;
   const precision = decimals(step);
+  // Keeps focus in the input, so a button disabled at a bound does not drop focus to the page.
+  const keepFocus = (event: MouseEvent) => event.preventDefault();
 
   const commit = (next: number | null) => {
     setDraft(null);
@@ -125,6 +128,7 @@ export function NumberField({
           className="pxl-number-field__step"
           aria-label={decrementLabel}
           disabled={locked || (value != null && value <= min)}
+          onMouseDown={keepFocus}
           onClick={() => stepBy(-1)}
         >
           <MinusIcon />
@@ -156,6 +160,7 @@ export function NumberField({
           className="pxl-number-field__step"
           aria-label={incrementLabel}
           disabled={locked || (value != null && value >= max)}
+          onMouseDown={keepFocus}
           onClick={() => stepBy(1)}
         >
           <PlusIcon />

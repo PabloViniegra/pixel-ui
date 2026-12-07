@@ -1,6 +1,6 @@
 'use client';
 
-import { cx, type PixelSize, useControllableState } from '@pablo-v/core';
+import { cx, isRtl, type PixelSize, useControllableState, useLocale } from '@pablo-v/core';
 import { useFieldControl, useFieldLabelId } from '@pablo-v/field';
 import {
   type ComponentPropsWithRef,
@@ -136,7 +136,7 @@ export function TimeField({
   onChange,
   granularity = 'minute',
   hourCycle,
-  locale,
+  locale: localeProp,
   min,
   max,
   size = 'md',
@@ -171,6 +171,7 @@ export function TimeField({
     invalid,
   );
   const fieldLabelId = useFieldLabelId();
+  const locale = useLocale(localeProp);
   const twelve = hourCycle ? hourCycle === 12 : uses12Hours(locale);
   const seconds = granularity === 'second';
   const periods = useMemo(() => periodLabels(locale), [locale]);
@@ -185,10 +186,14 @@ export function TimeField({
   const inputs = useRef<Partial<Record<Segment, HTMLInputElement | null>>>({});
   const composed = compose(parts, twelve, seconds);
 
-  // Only an outside change of `value` resyncs the segments; typing goes through `update`.
+  // Only an outside change of `value` or of the clock resyncs the segments; typing goes through `update`.
+  const partsTwelve = useRef(twelve);
   // biome-ignore lint/correctness/useExhaustiveDependencies: parts are read, not tracked
   useEffect(() => {
-    if (value !== composed && (value != null || composed != null)) setParts(partsOf(value, twelve));
+    const clockChanged = partsTwelve.current !== twelve;
+    partsTwelve.current = twelve;
+    if (clockChanged || (value !== composed && (value != null || composed != null)))
+      setParts(partsOf(value, twelve));
   }, [value, twelve]);
 
   const update = (next: Parts) => {
@@ -222,7 +227,7 @@ export function TimeField({
     if (key === 'ArrowUp' || (key === 'ArrowDown' && !event.altKey)) {
       step(segment, key === 'ArrowUp' ? 1 : -1);
     } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
-      focusSibling(segment, key === 'ArrowLeft' ? -1 : 1);
+      focusSibling(segment, (key === 'ArrowRight') !== isRtl(event.currentTarget) ? 1 : -1);
     } else if (key === 'Backspace' || key === 'Delete') {
       if (parts[segment] != null) {
         typed.current = '';

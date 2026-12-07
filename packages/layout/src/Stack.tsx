@@ -32,6 +32,8 @@ export function Stack({
   const Tag = as as ElementType;
   return (
     <Tag
+      // `list-style: none` makes Safari drop list semantics unless the role is explicit.
+      role={as === 'ul' || as === 'ol' ? 'list' : undefined}
       className={cx('pxl-stack', className)}
       data-direction={direction}
       data-gap={gap}

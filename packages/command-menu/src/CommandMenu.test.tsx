@@ -61,4 +61,17 @@ describe('CommandMenu', () => {
     expect(screen.getByRole('combobox', { name: 'Buscar comandos' })).toBeInTheDocument();
     expect(screen.getByRole('listbox', { name: 'Comandos' })).toBeInTheDocument();
   });
+
+  it('ignores key-less keydown events such as browser autofill', () => {
+    render(<CommandMenu commands={commands()} />);
+    expect(() => window.dispatchEvent(new Event('keydown'))).not.toThrow();
+  });
+
+  it('does not select while an IME composition is confirmed with Enter', () => {
+    const onSelect = vi.fn();
+    render(<CommandMenu commands={commands(onSelect)} defaultOpen />);
+    fireEvent.keyDown(screen.getByRole('combobox'), { key: 'Enter', isComposing: true });
+    expect(onSelect).not.toHaveBeenCalled();
+    expect(screen.getByRole('combobox')).toBeInTheDocument();
+  });
 });

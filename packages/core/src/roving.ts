@@ -10,11 +10,13 @@ export function nextIndex(
   current: number,
   disabled: readonly boolean[],
   orientation: Orientation = 'vertical',
+  rtl = false,
 ): number | null {
   const count = disabled.length;
   if (count === 0) return null;
-  const prev = orientation === 'vertical' ? 'ArrowUp' : 'ArrowLeft';
-  const next = orientation === 'vertical' ? 'ArrowDown' : 'ArrowRight';
+  const flip = orientation === 'horizontal' && rtl;
+  const prev = orientation === 'vertical' ? 'ArrowUp' : flip ? 'ArrowRight' : 'ArrowLeft';
+  const next = orientation === 'vertical' ? 'ArrowDown' : flip ? 'ArrowLeft' : 'ArrowRight';
   let step: number;
   let start: number;
   if (key === next) [step, start] = [1, current];
@@ -27,4 +29,8 @@ export function nextIndex(
     if (!disabled[idx]) return idx;
   }
   return null;
+}
+
+export function isRtl(element: Element): boolean {
+  return getComputedStyle(element).direction === 'rtl';
 }

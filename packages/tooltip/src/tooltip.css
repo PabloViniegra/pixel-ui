@@ -37,3 +37,10 @@
   --_from-x: -4px;
   --_from-y: 0;
 }
+
+/* Without a border the tooltip would blend into the page once forced colours drop its fill. */
+@media (forced-colors: active) {
+  .pxl-tooltip {
+    border: 1px solid CanvasText;
+  }
+}

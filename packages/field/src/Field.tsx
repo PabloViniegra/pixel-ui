@@ -48,8 +48,8 @@ export function Field({
   const id = controlId ?? `${autoId}-control`;
   const messageId = `${autoId}-message`;
   const labelId = label != null ? `${autoId}-label` : undefined;
-  const message = error ?? description;
-  const invalid = error != null && error !== false;
+  const invalid = error != null && error !== false && error !== '';
+  const message = invalid ? error : description;
 
   return (
     <div

@@ -1,6 +1,6 @@
 'use client';
 
-import { clamp, cx, type Orientation } from '@pablo-v/core';
+import { clamp, cx, isRtl, type Orientation } from '@pablo-v/core';
 import {
   Children,
   type ComponentPropsWithRef,
@@ -56,7 +56,8 @@ function initialSizes(panels: ReactElement[]): number[] {
 
 /**
  * Panels separated by draggable handles. Handles are focusable separators:
- * arrows resize, Home and End jump to the limits.
+ * arrows resize, Home and End jump to the limits, Enter or a double-click
+ * collapses the panel before the handle and restores it.
  */
 export function ResizablePanels({
   orientation = 'horizontal',
@@ -75,7 +76,7 @@ export function ResizablePanels({
     setSizes(sizes);
   }
   const groupRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ index: number; start: number; sizes: number[] } | null>(null);
+  const drag = useRef<{ index: number; start: number; sizes: number[]; sign: number } | null>(null);
   const expanded = useRef<Record<number, number>>({});
   const id = useId();
   const horizontal = orientation === 'horizontal';
@@ -107,7 +108,8 @@ export function ResizablePanels({
     event.preventDefault();
     event.currentTarget.setPointerCapture?.(event.pointerId);
     event.currentTarget.focus();
-    drag.current = { index, start: horizontal ? event.clientX : event.clientY, sizes };
+    const sign = horizontal && isRtl(event.currentTarget) ? -1 : 1;
+    drag.current = { index, start: horizontal ? event.clientX : event.clientY, sizes, sign };
   };
 
   const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -116,7 +118,8 @@ export function ResizablePanels({
     if (!d || !group) return;
     const length = horizontal ? group.offsetWidth : group.offsetHeight;
     if (!length) return;
-    const delta = (((horizontal ? event.clientX : event.clientY) - d.start) / length) * 100;
+    const delta =
+      (((horizontal ? event.clientX : event.clientY) - d.start) / length) * 100 * d.sign;
     resize(d.index, (d.sizes[d.index] ?? 0) + delta, d.sizes);
   };
 
@@ -130,8 +133,14 @@ export function ResizablePanels({
   };
 
   const handleKeyDown = (index: number) => (event: KeyboardEvent<HTMLDivElement>) => {
-    const back = horizontal ? 'ArrowLeft' : 'ArrowUp';
-    const forward = horizontal ? 'ArrowRight' : 'ArrowDown';
+    const rtl = horizontal && isRtl(event.currentTarget);
+    const back = horizontal ? (rtl ? 'ArrowRight' : 'ArrowLeft') : 'ArrowUp';
+    const forward = horizontal ? (rtl ? 'ArrowLeft' : 'ArrowRight') : 'ArrowDown';
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      toggleCollapse(index);
+      return;
+    }
     const { min, max } = limits(index, sizes);
     const current = sizes[index] ?? 0;
     const target = (

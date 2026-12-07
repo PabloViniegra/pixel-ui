@@ -1,6 +1,7 @@
 import { cx } from '@pablo-v/core';
 import { ArrowDownIcon, ArrowUpIcon } from '@pablo-v/pixel-icons';
 import type { ComponentPropsWithRef } from 'react';
+import { TableScroll } from './TableScroll.js';
 
 export interface TableProps extends ComponentPropsWithRef<'table'> {
   /** @default 'default' */
@@ -18,14 +19,14 @@ export function Table({
   ...rest
 }: TableProps) {
   return (
-    <div
+    <TableScroll
       className={cx('pxl-table', className)}
       style={style}
       data-density={density}
       data-sticky={stickyHeader || undefined}
     >
       <table className="pxl-table__table" {...rest} />
-    </div>
+    </TableScroll>
   );
 }
 

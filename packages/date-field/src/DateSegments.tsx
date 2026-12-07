@@ -1,7 +1,7 @@
 'use client';
 
 import { daysInMonth, isOutOfRange, isSameDay, toISODate } from '@pablo-v/calendar';
-import { cx } from '@pablo-v/core';
+import { cx, isRtl, useLocale } from '@pablo-v/core';
 import {
   type ComponentPropsWithRef,
   type CSSProperties,
@@ -120,7 +120,8 @@ export function DateSegments({
   className,
   ...rest
 }: DateSegmentsProps) {
-  const layout = useMemo(() => layoutFor(locale), [locale]);
+  const resolvedLocale = useLocale(locale);
+  const layout = useMemo(() => layoutFor(resolvedLocale), [resolvedLocale]);
   const [parts, setParts] = useState<Parts>(() => partsOf(value));
   const [yearPending, setYearPending] = useState(false);
   const typed = useRef('');
@@ -188,11 +189,11 @@ export function DateSegments({
         step(type, -1);
         break;
       case 'ArrowLeft':
-        focusSibling(type, -1);
+      case 'ArrowRight': {
+        const forward = (event.key === 'ArrowRight') !== isRtl(event.currentTarget);
+        focusSibling(type, forward ? 1 : -1);
         break;
-      case 'ArrowRight':
-        focusSibling(type, 1);
-        break;
+      }
       case 'Backspace':
       case 'Delete':
         if (typed.current) {

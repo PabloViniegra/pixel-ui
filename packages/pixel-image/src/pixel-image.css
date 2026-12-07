@@ -47,9 +47,5 @@
   height: 6px;
   border-radius: var(--pxl-radius-xs);
   background: var(--pxl-gray-500);
-  animation: pxl-breathe 1200ms var(--pxl-ease-in-out) infinite;
-}
-
-.pxl-image[data-state="error"] .pxl-image__img {
-  visibility: hidden;
+  animation: pxl-breathe var(--pxl-dur-loop) var(--pxl-ease-in-out) infinite;
 }

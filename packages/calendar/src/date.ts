@@ -65,17 +65,34 @@ export function parseISODate(value: string): Date | null {
   return date.getMonth() === month - 1 && date.getDate() === day ? date : null;
 }
 
-/** First day of the week for a locale (0 = Sunday), Monday when the engine cannot tell. */
-export function weekStartOf(locale: string | undefined): number {
+// CLDR regions whose week does not start on Monday. Engines without
+// `Intl.Locale` week info (Firefox) fall back to this table, so server and
+// client agree on the first rendered grid whatever the engine.
+const SUNDAY_FIRST = new Set(
+  'AG AS BD BR BS BT BW BZ CA CN CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW'.split(
+    ' ',
+  ),
+);
+const SATURDAY_FIRST = new Set('AE AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY'.split(' '));
+const FW_DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'];
+
+/** First day of the week for a locale (0 = Sunday), Monday when the locale is unknown. */
+export function weekStartOf(locale: string): number {
+  let info: Intl.Locale & {
+    getWeekInfo?: () => { firstDay: number };
+    weekInfo?: { firstDay: number };
+  };
   try {
-    const info = new Intl.Locale(locale ?? navigator.language) as Intl.Locale & {
-      getWeekInfo?: () => { firstDay: number };
-      weekInfo?: { firstDay: number };
-    };
-    const firstDay = (info.getWeekInfo?.() ?? info.weekInfo)?.firstDay;
-    if (firstDay != null) return firstDay % 7;
+    info = new Intl.Locale(locale);
   } catch {
-    // Invalid locale or no `navigator` during SSR.
+    return 1;
   }
+  const firstDay = (info.getWeekInfo?.() ?? info.weekInfo)?.firstDay;
+  if (firstDay != null) return firstDay % 7;
+  const fw = FW_DAYS.indexOf(/-u-(?:\w+-)*?fw-(\w{3})/i.exec(locale)?.[1]?.toLowerCase() ?? '');
+  if (fw >= 0) return fw;
+  const region = info.maximize().region ?? '';
+  if (SUNDAY_FIRST.has(region)) return 0;
+  if (SATURDAY_FIRST.has(region)) return 6;
   return 1;
 }

@@ -81,15 +81,15 @@ export function PixelAvatar({
       width={size}
       height={size}
       shapeRendering="crispEdges"
-      className={cx('pxl-avatar', className)}
+      className={cx('pxl-pixel-avatar', className)}
       data-shape={shape}
-      style={{ '--_hue': hue, ...style } as CSSProperties}
+      style={{ '--_hue': hue, '--_size': `${size}px`, ...style } as CSSProperties}
       role={decorative ? undefined : 'img'}
       aria-label={decorative ? undefined : label}
       aria-hidden={decorative || undefined}
       {...rest}
     >
-      <path d={pixelPath(rows)} className="pxl-avatar__cells" />
+      <path d={pixelPath(rows)} className="pxl-pixel-avatar__cells" />
     </svg>
   );
 }

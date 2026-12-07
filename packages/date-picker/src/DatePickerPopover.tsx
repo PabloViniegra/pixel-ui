@@ -30,6 +30,7 @@ export function DatePickerPopover({
   align = 'end',
   className,
   children,
+  onBlur,
   ...rest
 }: DatePickerPopoverProps) {
   const floatingRef = useRef<HTMLDivElement>(null);
@@ -53,6 +54,18 @@ export function DatePickerPopover({
       data-closing={!open || undefined}
       inert={!open || undefined}
       className={cx('pxl-date-picker__popover', className)}
+      onBlur={(event) => {
+        onBlur?.(event);
+        // Tabbing past the panel would otherwise leave it floating over the page.
+        const next = event.relatedTarget as Node | null;
+        if (
+          open &&
+          next &&
+          !event.currentTarget.contains(next) &&
+          !anchorRef.current?.contains(next)
+        )
+          onClose(false);
+      }}
       {...rest}
     >
       {children}

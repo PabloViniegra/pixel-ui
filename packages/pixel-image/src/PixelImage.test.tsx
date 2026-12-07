@@ -31,4 +31,13 @@ describe('PixelImage', () => {
     fireEvent.error(container.querySelector('img') as HTMLImageElement);
     expect(container.firstElementChild).toHaveAttribute('data-state', 'error');
   });
+
+  it('settles on error when the image failed before hydration attached onError', () => {
+    vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+    vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(0);
+    const { container } = render(<PixelImage src="/missing.png" alt="Chart" />);
+    expect(container.firstElementChild).toHaveAttribute('data-state', 'error');
+    expect(screen.getByRole('img', { name: 'Chart' })).toBeInTheDocument();
+    vi.restoreAllMocks();
+  });
 });

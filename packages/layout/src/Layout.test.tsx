@@ -16,6 +16,15 @@ describe('Stack', () => {
     expect(list).toHaveAttribute('data-gap', '2');
     expect(list).toHaveAttribute('data-wrap');
   });
+
+  it('keeps list semantics on unstyled lists, unless the role is overridden', () => {
+    const { rerender } = render(<Stack as="ol" />);
+    expect(screen.getByRole('list')).toHaveAttribute('role', 'list');
+    rerender(<Stack as="ul" role="tablist" />);
+    expect(screen.getByRole('tablist')).toBeInTheDocument();
+    rerender(<Stack />);
+    expect(screen.queryByRole('list')).not.toBeInTheDocument();
+  });
 });
 
 describe('Grid', () => {
@@ -29,6 +38,11 @@ describe('Grid', () => {
     const grid = screen.getByTestId('grid');
     expect(grid).toHaveAttribute('data-auto');
     expect(grid.style.getPropertyValue('--_min')).toBe('12rem');
+  });
+
+  it('keeps list semantics when rendered as a list', () => {
+    render(<Grid as="ul" />);
+    expect(screen.getByRole('list')).toHaveAttribute('role', 'list');
   });
 });
 

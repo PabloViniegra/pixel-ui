@@ -123,13 +123,13 @@ export function CommandMenu({
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   });
-  const dialogProps = useModalDialog(open, setOpen);
+  const dialogProps = useModalDialog(open, setOpen, true, rest);
   const mergedRef = useMergedRefs(dialogProps.ref, ref);
 
   useEffect(() => {
     if (!hotkey) return;
     const onKeyDown = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      if ((event.metaKey || event.ctrlKey) && event.key?.toLowerCase() === 'k') {
         event.preventDefault();
         setOpen(!open);
       }
@@ -147,11 +147,11 @@ export function CommandMenu({
           'aria-keyshortcuts': hotkey ? 'Meta+K Control+K' : undefined,
         })}
       <dialog
-        {...dialogProps}
-        ref={mergedRef}
         className={cx('pxl-command', className)}
         aria-label={label}
         {...rest}
+        {...dialogProps}
+        ref={mergedRef}
       >
         {open && (
           <CommandPanel
@@ -241,6 +241,7 @@ function CommandPanel({
             setActiveId(undefined);
           }}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
             if (event.key === 'ArrowDown') move(1);
             else if (event.key === 'ArrowUp') move(-1);
             else if (event.key === 'Enter') select(active);

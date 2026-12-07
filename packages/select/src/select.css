@@ -70,7 +70,7 @@
   background: var(--pxl-bg);
 }
 
-.pxl-select[data-invalid] .pxl-select__control {
+.pxl-select[data-invalid] .pxl-select__control:not(:disabled) {
   --_border: var(--pxl-danger);
 }
 
@@ -164,6 +164,7 @@
   }
 
   .pxl-select__control:open::picker(select) {
+    transform-origin: top center;
     animation: pxl-float-in var(--pxl-dur-fast) var(--pxl-ease-out);
   }
 

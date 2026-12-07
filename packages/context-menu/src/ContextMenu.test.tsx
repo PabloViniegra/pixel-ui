@@ -1,6 +1,7 @@
 import { MenuItem } from '@pablo-v/menu';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { ContextMenu } from './ContextMenu.js';
 
@@ -104,4 +105,16 @@ describe('ContextMenu', () => {
       }
     },
   );
+
+  it('forwards ref to the menu and still focuses the first item', () => {
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <ContextMenu ref={ref} aria-label="Actions" content={<MenuItem>Copy</MenuItem>}>
+        <div data-testid="area">Area</div>
+      </ContextMenu>,
+    );
+    fireEvent.contextMenu(screen.getByTestId('area'), { clientX: 40, clientY: 60 });
+    expect(ref.current).toBe(screen.getByRole('menu', { name: 'Actions' }));
+    expect(screen.getByRole('menuitem', { name: 'Copy' })).toHaveFocus();
+  });
 });

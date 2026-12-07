@@ -98,13 +98,13 @@
   position: absolute;
   left: 0;
   bottom: 0;
-  width: var(--_w);
+  width: 1px;
   height: 2px;
   background: var(--pxl-fg);
-  transform: translateX(var(--_x));
-  transition:
-    transform var(--pxl-dur-base) var(--pxl-ease-spring),
-    width var(--pxl-dur-base) var(--pxl-ease-spring);
+  /* Scaled from a 1px box so the slide stays on the compositor instead of animating width. */
+  transform-origin: 0 0;
+  transform: translateX(var(--_x)) scaleX(var(--_w));
+  transition: transform var(--pxl-dur-base) var(--pxl-ease-spring);
 }
 
 .pxl-tabs[data-orientation="vertical"] .pxl-tabs__indicator {
@@ -113,11 +113,14 @@
   bottom: auto;
   left: auto;
   width: 2px;
-  height: var(--_h);
-  transform: translateY(var(--_y));
-  transition:
-    transform var(--pxl-dur-base) var(--pxl-ease-spring),
-    height var(--pxl-dur-base) var(--pxl-ease-spring);
+  height: 1px;
+  transform: translateY(var(--_y)) scaleY(var(--_h));
+}
+
+@media (forced-colors: active) {
+  .pxl-tabs__indicator {
+    background: CanvasText;
+  }
 }
 
 .pxl-tabs__panel {

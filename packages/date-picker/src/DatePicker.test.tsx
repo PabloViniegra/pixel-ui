@@ -42,4 +42,34 @@ describe('DatePicker', () => {
     );
     expect(screen.getByRole('button', { name: 'Choose date' })).toBeDisabled();
   });
+
+  it('keeps isDateDisabled given through calendarProps', async () => {
+    render(
+      <DatePicker
+        locale="en-US"
+        aria-label="Due date"
+        defaultValue={new Date(2026, 2, 10)}
+        calendarProps={{ isDateDisabled: (date) => date.getDate() === 11 }}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Choose date' }));
+    expect(screen.getByRole('button', { name: 'Wednesday, March 11, 2026' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+  });
+
+  it('closes when focus tabs out of the calendar', async () => {
+    render(
+      <>
+        <DatePicker locale="en-US" aria-label="Due date" defaultValue={new Date(2026, 2, 10)} />
+        <button type="button">After</button>
+      </>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Choose date' }));
+    expect(screen.getByRole('button', { name: 'Tuesday, March 10, 2026' })).toHaveFocus();
+    await userEvent.tab();
+    expect(screen.getByRole('button', { name: 'After' })).toHaveFocus();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  });
 });

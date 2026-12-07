@@ -96,8 +96,8 @@ export function PixelImage({
   useEffect(() => {
     setState('loading');
     const img = imgRef.current;
-    // Cached images can finish before hydration attaches onLoad.
-    if (img?.complete && img.naturalWidth) resolve();
+    // Cached or failed images can settle before hydration attaches onLoad/onError.
+    if (img?.complete) img.naturalWidth ? resolve() : setState('error');
     return () => clearTimeout(timer.current);
   }, [src]);
 

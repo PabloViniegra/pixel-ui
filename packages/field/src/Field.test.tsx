@@ -32,6 +32,17 @@ describe('Field', () => {
     expect(screen.queryByText('Used in the URL.')).not.toBeInTheDocument();
   });
 
+  it.each([false, ''])('keeps the description when error is %j', (error) => {
+    render(
+      <Field label="Name" description="Used in the URL." error={error}>
+        <Control />
+      </Field>,
+    );
+    const input = screen.getByRole('textbox');
+    expect(input).not.toHaveAttribute('aria-invalid');
+    expect(input).toHaveAccessibleDescription('Used in the URL.');
+  });
+
   it('announces errors through a live region but not helper text', () => {
     const { rerender } = render(
       <Field label="Name" description="Used in the URL.">

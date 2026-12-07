@@ -86,6 +86,26 @@ describe('MultiSelect', () => {
     expect(submitted()).toEqual([]);
   });
 
+  it('announces the value a chip button removes', async () => {
+    setup(['Production', 'Preview']);
+    await userEvent.click(screen.getByRole('button', { name: 'Remove Production' }));
+    expect(screen.getByText('Production removed')).toHaveAttribute('role', 'status');
+  });
+
+  it('only fails native required validation while nothing is selected', async () => {
+    render(
+      <Field label="Environments" required>
+        <MultiSelect options={options} />
+      </Field>,
+    );
+    const input = screen.getByRole('combobox', { name: 'Environments' }) as HTMLInputElement;
+    expect(input).toHaveAttribute('aria-required', 'true');
+    expect(input.validity.valueMissing).toBe(true);
+    await userEvent.click(input);
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(input.validity.valueMissing).toBe(false);
+  });
+
   it('shows a checkbox on every row, checked for selected options', async () => {
     const { input } = setup(['Preview']);
     await userEvent.click(input);

@@ -7,6 +7,7 @@ import {
   useDismiss,
   useFloating,
   useIsomorphicLayoutEffect,
+  useMergedRefs,
   usePresence,
 } from '@pablo-v/core';
 import { Menu, type MenuProps } from '@pablo-v/menu';
@@ -50,6 +51,7 @@ export function ContextMenu({
   className,
   onClick,
   onKeyDown,
+  ref,
   ...rest
 }: ContextMenuProps) {
   const [open, setOpen] = useControllableState({
@@ -61,6 +63,7 @@ export function ContextMenu({
   const targetRef = useRef<HTMLElement>(null);
   const anchorRef = useRef<HTMLSpanElement>(null);
   const floatingRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(floatingRef, ref);
   const returnFocus = useRef<HTMLElement | null>(null);
   const press = useRef<{ timer: ReturnType<typeof setTimeout>; x: number; y: number } | null>(null);
 
@@ -151,7 +154,7 @@ export function ContextMenu({
             aria-hidden="true"
           />
           <Menu
-            ref={floatingRef}
+            ref={mergedRef}
             popover="manual"
             tabIndex={-1}
             data-closing={!open || undefined}

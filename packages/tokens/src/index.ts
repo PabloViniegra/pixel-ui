@@ -7,6 +7,9 @@ export const duration = {
   fast: 140,
   base: 240,
   slow: 480,
+  loopFast: 960,
+  loop: 1200,
+  loopSlow: 1600,
 } as const;
 
 export const easing = {

@@ -28,6 +28,28 @@ describe('CopyButton', () => {
     expect(screen.getByRole('button')).not.toHaveAttribute('data-copied');
   });
 
+  it('restarts the timeout when copied again', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    render(<CopyButton value="x" timeout={1000} />);
+    const button = screen.getByRole('button', { name: 'Copy' });
+
+    await user.click(button);
+    act(() => {
+      vi.advanceTimersByTime(800);
+    });
+    await user.click(button);
+    act(() => {
+      vi.advanceTimersByTime(800);
+    });
+    expect(button).toHaveAttribute('data-copied');
+
+    act(() => {
+      vi.advanceTimersByTime(200);
+    });
+    expect(button).not.toHaveAttribute('data-copied');
+  });
+
   it('shows and announces a refused clipboard write', async () => {
     const user = userEvent.setup();
     const error = new Error('denied');

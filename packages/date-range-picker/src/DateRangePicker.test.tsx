@@ -42,6 +42,7 @@ describe('DateRangePicker', () => {
         onChange={onChange}
       />,
     );
+    expect(screen.getByRole('group', { name: 'Stay End date' })).toBeInTheDocument();
     const [, endDay] = screen.getAllByRole('spinbutton', { name: 'Day' });
     endDay?.focus();
     await userEvent.keyboard('05');
@@ -51,5 +52,23 @@ describe('DateRangePicker', () => {
     const hidden = (n: string) => document.querySelector(`input[type="hidden"][name="${n}"]`);
     expect(hidden('from')).toHaveValue('');
     expect(hidden('to')).toHaveValue('');
+  });
+
+  it('keeps isDateDisabled given through calendarProps', async () => {
+    render(
+      <DateRangePicker
+        locale="en-US"
+        aria-label="Stay"
+        calendarProps={{
+          defaultMonth: new Date(2026, 2, 1),
+          isDateDisabled: (date) => date.getDate() === 11,
+        }}
+      />,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Choose dates' }));
+    expect(screen.getByRole('button', { name: 'Wednesday, March 11, 2026' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
   });
 });

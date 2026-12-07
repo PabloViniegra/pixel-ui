@@ -2,6 +2,7 @@
 
 import {
   cx,
+  isRtl,
   nextIndex,
   type Orientation,
   type PixelSize,
@@ -92,6 +93,7 @@ export function ToggleGroup({
       current,
       list.map((b) => b.disabled),
       orientation,
+      isRtl(event.currentTarget),
     );
     if (next == null) return;
     event.preventDefault();

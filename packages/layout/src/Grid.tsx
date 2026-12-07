@@ -24,6 +24,8 @@ export function Grid({
   const Tag = as as ElementType;
   return (
     <Tag
+      // `list-style: none` makes Safari drop list semantics unless the role is explicit.
+      role={as === 'ul' || as === 'ol' ? 'list' : undefined}
       className={cx('pxl-grid', className)}
       data-gap={gap}
       data-auto={minChildWidth ? '' : undefined}

@@ -34,6 +34,16 @@ describe('NumberField', () => {
     expect(input).toHaveValue('9');
   });
 
+  it('keeps focus in the input when a step button reaches a bound', async () => {
+    render(<NumberField aria-label="Replicas" defaultValue={9} max={10} />);
+    const input = screen.getByRole('spinbutton');
+    await userEvent.click(input);
+    const increase = screen.getByRole('button', { name: 'Increase' });
+    await userEvent.click(increase);
+    expect(increase).toBeDisabled();
+    expect(input).toHaveFocus();
+  });
+
   it('steps with the keyboard, without float drift', async () => {
     render(<NumberField aria-label="Opacity" defaultValue={0.1} min={0} max={1} step={0.1} />);
     const input = screen.getByRole('spinbutton');

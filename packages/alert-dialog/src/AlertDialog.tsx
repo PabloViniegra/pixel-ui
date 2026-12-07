@@ -75,7 +75,12 @@ export function AlertDialog({
     onCancel?.();
     setOpen(false);
   };
-  const dialogProps = useModalDialog(open, (next) => (next ? setOpen(true) : cancel()), !pending);
+  const dialogProps = useModalDialog(
+    open,
+    (next) => (next ? setOpen(true) : cancel()),
+    !pending,
+    rest,
+  );
   const mergedRef = useMergedRefs(dialogProps.ref, ref);
   const id = useId();
   const mounted = usePresence(open, dialogProps.ref);
@@ -102,14 +107,14 @@ export function AlertDialog({
       {trigger &&
         cloneTrigger(trigger, { onClick: () => setOpen(true), 'aria-haspopup': 'dialog' })}
       <dialog
-        {...dialogProps}
-        onClick={undefined}
-        ref={mergedRef}
         role="alertdialog"
         className={cx('pxl-alert-dialog', className)}
         aria-labelledby={`${id}-title`}
         aria-describedby={`${id}-desc`}
         {...rest}
+        {...dialogProps}
+        onClick={rest.onClick}
+        ref={mergedRef}
       >
         {mounted && (
           <>

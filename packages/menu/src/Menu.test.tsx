@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Dropdown, Menu, MenuItem, MenuSeparator } from './Menu.js';
 
@@ -69,5 +70,23 @@ describe('Dropdown', () => {
     expect(screen.getByRole('menuitem', { name: 'Copy' })).toHaveFocus();
     await userEvent.tab({ shift: true });
     expect(screen.getByRole('button', { name: 'Before' })).toHaveFocus();
+  });
+});
+
+describe('Dropdown props', () => {
+  it('forwards ref and onKeyDown to the floating menu and still closes on Tab', async () => {
+    const ref = createRef<HTMLDivElement>();
+    const onKeyDown = vi.fn();
+    render(
+      <Dropdown ref={ref} onKeyDown={onKeyDown} trigger={<button type="button">Actions</button>}>
+        <MenuItem>Copy</MenuItem>
+      </Dropdown>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Actions' }));
+    expect(ref.current).toBe(screen.getByRole('menu'));
+    expect(screen.getByRole('menuitem', { name: 'Copy' })).toHaveFocus();
+    await userEvent.tab();
+    expect(onKeyDown).toHaveBeenCalled();
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 });

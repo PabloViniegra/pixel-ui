@@ -48,8 +48,10 @@ label.pxl-rating__star {
   color: var(--_on);
 }
 
-label.pxl-rating__star:hover .pxl-icon {
-  transform: scale(1.15);
+@media (hover: hover) and (pointer: fine) {
+  label.pxl-rating__star:hover .pxl-icon {
+    transform: scale(1.15);
+  }
 }
 
 label.pxl-rating__star:has(:checked) .pxl-icon {

@@ -84,6 +84,7 @@ export function DateRangePicker({
   style,
   onKeyDown,
   'aria-labelledby': labelledBy,
+  'aria-label': ariaLabel,
   ...rest
 }: DateRangePickerProps) {
   const [range, setRange] = useControllableState({ value: valueProp, defaultValue, onChange });
@@ -125,7 +126,9 @@ export function DateRangePicker({
   const reversed = start != null && end != null && compareDays(start, end) > 0;
   const isInvalid = !!control['aria-invalid'] || reversed;
   const fieldLabelId = useFieldLabelId();
-  const groupLabel = labelledBy ?? fieldLabelId;
+  // Each group is named through aria-labelledby, which would mask an aria-label on it.
+  const ownLabel = (labelledBy ?? fieldLabelId) ? undefined : ariaLabel;
+  const groupLabel = labelledBy ?? fieldLabelId ?? (ownLabel ? `${panelId}-label` : undefined);
 
   const commit = (nextStart: Date | null, nextEnd: Date | null) => {
     setStart(nextStart);
@@ -173,6 +176,11 @@ export function DateRangePicker({
           }
         }}
       >
+        {ownLabel && (
+          <span id={`${panelId}-label`} hidden>
+            {ownLabel}
+          </span>
+        )}
         <span id={`${panelId}-start`} hidden>
           {startLabel}
         </span>
@@ -224,7 +232,7 @@ export function DateRangePicker({
           locale={locale}
           min={min}
           max={max}
-          isDateDisabled={isDateDisabled}
+          isDateDisabled={isDateDisabled ?? calendarProps?.isDateDisabled}
           value={start && end && !reversed ? { start, end } : null}
           onChange={(next) => {
             commit(next.start, next.end);

@@ -136,13 +136,13 @@ export function Radio({
         required={group?.required}
         disabled={isDisabled}
         aria-invalid={group?.invalid || undefined}
-        aria-describedby={descId}
         {...(group ? { checked: group.value === value } : {})}
         onChange={(event) => {
           onChange?.(event);
           if (!event.defaultPrevented && event.target.checked) group?.setValue(value);
         }}
         {...rest}
+        aria-describedby={cx(descId, rest['aria-describedby']) || undefined}
       />
       {(label != null || description != null) && (
         <span className="pxl-radio__text">

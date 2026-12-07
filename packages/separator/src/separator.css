@@ -66,3 +66,13 @@
   text-align: center;
   overflow-wrap: anywhere;
 }
+
+/* Forced colours replace background colours with Canvas, which would erase the line. */
+@media (forced-colors: active) {
+  .pxl-separator:not([data-labelled]),
+  .pxl-separator[data-labelled]::before,
+  .pxl-separator[data-labelled]::after {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+}

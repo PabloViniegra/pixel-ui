@@ -76,3 +76,11 @@
 .pxl-date-segments__segment:disabled {
   cursor: not-allowed;
 }
+
+/* The focus tint is a background, which forced colours remove. */
+@media (forced-colors: active) {
+  .pxl-date-segments__segment:focus {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}

@@ -35,6 +35,7 @@ export function Chip({
   disabled = false,
   className,
   children,
+  onKeyDown,
   ...rest
 }: ChipProps) {
   const toggle = selected !== undefined;
@@ -57,6 +58,14 @@ export function Chip({
       data-selected={selected || undefined}
       data-disabled={disabled || undefined}
       data-removable={onRemove ? true : undefined}
+      onKeyDown={(event) => {
+        onKeyDown?.(event);
+        if (event.defaultPrevented || !onRemove || disabled) return;
+        if (event.key === 'Backspace' || event.key === 'Delete') {
+          event.preventDefault();
+          onRemove();
+        }
+      }}
       {...rest}
     >
       {toggle ? (
@@ -79,12 +88,6 @@ export function Chip({
           aria-label={removeLabel ?? (label ? `Remove ${label}` : 'Remove')}
           disabled={disabled}
           onClick={onRemove}
-          onKeyDown={(event) => {
-            if (event.key === 'Backspace' || event.key === 'Delete') {
-              event.preventDefault();
-              onRemove();
-            }
-          }}
         >
           <CloseIcon size={12} />
         </button>

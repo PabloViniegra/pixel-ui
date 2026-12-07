@@ -20,6 +20,20 @@ describe('RadioGroup', () => {
     expect(onValueChange).toHaveBeenCalledWith('edge');
   });
 
+  it('keeps its description alongside a passed aria-describedby', () => {
+    render(
+      <>
+        <p id="hint">Billed monthly</p>
+        <RadioGroup label="Plan">
+          <Radio value="pro" label="Pro" description="For teams" aria-describedby="hint" />
+        </RadioGroup>
+      </>,
+    );
+    expect(screen.getByRole('radio', { name: 'Pro' })).toHaveAccessibleDescription(
+      'For teams Billed monthly',
+    );
+  });
+
   it('disables every radio and describes the group with its error', () => {
     render(
       <RadioGroup label="Plan" error="Pick a plan" disabled>

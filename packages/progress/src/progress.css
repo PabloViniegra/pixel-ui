@@ -2,7 +2,7 @@
   --_tone: var(--pxl-accent);
   --_gap: 2px;
   --_h: 12px;
-  --_loop: 1400ms;
+  --_loop: var(--pxl-dur-loop);
 
   display: flex;
   align-items: center;
@@ -51,7 +51,7 @@
 
 /* Completed: a single bright flash across the bar. */
 .pxl-progress[data-state="complete"] .pxl-progress__cell {
-  animation: pxl-progress-flash 420ms var(--pxl-ease-in-out) both;
+  animation: pxl-progress-flash var(--pxl-dur-slow) var(--pxl-ease-in-out) both;
   animation-delay: calc(var(--_i) * 12ms);
 }
 
@@ -122,7 +122,7 @@
   --_d: 48px;
   --_cell-w: 4px;
   --_cell-h: 10px;
-  --_loop: 1200ms;
+  --_loop: var(--pxl-dur-loop);
 
   position: relative;
   display: inline-grid;
@@ -182,7 +182,7 @@
 }
 
 .pxl-circular-progress[data-state="complete"] .pxl-circular-progress__cell {
-  animation: pxl-progress-flash 420ms var(--pxl-ease-in-out) both;
+  animation: pxl-progress-flash var(--pxl-dur-slow) var(--pxl-ease-in-out) both;
   animation-delay: calc(var(--_i) * 12ms);
 }
 
@@ -206,4 +206,28 @@
 
 .pxl-circular-progress[data-size="lg"] .pxl-circular-progress__value {
   font-size: var(--pxl-text-sm);
+}
+
+/* The global reduced-motion rule ends the comet at once, which would leave an
+   indeterminate track looking like 0%; hold a static half-lit track instead. */
+@media (prefers-reduced-motion: reduce) {
+  :is(.pxl-progress, .pxl-circular-progress)[data-state="indeterminate"]
+    :is(.pxl-progress__cell, .pxl-circular-progress__cell)::after {
+    opacity: 0.4;
+  }
+}
+
+/* Forced colours replace fills and drop box-shadows, which would erase every cell. */
+@media (forced-colors: active) {
+  .pxl-progress__cell,
+  .pxl-circular-progress__cell {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+
+  :is(.pxl-progress__cell, .pxl-circular-progress__cell)[data-lit],
+  :is(.pxl-progress__cell, .pxl-circular-progress__cell)::after {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
 }

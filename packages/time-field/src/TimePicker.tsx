@@ -7,6 +7,7 @@ import {
   useDismiss,
   useFloating,
   useIsomorphicLayoutEffect,
+  useLocale,
   usePresence,
 } from '@pablo-v/core';
 import { useFieldControl } from '@pablo-v/field';
@@ -66,10 +67,11 @@ export function TimePicker({
   const listRef = useRef<HTMLDivElement>(null);
   const id = useId();
   const inert = useFieldControl({ disabled }).disabled || readOnly;
-  const twelve = hourCycle ? hourCycle === 12 : uses12Hours(locale);
+  const listLocale = useLocale(locale);
+  const twelve = hourCycle ? hourCycle === 12 : uses12Hours(listLocale);
 
   const options = useMemo(() => {
-    const format = new Intl.DateTimeFormat(locale, {
+    const format = new Intl.DateTimeFormat(listLocale, {
       hour: twelve ? 'numeric' : '2-digit',
       minute: '2-digit',
       hour12: twelve,
@@ -88,7 +90,7 @@ export function TimePicker({
       });
     }
     return list;
-  }, [locale, twelve, min, max, interval, granularity]);
+  }, [listLocale, twelve, min, max, interval, granularity]);
 
   const close = (returnFocus: boolean) => {
     setOpen(false);

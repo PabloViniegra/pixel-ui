@@ -1,7 +1,7 @@
 .pxl-loader {
   --_cell: 6px;
   --_gap: 2px;
-  --_loop: 960ms;
+  --_loop: var(--pxl-dur-loop-fast);
 
   display: inline-flex;
   color: var(--pxl-fg);
@@ -28,8 +28,16 @@
   border-radius: min(var(--pxl-radius-xs), var(--_cell) / 4);
   background: currentColor;
   opacity: 0.12;
-  animation: pxl-cell var(--_loop) steps(6, end) infinite;
+  animation: pxl-cell var(--_loop) var(--pxl-ease-steps) infinite;
   animation-delay: calc(var(--_step) * var(--_loop) / var(--_steps) - var(--_loop));
+}
+
+/* The global reduced-motion rule ends the loop at once, which would leave every
+   cell at its dim resting opacity; hold one frame of the pattern instead. */
+@media (prefers-reduced-motion: reduce) {
+  .pxl-loader__cell {
+    opacity: calc(1 - var(--_step) / var(--_steps) * 0.75);
+  }
 }
 
 /* Snake leaves the centre pixel as a steady "eye". */

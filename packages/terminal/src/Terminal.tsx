@@ -63,6 +63,7 @@ export function Terminal({
 }: TerminalProps) {
   const viewport = useRef<HTMLDivElement>(null);
   const stuck = useRef(true);
+  const lastTop = useRef(0);
   const seen = useRef(lines.length);
   const [unseen, setUnseen] = useState(0);
   const reduced = usePrefersReducedMotion();
@@ -75,6 +76,7 @@ export function Terminal({
     if (!el) return;
     if (follow && stuck.current) {
       el.scrollTop = el.scrollHeight;
+      lastTop.current = el.scrollTop;
       setUnseen(0);
     } else if (added > 0) {
       setUnseen((n) => n + added);
@@ -109,7 +111,10 @@ export function Terminal({
         style={{ maxHeight }}
         onScroll={(event) => {
           const el = event.currentTarget;
-          stuck.current = el.scrollHeight - el.scrollTop - el.clientHeight < STICKY_SLACK;
+          // Only scrolling up unsticks, so the smooth jump to the latest line keeps following.
+          if (el.scrollHeight - el.scrollTop - el.clientHeight < STICKY_SLACK) stuck.current = true;
+          else if (el.scrollTop < lastTop.current) stuck.current = false;
+          lastTop.current = el.scrollTop;
           if (stuck.current) setUnseen(0);
         }}
       >

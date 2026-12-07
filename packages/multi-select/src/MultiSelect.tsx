@@ -49,7 +49,7 @@ export interface MultiSelectProps
   emptyMessage?: ReactNode;
   /** Accessible name of each chip's remove button. @default (label) => `Remove ${label}` */
   removeLabel?: (label: string) => string;
-  /** Announced when Backspace removes the last value. @default (label) => `${label} removed` */
+  /** Announced when a value is removed. @default (label) => `${label} removed` */
   removedMessage?: (label: string) => string;
   /** @default 'md' */
   size?: PixelSize;
@@ -138,9 +138,18 @@ export function MultiSelect({
     }
   };
 
+  const announceRemoved = (target: string | undefined) => {
+    const option = options.find((o) => o.value === target);
+    if (!option) return;
+    const message = removedMessage(option.label);
+    // Identical text would not be re-announced, so a repeat gets a trailing no-break space.
+    setAnnouncement((prev) => (prev === message ? `${message}\u00a0` : message));
+  };
+
   const remove = (target: string) => {
     if (inert) return;
     setValue(value.filter((v) => v !== target));
+    announceRemoved(target);
     inputRef.current?.focus();
   };
 
@@ -167,13 +176,8 @@ export function MultiSelect({
       }
     } else if (event.key === 'Backspace' && query === '' && value.length > 0 && !inert) {
       event.preventDefault();
-      const last = options.find((o) => o.value === value.at(-1));
       setValue(value.slice(0, -1));
-      if (last) {
-        const message = removedMessage(last.label);
-        // Identical text would not be re-announced, so a repeat gets a trailing no-break space.
-        setAnnouncement((prev) => (prev === message ? `${message}\u00a0` : message));
-      }
+      announceRemoved(value.at(-1));
     }
   };
 
@@ -222,6 +226,9 @@ export function MultiSelect({
             className="pxl-input__control pxl-multi-select__control"
             placeholder={selected.length === 0 ? placeholder : undefined}
             {...props}
+            // The text box is only a filter, so native validation must not block a form that has values.
+            required={props.required && value.length === 0}
+            aria-required={props.required || undefined}
             ref={mergedRef}
             value={query}
             onChange={(event) => openList(event.target.value)}

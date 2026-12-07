@@ -1,5 +1,7 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { TimeField } from './TimeField.js';
 import { TimePicker } from './TimePicker.js';
@@ -68,6 +70,41 @@ describe('TimeField', () => {
     await userEvent.click(segment('Minute'));
     await userEvent.keyboard('{Backspace}');
     expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+});
+
+describe('TimeField clock changes', () => {
+  it('redraws the segments when the hour cycle changes', () => {
+    const { rerender } = render(<TimeField aria-label="Start" hourCycle={24} value="14:30" />);
+    expect(segment('Hour')).toHaveValue('14');
+    rerender(<TimeField aria-label="Start" hourCycle={12} value="14:30" />);
+    expect(segment('Hour')).toHaveValue('02');
+    expect(segment('AM/PM')).toHaveValue('PM');
+  });
+
+  it('hydrates in a fixed locale and then follows the browser default', async () => {
+    const language = vi.spyOn(navigator, 'language', 'get').mockReturnValue('de-DE');
+    const onRecoverableError = vi.fn();
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const container = document.createElement('div');
+    let root: Root | undefined;
+    try {
+      const ui = <TimeField aria-label="Start" defaultValue="14:30" />;
+      container.innerHTML = renderToString(ui);
+      document.body.append(container);
+      expect(segment('Hour')).toHaveValue('02');
+
+      root = await act(async () => hydrateRoot(container, ui, { onRecoverableError }));
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      expect(errors).not.toHaveBeenCalled();
+      expect(segment('Hour')).toHaveValue('14');
+      expect(screen.queryByRole('spinbutton', { name: 'AM/PM' })).toBeNull();
+    } finally {
+      act(() => root?.unmount());
+      container.remove();
+      language.mockRestore();
+      errors.mockRestore();
+    }
   });
 });
 

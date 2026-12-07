@@ -4,11 +4,13 @@ import {
   type Align,
   cloneTrigger,
   cx,
+  resolveElement,
   type Side,
   useControllableState,
   useDismiss,
   useFloating,
   useIsomorphicLayoutEffect,
+  useMergedRefs,
   usePresence,
 } from '@pablo-v/core';
 import { type ComponentPropsWithRef, type ReactElement, useId, useRef } from 'react';
@@ -35,7 +37,7 @@ export interface PopoverProps extends Omit<ComponentPropsWithRef<'div'>, 'title'
  * in the DOM, so Tab flows from the trigger into the panel without a focus trap.
  */
 export function Popover({
-  trigger,
+  trigger: triggerProp,
   open: openProp,
   defaultOpen = false,
   onOpenChange,
@@ -44,8 +46,10 @@ export function Popover({
   label,
   className,
   children,
+  ref,
   ...rest
 }: PopoverProps) {
+  const trigger = resolveElement(triggerProp);
   const [open, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
@@ -53,6 +57,7 @@ export function Popover({
   });
   const anchorRef = useRef<HTMLElement>(null);
   const floatingRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(floatingRef, ref);
   const id = useId();
   const triggerId = (trigger.props as { id?: string }).id ?? `${id}-trigger`;
 
@@ -79,7 +84,7 @@ export function Popover({
       })}
       {mounted && (
         <div
-          ref={floatingRef}
+          ref={mergedRef}
           id={id}
           role="dialog"
           aria-label={label}

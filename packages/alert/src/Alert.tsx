@@ -1,3 +1,5 @@
+'use client';
+
 import { cx, type PixelTone } from '@pablo-v/core';
 import {
   CloseIcon,

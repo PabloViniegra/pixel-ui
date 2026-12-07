@@ -63,14 +63,14 @@
 }
 
 .pxl-pagination__page:hover:not([aria-current]),
-.pxl-pagination__step:hover:not(:disabled, [aria-disabled="true"]) {
+.pxl-pagination__step:hover:not([aria-disabled="true"]) {
   background: var(--pxl-gray-100);
   color: var(--pxl-fg);
 }
 
 .pxl-pagination__page:active:not([aria-current]),
-.pxl-pagination__step:active:not(:disabled, [aria-disabled="true"]) {
-  transform: scale(0.96);
+.pxl-pagination__step:active:not([aria-disabled="true"]) {
+  transform: scale(0.98);
 }
 
 .pxl-pagination__page[aria-current="page"] {
@@ -86,7 +86,7 @@
   outline-offset: 2px;
 }
 
-.pxl-pagination__step:is(:disabled, [aria-disabled="true"]) {
+.pxl-pagination__step[aria-disabled="true"] {
   opacity: var(--pxl-opacity-disabled);
   cursor: not-allowed;
 }
@@ -99,6 +99,15 @@
   height: var(--_h);
   color: var(--pxl-fg-muted);
   user-select: none;
+}
+
+@media (forced-colors: active) {
+  .pxl-pagination__page[aria-current="page"] {
+    forced-color-adjust: none;
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
 }
 
 /* Narrow screens keep the arrows and drop the visible step text; it stays in

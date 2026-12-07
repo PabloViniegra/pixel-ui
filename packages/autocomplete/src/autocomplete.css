@@ -50,6 +50,11 @@
   --_from-y: 4px;
 }
 
+.pxl-listbox[data-closing] {
+  pointer-events: none;
+  animation: pxl-float-out var(--pxl-dur-fast) var(--pxl-ease-out) forwards;
+}
+
 .pxl-listbox > [role="listbox"] {
   display: grid;
   gap: 1px;
@@ -120,10 +125,11 @@
   white-space: nowrap;
 }
 
+/* No pop-in: a single pick closes the list, so the check is only ever seen
+   as the list opens, where motion would carry no meaning. */
 .pxl-listbox__check {
   flex: none;
   color: var(--pxl-accent);
-  animation: pxl-pop-in var(--pxl-dur-base) var(--pxl-ease-out);
 }
 
 /* Multiple selection gets a checkbox per row, so "chosen" and "under the
@@ -162,8 +168,13 @@
   text-align: center;
 }
 
-.pxl-listbox__empty:empty {
-  padding: 0;
+/* Forced colours drop the row fill and inset shadow, which would leave the
+   active option unmarked. */
+@media (forced-colors: active) {
+  .pxl-listbox__option[data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

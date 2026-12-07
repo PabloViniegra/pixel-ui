@@ -2,6 +2,7 @@
 
 import {
   cx,
+  isRtl,
   nextIndex,
   type Orientation,
   useControllableState,
@@ -87,15 +88,28 @@ export function TabList({ label, className, children, onKeyDown, ...rest }: TabL
       setIndicator({
         '--_x': `${tab.offsetLeft}px`,
         '--_y': `${tab.offsetTop}px`,
-        '--_w': `${tab.offsetWidth}px`,
-        '--_h': `${tab.offsetHeight}px`,
+        '--_w': tab.offsetWidth,
+        '--_h': tab.offsetHeight,
       } as CSSProperties);
     };
     update();
     if (!list || typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(update);
     observer.observe(list);
-    return () => observer.disconnect();
+    // Tabs can change width (late web fonts, label updates) or be added without the list resizing.
+    const observeTabs = () => {
+      for (const tab of list.querySelectorAll('[role="tab"]')) observer.observe(tab);
+    };
+    observeTabs();
+    const mutations = new MutationObserver(() => {
+      observeTabs();
+      update();
+    });
+    mutations.observe(list, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      mutations.disconnect();
+    };
   }, [value]);
 
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -110,6 +124,7 @@ export function TabList({ label, className, children, onKeyDown, ...rest }: TabL
       current,
       tabs.map((t) => t.disabled),
       orientation,
+      isRtl(event.currentTarget),
     );
     if (next == null) return;
     event.preventDefault();

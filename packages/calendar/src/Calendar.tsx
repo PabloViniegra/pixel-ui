@@ -1,6 +1,12 @@
 'use client';
 
-import { cx, useControllableState, useIsomorphicLayoutEffect } from '@pablo-v/core';
+import {
+  cx,
+  isRtl,
+  useControllableState,
+  useIsomorphicLayoutEffect,
+  useLocale,
+} from '@pablo-v/core';
 import { ChevronLeftIcon, ChevronRightIcon } from '@pablo-v/pixel-icons';
 import {
   type ComponentPropsWithRef,
@@ -22,6 +28,7 @@ import {
   startOfMonth,
   weekStartOf,
 } from './date.js';
+import { useToday } from './use-client-values.js';
 
 export interface DateRange {
   start: Date;
@@ -97,7 +104,7 @@ export function Calendar(props: CalendarProps) {
     min,
     max,
     isDateDisabled,
-    locale,
+    locale: localeProp,
     weekStartsOn,
     autoFocus = false,
     previousLabel = 'Previous month',
@@ -114,25 +121,27 @@ export function Calendar(props: CalendarProps) {
   const selectedDate = mode === 'single' ? (value as Date | null) : null;
   const selectedRange = mode === 'range' ? (value as DateRange | null) : null;
 
-  const initialFocus = () =>
-    clampDate(
-      startOfDay(selectedDate ?? selectedRange?.start ?? defaultMonth ?? monthProp ?? new Date()),
-      min,
-      max,
-    );
-  const [focused, setFocused] = useState(initialFocus);
+  const locale = useLocale(localeProp);
+  const today = useToday();
+  const anchorDay = selectedDate ?? selectedRange?.start ?? defaultMonth ?? monthProp;
+  // Without an anchor the focus follows today, which is only known after hydration.
+  const [focused, setFocused] = useState<Date | null>(() =>
+    anchorDay ? clampDate(startOfDay(anchorDay), min, max) : null,
+  );
   const [month, setMonthState] = useControllableState({
     value: monthProp,
-    defaultValue: startOfMonth(focused),
+    defaultValue: startOfMonth(focused ?? clampDate(startOfDay(new Date()), min, max)),
     onChange: onMonthChange,
   });
   const visible = startOfMonth(month);
   const inVisible = (date: Date) => isSameDay(startOfMonth(date), visible);
-  const focusDay = inVisible(focused)
-    ? focused
-    : inVisible(startOfDay(new Date()))
-      ? startOfDay(new Date())
-      : visible;
+  const todayInRange = today && clampDate(today, min, max);
+  const focusDay =
+    focused && inVisible(focused)
+      ? focused
+      : todayInRange && inVisible(todayInRange)
+        ? todayInRange
+        : visible;
 
   // An outside change of the value brings its day into view; picks made here are already visible.
   const selectedTime = (selectedDate ?? selectedRange?.start)?.getTime();
@@ -217,8 +226,11 @@ export function Calendar(props: CalendarProps) {
   const onKeyDown = (event: KeyboardEvent<HTMLTableElement>) => {
     let next: Date | null = null;
     const weekday = (focusDay.getDay() - resolvedWeekStart + 7) % 7;
-    if (event.key in KEY_DAYS) next = addDays(focusDay, KEY_DAYS[event.key] ?? 0);
-    else if (event.key === 'Home') next = addDays(focusDay, -weekday);
+    if (event.key in KEY_DAYS) {
+      const mirror = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+      const days = KEY_DAYS[event.key] ?? 0;
+      next = addDays(focusDay, mirror && isRtl(event.currentTarget) ? -days : days);
+    } else if (event.key === 'Home') next = addDays(focusDay, -weekday);
     else if (event.key === 'End') next = addDays(focusDay, 6 - weekday);
     else if (event.key === 'PageUp' || event.key === 'PageDown') {
       const step = event.key === 'PageUp' ? -1 : 1;
@@ -237,7 +249,6 @@ export function Calendar(props: CalendarProps) {
       : { start: anchor, end: preview }
     : selectedRange;
 
-  const today = startOfDay(new Date());
   const prevDisabled = min != null && compareDays(addDays(visible, -1), min) < 0;
   const nextDisabled = max != null && compareDays(addMonths(visible, 1), max) > 0;
 

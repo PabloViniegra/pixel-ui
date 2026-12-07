@@ -1,6 +1,6 @@
 'use client';
 
-import { cx, nextIndex, useDismiss, useIsomorphicLayoutEffect } from '@pablo-v/core';
+import { cx, isRtl, nextIndex, useDismiss, useIsomorphicLayoutEffect } from '@pablo-v/core';
 import { ChevronDownIcon, CloseIcon, MenuIcon } from '@pablo-v/pixel-icons';
 import {
   type ComponentPropsWithRef,
@@ -71,6 +71,7 @@ export function Navbar({
       current,
       items.map(() => false),
       'horizontal',
+      isRtl(event.currentTarget),
     );
     if (next == null) return;
     event.preventDefault();

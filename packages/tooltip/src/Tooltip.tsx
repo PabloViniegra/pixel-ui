@@ -1,6 +1,15 @@
 'use client';
 
-import { type Align, cloneTrigger, cx, type Side, useDismiss, useFloating } from '@pablo-v/core';
+import {
+  type Align,
+  cloneTrigger,
+  cx,
+  resolveElement,
+  type Side,
+  useDismiss,
+  useFloating,
+  useMergedRefs,
+} from '@pablo-v/core';
 import {
   type ComponentPropsWithRef,
   type ReactElement,
@@ -38,17 +47,20 @@ export interface TooltipProps extends Omit<ComponentPropsWithRef<'div'>, 'conten
  */
 export function Tooltip({
   content,
-  children,
+  children: childrenProp,
   side = 'top',
   align = 'center',
   delay = 400,
   className,
+  ref,
   ...rest
 }: TooltipProps) {
+  const children = resolveElement(childrenProp);
   const [open, setOpen] = useState(false);
   const [instant, setInstant] = useState(false);
   const anchorRef = useRef<HTMLElement>(null);
   const floatingRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(floatingRef, ref);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const id = useId();
 
@@ -63,6 +75,11 @@ export function Tooltip({
       lastClosedAt = performance.now();
     };
   }, [open]);
+
+  const describedBy =
+    [(children.props as { 'aria-describedby'?: string })['aria-describedby'], open && id]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   const show = (wait: number) => {
     clearTimeout(timer.current);
@@ -84,7 +101,7 @@ export function Tooltip({
     <>
       {cloneTrigger(children, {
         ref: anchorRef,
-        'aria-describedby': open ? id : undefined,
+        'aria-describedby': describedBy,
         onPointerEnter: (event: PointerEvent) => {
           if (event.pointerType !== 'touch') show(delay);
         },
@@ -96,7 +113,7 @@ export function Tooltip({
       })}
       {open && (
         <div
-          ref={floatingRef}
+          ref={mergedRef}
           id={id}
           role="tooltip"
           popover="manual"

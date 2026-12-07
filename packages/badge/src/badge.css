@@ -42,7 +42,7 @@
 }
 
 .pxl-badge__dot[data-pulse] {
-  animation: pxl-breathe 1.6s var(--pxl-ease-in-out) 3;
+  animation: pxl-breathe var(--pxl-dur-loop-slow) var(--pxl-ease-in-out) 3;
 }
 
 .pxl-badge[data-tone="neutral"] {
@@ -73,4 +73,11 @@
   --_tone: var(--pxl-danger);
   --_tone-subtle: var(--pxl-danger-subtle);
   --_tone-fg: var(--pxl-danger-fg);
+}
+
+/* Forced colours drop the fill; a transparent outline turns into a visible edge there. */
+@media (forced-colors: active) {
+  .pxl-badge {
+    outline: 1px solid transparent;
+  }
 }

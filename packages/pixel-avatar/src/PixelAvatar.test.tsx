@@ -30,4 +30,11 @@ describe('PixelAvatar', () => {
     rerender(<PixelAvatar name="Ada Lovelace" label="" />);
     expect(screen.queryByRole('img')).not.toBeInTheDocument();
   });
+
+  it('does not share the class of the Avatar component, so both stylesheets can load together', () => {
+    render(<PixelAvatar name="Ada Lovelace" />);
+    const svg = screen.getByRole('img');
+    expect(svg).toHaveClass('pxl-pixel-avatar');
+    expect(svg).not.toHaveClass('pxl-avatar');
+  });
 });

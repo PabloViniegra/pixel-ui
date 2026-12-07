@@ -69,11 +69,16 @@
 }
 
 .pxl-toolbar__button:active:not(:disabled) {
-  transform: scale(0.96);
+  transform: scale(0.98);
 }
 
 .pxl-toolbar__button[aria-pressed="true"] {
   background: var(--pxl-accent-subtle);
+  color: var(--pxl-accent-text);
+}
+
+.pxl-toolbar__button[aria-pressed="true"]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--pxl-accent-subtle), var(--pxl-accent) 12%);
   color: var(--pxl-accent-text);
 }
 
@@ -85,4 +90,12 @@
 .pxl-toolbar__button:disabled {
   opacity: var(--pxl-opacity-disabled);
   cursor: not-allowed;
+}
+
+@media (forced-colors: active) {
+  .pxl-toolbar__button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
 }

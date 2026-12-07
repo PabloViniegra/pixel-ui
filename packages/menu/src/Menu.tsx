@@ -205,6 +205,8 @@ export function Dropdown({
   side = 'bottom',
   align = 'start',
   className,
+  onKeyDown,
+  ref,
   ...rest
 }: DropdownProps) {
   const [open, setOpen] = useControllableState({
@@ -214,6 +216,7 @@ export function Dropdown({
   });
   const anchorRef = useRef<HTMLElement>(null);
   const floatingRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(floatingRef, ref);
   const initialFocus = useRef<'first' | 'last'>('first');
   const id = useId();
 
@@ -255,13 +258,14 @@ export function Dropdown({
       })}
       {mounted && (
         <Menu
-          ref={floatingRef}
+          ref={mergedRef}
           id={id}
           popover="manual"
           data-closing={!open || undefined}
           inert={!open || undefined}
           className={cx('pxl-menu--floating', className)}
           onKeyDown={(event) => {
+            onKeyDown?.(event);
             if (event.key === 'Tab') close(false);
           }}
           {...rest}

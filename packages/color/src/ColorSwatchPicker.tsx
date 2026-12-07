@@ -1,6 +1,6 @@
 'use client';
 
-import { cx, nextIndex } from '@pablo-v/core';
+import { cx, isRtl, nextIndex } from '@pablo-v/core';
 import type { ComponentPropsWithRef, CSSProperties, KeyboardEvent } from 'react';
 import type { ColorSwatchSize } from './ColorSwatch.js';
 import { parseHex, toCss, toHex } from './color.js';
@@ -53,7 +53,7 @@ export function ColorSwatchPicker({
     if (index < 0) return;
     const none = options.map(() => false);
     const next =
-      nextIndex(event.key, index, none, 'horizontal') ??
+      nextIndex(event.key, index, none, 'horizontal', isRtl(event.currentTarget)) ??
       nextIndex(event.key, index, none, 'vertical');
     const option = next == null ? undefined : options[next];
     if (next == null || !option) return;

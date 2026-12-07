@@ -22,15 +22,17 @@ describe('Toaster', () => {
     expect(region).not.toHaveTextContent('Deployment ready');
   });
 
-  it('pauses the countdown while hovered', () => {
+  it('pauses the countdown while hovered, even with caller handlers', () => {
     vi.useFakeTimers();
-    render(<Toaster />);
+    const onPointerEnter = vi.fn();
+    render(<Toaster onPointerEnter={onPointerEnter} />);
     act(() => {
       toast('Copied', { duration: 1000 });
     });
     const region = screen.getByRole('region');
     act(() => vi.advanceTimersByTime(600));
     fireEvent.pointerEnter(region);
+    expect(onPointerEnter).toHaveBeenCalledOnce();
     act(() => vi.advanceTimersByTime(5000));
     expect(region).toHaveTextContent('Copied');
     fireEvent.pointerLeave(region);
@@ -95,5 +97,26 @@ describe('Toaster', () => {
     expect(screen.getAllByRole('listitem')).toHaveLength(2);
     expect(within(screen.getByRole('alert')).queryByRole('button')).toBeNull();
     expect(screen.getAllByRole('button', { name: 'Descartar' })).toHaveLength(2);
+  });
+
+  it('hands focus to a neighbour on dismiss and resumes countdowns once none is left', () => {
+    vi.useFakeTimers();
+    render(<Toaster />);
+    act(() => {
+      toast('First', { duration: Number.POSITIVE_INFINITY });
+      toast('Second', { duration: Number.POSITIVE_INFINITY });
+    });
+    const [first, second] = screen.getAllByRole('button', { name: 'Dismiss notification' });
+    act(() => first?.focus());
+    fireEvent.click(first as HTMLElement);
+    expect(second).toHaveFocus();
+
+    fireEvent.click(second as HTMLElement);
+    expect(document.body).toHaveFocus();
+    act(() => {
+      toast('Third', { duration: 1000 });
+    });
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.queryByText('Third')).not.toBeInTheDocument();
   });
 });

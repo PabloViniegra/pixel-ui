@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Tab, TabList, TabPanel, Tabs } from './Tabs.js';
 
 function setup(onValueChange = vi.fn()) {
@@ -50,5 +50,25 @@ describe('Tabs', () => {
     const panel = screen.getByRole('tabpanel');
     expect(screen.getByRole('tab', { name: 'Logs' })).toHaveAttribute('aria-controls', panel.id);
     expect(screen.getByRole('tab', { name: 'Overview' })).not.toHaveAttribute('aria-controls');
+  });
+
+  describe('indicator', () => {
+    afterEach(() => vi.unstubAllGlobals());
+
+    it('re-measures when a tab resizes without the list resizing', () => {
+      const observed: Element[] = [];
+      vi.stubGlobal(
+        'ResizeObserver',
+        class {
+          observe(el: Element) {
+            observed.push(el);
+          }
+          disconnect() {}
+        },
+      );
+      setup();
+      expect(observed).toContain(screen.getByRole('tablist'));
+      for (const tab of screen.getAllByRole('tab')) expect(observed).toContain(tab);
+    });
   });
 });

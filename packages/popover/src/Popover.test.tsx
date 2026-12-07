@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { createRef } from 'react';
 import { describe, expect, it } from 'vitest';
 import { Popover } from './Popover.js';
 
@@ -51,5 +52,18 @@ describe('Popover', () => {
     );
     await userEvent.click(screen.getByRole('button', { name: 'Filters' }));
     expect(screen.getByRole('dialog', { name: 'Filters' })).toBeInTheDocument();
+  });
+
+  it('forwards ref to the panel without losing focus management', async () => {
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <Popover ref={ref} label="Share" trigger={<button type="button">Share</button>}>
+        content
+      </Popover>,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Share' }));
+    const panel = screen.getByRole('dialog', { name: 'Share' });
+    expect(ref.current).toBe(panel);
+    expect(panel).toHaveFocus();
   });
 });

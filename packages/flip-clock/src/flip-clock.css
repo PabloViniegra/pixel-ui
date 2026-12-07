@@ -1,8 +1,8 @@
 .pxl-flip {
-  --_size: 40px;
+  --_size: calc(var(--pxl-text-2xl) * 1.25);
   --_card: var(--pxl-gray-100);
   --_ink: var(--pxl-fg);
-  --_dur: 600ms; /* keep in sync with FLIP_MS */
+  --_dur: var(--pxl-dur-slow); /* keep in sync with FLIP_MS */
 
   display: inline-flex;
   font-family: var(--pxl-font-pixel);
@@ -13,11 +13,11 @@
 }
 
 .pxl-flip[data-size="sm"] {
-  --_size: 24px;
+  --_size: var(--pxl-text-xl);
 }
 
 .pxl-flip[data-size="lg"] {
-  --_size: 64px;
+  --_size: calc(var(--pxl-text-2xl) * 2);
 }
 
 .pxl-flip__cards {
@@ -100,22 +100,54 @@
   animation: pxl-flip-up calc(var(--_dur) / 2) var(--pxl-ease-out) calc(var(--_dur) / 2) both;
 }
 
+/* Shade the flap as it turns away from the light; opacity stays on the GPU, unlike filter. */
+.pxl-flip__flap::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--pxl-overlay);
+  opacity: 0;
+}
+
+.pxl-flip__flap[data-half="top"]::after {
+  animation: pxl-flip-shade calc(var(--_dur) / 2) var(--pxl-ease-in-out) both;
+}
+
+.pxl-flip__flap[data-half="bottom"]::after {
+  animation: pxl-flip-shade calc(var(--_dur) / 2) var(--pxl-ease-out) calc(var(--_dur) / 2) reverse
+    both;
+}
+
 @keyframes pxl-flip-down {
   from {
     transform: rotateX(0);
   }
   to {
     transform: rotateX(-90deg);
-    filter: brightness(0.85);
   }
 }
 
 @keyframes pxl-flip-up {
   from {
     transform: rotateX(90deg);
-    filter: brightness(0.85);
   }
   to {
     transform: rotateX(0);
+  }
+}
+
+@keyframes pxl-flip-shade {
+  to {
+    opacity: 0.5;
+  }
+}
+
+@media (forced-colors: active) {
+  .pxl-flip__half {
+    border: 1px solid CanvasText;
+  }
+
+  .pxl-flip__card::after {
+    background: Canvas;
   }
 }

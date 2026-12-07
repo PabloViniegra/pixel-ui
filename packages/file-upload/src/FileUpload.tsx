@@ -196,6 +196,7 @@ export function FileUpload({
           accept={accept}
           multiple={multiple}
           disabled={disabled}
+          aria-labelledby={`${id}-label`}
           aria-describedby={
             [hint != null && `${id}-hint`, errors.length > 0 && `${id}-error`]
               .filter(Boolean)
@@ -206,7 +207,9 @@ export function FileUpload({
         <span className="pxl-file-upload__icon" aria-hidden="true">
           {dragging ? <UploadingIcon /> : <UploadIcon />}
         </span>
-        <span className="pxl-file-upload__label">{label}</span>
+        <span id={`${id}-label`} className="pxl-file-upload__label">
+          {label}
+        </span>
         {hint != null && (
           <span id={`${id}-hint`} className="pxl-file-upload__hint">
             {hint}

@@ -21,7 +21,7 @@
   inset: 0;
   width: 40%;
   background: linear-gradient(90deg, transparent, var(--pxl-gray-300), transparent);
-  animation: pxl-sweep 1600ms var(--pxl-ease-in-out) infinite;
+  animation: pxl-sweep var(--pxl-dur-loop-slow) var(--pxl-ease-in-out) infinite;
 }
 
 .pxl-skeleton-text {

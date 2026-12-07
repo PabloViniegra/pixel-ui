@@ -292,6 +292,13 @@
   }
 }
 
+@media (forced-colors: active) {
+  .pxl-navbar__link:is([aria-current="page"], [data-current])::after,
+  .pxl-navbar__menu-link[aria-current="page"] .pxl-navbar__menu-label::after {
+    background: CanvasText;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pxl-navbar__chevron > path {
     transition: none;

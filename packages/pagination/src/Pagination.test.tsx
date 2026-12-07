@@ -21,7 +21,10 @@ describe('Pagination', () => {
     render(<Pagination total={10} defaultPage={1} onPageChange={onPageChange} />);
     expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
 
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
     expect(onPageChange).toHaveBeenLastCalledWith(2);
@@ -29,7 +32,7 @@ describe('Pagination', () => {
 
     await userEvent.click(screen.getByRole('button', { name: 'Page 10' }));
     expect(onPageChange).toHaveBeenLastCalledWith(10);
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
   });
 
   it('renders links when given getHref', () => {
@@ -41,11 +44,27 @@ describe('Pagination', () => {
   it('clamps an empty total and a page past the end', () => {
     const { rerender } = render(<Pagination total={0} />);
     expect(screen.getByRole('button', { name: 'Page 1' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('button', { name: 'Previous' })).toBeDisabled();
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Previous' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
 
     rerender(<Pagination total={5} page={9} />);
     expect(screen.getByRole('button', { name: 'Page 5' })).toHaveAttribute('aria-current', 'page');
-    expect(screen.getByRole('button', { name: 'Next' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
+  });
+
+  it('keeps focus on a step control when it reaches the last page', async () => {
+    const onPageChange = vi.fn();
+    render(<Pagination total={3} defaultPage={2} onPageChange={onPageChange} />);
+    const next = screen.getByRole('button', { name: 'Next' });
+    next.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onPageChange).toHaveBeenLastCalledWith(3);
+    expect(next).toHaveFocus();
+    expect(next).toHaveAttribute('aria-disabled', 'true');
+    await userEvent.keyboard('{Enter}');
+    expect(onPageChange).toHaveBeenCalledOnce();
   });
 });

@@ -199,6 +199,10 @@
   --pxl-dur-fast: 140ms;
   --pxl-dur-base: 240ms;
   --pxl-dur-slow: 480ms;
+  /* One cycle of an ambient loop (loaders, breathing dots, sweeps). */
+  --pxl-dur-loop-fast: 960ms;
+  --pxl-dur-loop: 1200ms;
+  --pxl-dur-loop-slow: 1600ms;
 
   --pxl-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --pxl-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);

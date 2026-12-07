@@ -164,3 +164,34 @@
 .pxl-calendar__day[aria-current="date"][data-selected]::after {
   background: var(--pxl-accent-fg);
 }
+
+/* Forced colours drop the accent fills, so selection uses the system highlight pair. */
+@media (forced-colors: active) {
+  .pxl-calendar__cell[data-in-range],
+  .pxl-calendar__day[data-selected] {
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .pxl-calendar__cell[data-in-range] .pxl-calendar__day {
+    color: HighlightText;
+  }
+
+  .pxl-calendar__cell[data-in-range] .pxl-calendar__day:focus-visible {
+    outline-color: HighlightText;
+  }
+
+  .pxl-calendar__day[data-selected]:focus-visible {
+    outline-color: CanvasText;
+  }
+
+  .pxl-calendar__day[aria-current="date"]::after {
+    background: CanvasText;
+  }
+
+  .pxl-calendar__cell[data-in-range] .pxl-calendar__day[aria-current="date"]::after,
+  .pxl-calendar__day[aria-current="date"][data-selected]::after {
+    background: HighlightText;
+  }
+}

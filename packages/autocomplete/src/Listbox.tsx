@@ -1,6 +1,12 @@
 'use client';
 
-import { cx, useFloating, useIsomorphicLayoutEffect, useMergedRefs } from '@pablo-v/core';
+import {
+  cx,
+  useFloating,
+  useIsomorphicLayoutEffect,
+  useMergedRefs,
+  usePresence,
+} from '@pablo-v/core';
 import { CheckIcon } from '@pablo-v/pixel-icons';
 import { memo, type ReactNode, type Ref, type RefObject, useRef } from 'react';
 
@@ -120,42 +126,56 @@ export function Listbox({
     handlers.current = { onSelect, onActivate };
   });
 
-  if (!open) return null;
+  const mounted = usePresence(open, floatingRef);
+  const empty = options.length === 0;
+
   return (
-    <div
-      ref={mergedRef}
-      popover="manual"
-      className={cx('pxl-listbox', className)}
-      data-multiple={multiselectable || undefined}
-      onPointerDown={(event) => event.preventDefault()}
-    >
-      {options.length > 0 && (
+    <>
+      {/* Mounted before the list opens so screen readers pick up its first message. */}
+      <p className="pxl-visually-hidden" role="status">
+        {open && empty ? emptyMessage : null}
+      </p>
+      {mounted && (
         <div
-          id={id}
-          role="listbox"
-          aria-labelledby={labelledBy}
-          aria-label={labelledBy ? undefined : label}
-          aria-multiselectable={multiselectable || undefined}
+          ref={mergedRef}
+          popover="manual"
+          className={cx('pxl-listbox', className)}
+          data-multiple={multiselectable || undefined}
+          data-closing={!open || undefined}
+          inert={!open || undefined}
+          onPointerDown={(event) => event.preventDefault()}
         >
-          {options.map((option, index) => (
-            <OptionRow
-              key={option.value}
-              id={optionId(id, index)}
-              index={index}
-              option={option}
-              active={index === activeIndex}
-              selected={isSelected(option.value)}
-              multiselectable={!!multiselectable}
-              highlight={highlight}
-              handlers={handlers}
-            />
-          ))}
+          {options.length > 0 && (
+            <div
+              id={id}
+              role="listbox"
+              aria-labelledby={labelledBy}
+              aria-label={labelledBy ? undefined : label}
+              aria-multiselectable={multiselectable || undefined}
+            >
+              {options.map((option, index) => (
+                <OptionRow
+                  key={option.value}
+                  id={optionId(id, index)}
+                  index={index}
+                  option={option}
+                  active={index === activeIndex}
+                  selected={isSelected(option.value)}
+                  multiselectable={!!multiselectable}
+                  highlight={highlight}
+                  handlers={handlers}
+                />
+              ))}
+            </div>
+          )}
+          {empty && (
+            <p className="pxl-listbox__empty" aria-hidden="true">
+              {emptyMessage}
+            </p>
+          )}
         </div>
       )}
-      <p className="pxl-listbox__empty" role="status">
-        {options.length === 0 ? emptyMessage : null}
-      </p>
-    </div>
+    </>
   );
 }
 

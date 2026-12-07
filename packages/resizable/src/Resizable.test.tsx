@@ -72,4 +72,13 @@ describe('ResizablePanels', () => {
     fireEvent.doubleClick(handle);
     expect(handle).toHaveAttribute('aria-valuenow', '60');
   });
+
+  it('collapses and restores with Enter, like a double-click', async () => {
+    const { handle } = setup();
+    handle.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(handle).toHaveAttribute('aria-valuenow', '20');
+    await userEvent.keyboard('{Enter}');
+    expect(handle).toHaveAttribute('aria-valuenow', '30');
+  });
 });

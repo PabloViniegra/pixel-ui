@@ -74,14 +74,14 @@
   height: 1.15em;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .pxl-button:hover:not(:disabled, [data-loading]) {
     --_lift: -1px;
     --_elev: var(--pxl-shadow-md);
   }
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .pxl-button:is([data-variant="primary"], [data-variant="danger"]):hover:not(
     :disabled,
     [data-loading]
@@ -90,9 +90,9 @@
   }
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .pxl-button:hover:not(:disabled, [data-loading]) .pxl-button__surface::after {
-    animation: pxl-sweep 640ms var(--pxl-ease-out) 1;
+    animation: pxl-sweep var(--pxl-dur-slow) var(--pxl-ease-out) 1;
   }
 }
 
@@ -117,6 +117,13 @@
   cursor: progress;
 }
 
+/* Forced colours drop the surface fill and its ring, which are the only edge a button has. */
+@media (forced-colors: active) {
+  .pxl-button:not([data-variant="ghost"]) {
+    border: 1px solid ButtonText;
+  }
+}
+
 .pxl-button[data-loading] > :is(.pxl-button__label, .pxl-button__icon) {
   opacity: 0;
 }
@@ -127,7 +134,7 @@
   --_ring: inset 0 0 0 1px var(--pxl-border);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .pxl-button[data-variant="secondary"]:hover:not(:disabled, [data-loading]) {
     --_ring: inset 0 0 0 1px var(--pxl-gray-500);
   }
@@ -138,7 +145,7 @@
   --_fg: var(--pxl-fg);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .pxl-button[data-variant="ghost"]:hover:not(:disabled, [data-loading]) {
     --_bg: var(--pxl-gray-100);
     --_lift: 0px;
@@ -177,14 +184,14 @@
   height: 4px;
   border-radius: var(--pxl-radius-full);
   background: currentColor;
-  animation: pxl-breathe 900ms var(--pxl-ease-in-out) infinite;
+  animation: pxl-breathe var(--pxl-dur-loop-fast) var(--pxl-ease-in-out) infinite;
 }
 
 .pxl-button__dots i:nth-child(2) {
-  animation-delay: 150ms;
+  animation-delay: calc(var(--pxl-dur-loop-fast) / 6);
 }
 .pxl-button__dots i:nth-child(3) {
-  animation-delay: 300ms;
+  animation-delay: calc(var(--pxl-dur-loop-fast) / 3);
 }
 
 .pxl-button-group {

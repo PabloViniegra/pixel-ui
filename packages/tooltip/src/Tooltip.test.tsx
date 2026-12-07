@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
+import { createRef } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Tooltip } from './Tooltip.js';
 
@@ -39,6 +40,28 @@ describe('Tooltip', () => {
     act(() => vi.runAllTimers());
     fireEvent.keyDown(document, { key: 'Escape' });
     expect(screen.queryByRole('tooltip')).not.toBeInTheDocument();
+    vi.useRealTimers();
+  });
+
+  it("keeps the trigger's own description and forwards ref to the tooltip", () => {
+    vi.useFakeTimers();
+    const ref = createRef<HTMLDivElement>();
+    render(
+      <>
+        <p id="hint">Opens in a new tab</p>
+        <Tooltip ref={ref} content="Docs" delay={0}>
+          <button type="button" aria-describedby="hint">
+            Help
+          </button>
+        </Tooltip>
+      </>,
+    );
+    const button = screen.getByRole('button');
+    expect(button).toHaveAccessibleDescription('Opens in a new tab');
+    fireEvent.pointerEnter(button, { pointerType: 'mouse' });
+    act(() => vi.runAllTimers());
+    expect(button).toHaveAccessibleDescription('Opens in a new tab Docs');
+    expect(ref.current).toBe(screen.getByRole('tooltip'));
     vi.useRealTimers();
   });
 });

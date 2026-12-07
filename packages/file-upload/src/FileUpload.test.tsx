@@ -107,6 +107,13 @@ describe('FileUpload', () => {
     expect(onChange).toHaveBeenLastCalledWith([expect.objectContaining({ name: 'b.png' })]);
   });
 
+  it('names the input with the label and describes it with the hint, without repeating it', () => {
+    const { container } = render(<FileUpload label="Upload a logo" hint="PNG up to 1 MB" />);
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(input).toHaveAccessibleName('Upload a logo');
+    expect(input).toHaveAccessibleDescription('PNG up to 1 MB');
+  });
+
   it('formats sizes', () => {
     expect(formatBytes(512)).toBe('512 B');
     expect(formatBytes(1536)).toBe('1.5 KB');

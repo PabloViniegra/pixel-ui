@@ -14,6 +14,7 @@
   width: 100%;
   aspect-ratio: 1;
   border-radius: var(--pxl-radius-md);
+  container-type: size;
   touch-action: none;
   cursor: crosshair;
   user-select: none;
@@ -52,11 +53,12 @@
   box-shadow:
     var(--pxl-shadow-thumb),
     0 0 0 1px var(--pxl-thumb-ring);
+  top: 0;
+  left: 0;
   pointer-events: none;
-  translate: -50% -50%;
+  translate: calc(var(--_x) * 100cqw - 50%) calc(var(--_y) * 100cqh - 50%);
   transition:
-    left var(--pxl-dur-fast) var(--pxl-ease-out),
-    top var(--pxl-dur-fast) var(--pxl-ease-out),
+    translate var(--pxl-dur-fast) var(--pxl-ease-out),
     scale var(--pxl-dur-base) var(--pxl-ease-spring);
 }
 
@@ -282,7 +284,7 @@
   transition: transform var(--pxl-dur-fast) var(--pxl-ease-out);
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .pxl-color-swatch-picker__item:hover:not(:disabled) {
     transform: translateY(-1px);
   }

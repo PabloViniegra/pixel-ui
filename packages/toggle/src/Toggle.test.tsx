@@ -97,4 +97,15 @@ describe('SegmentedControl', () => {
     expect(onValueChange).toHaveBeenLastCalledWith('day');
     expect(screen.getByRole('radio', { name: 'Day' })).toHaveFocus();
   });
+
+  it('moves with the up and down arrows like a radio group', async () => {
+    const onValueChange = vi.fn();
+    render(<SegmentedControl aria-label="Range" options={options} onValueChange={onValueChange} />);
+    await userEvent.tab();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(onValueChange).toHaveBeenLastCalledWith('week');
+    expect(screen.getByRole('radio', { name: 'Week' })).toHaveFocus();
+    await userEvent.keyboard('{ArrowUp}');
+    expect(onValueChange).toHaveBeenLastCalledWith('day');
+  });
 });

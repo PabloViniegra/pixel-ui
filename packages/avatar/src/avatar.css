@@ -10,7 +10,7 @@
   width: var(--_size);
   height: var(--_size);
   border-radius: var(--_radius);
-  background: var(--pxl-gray-100);
+  background: var(--pxl-gray-200);
   color: var(--pxl-fg-muted);
   font-family: var(--pxl-font-sans);
   font-size: var(--_text);
@@ -140,11 +140,11 @@
   display: inline-flex;
 }
 
-.pxl-avatar-group > .pxl-avatar {
+.pxl-avatar-group > :is(.pxl-avatar, .pxl-pixel-avatar) {
   box-shadow: 0 0 0 2px var(--pxl-bg);
 }
 
-.pxl-avatar-group > .pxl-avatar + .pxl-avatar {
+.pxl-avatar-group > :is(.pxl-avatar, .pxl-pixel-avatar) + :is(.pxl-avatar, .pxl-pixel-avatar) {
   margin-inline-start: calc(var(--_size) / -4);
 }
 

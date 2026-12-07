@@ -3,7 +3,7 @@
 import { Button, type ButtonProps } from '@pablo-v/button';
 import { cx } from '@pablo-v/core';
 import { CheckIcon, CloseIcon, CopyIcon } from '@pablo-v/pixel-icons';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export interface CopyButtonProps
   extends Omit<ButtonProps, 'onClick' | 'iconStart' | 'iconEnd' | 'loading' | 'value' | 'onCopy'> {
@@ -41,19 +41,24 @@ export function CopyButton({
   const copied = status === 'copied';
   const failed = status === 'error';
 
-  useEffect(() => {
-    if (status === 'idle') return;
-    const id = setTimeout(() => setStatus('idle'), timeout);
-    return () => clearTimeout(id);
-  }, [status, timeout]);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Restarted on every copy, so a repeat click keeps the confirmation for the full timeout.
+  function show(next: 'copied' | 'error') {
+    setStatus(next);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setStatus('idle'), timeout);
+  }
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(value);
-      setStatus('copied');
+      show('copied');
       onCopy?.(value);
     } catch (error) {
-      setStatus('error');
+      show('error');
       onCopyError?.(error);
     }
   }

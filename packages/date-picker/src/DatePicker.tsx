@@ -106,7 +106,7 @@ export function DatePicker({
           locale={locale}
           min={min}
           max={max}
-          isDateDisabled={isDateDisabled}
+          isDateDisabled={isDateDisabled ?? calendarProps?.isDateDisabled}
           value={value}
           onChange={(date) => {
             setValue(date);

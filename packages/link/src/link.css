@@ -50,7 +50,7 @@
   white-space: nowrap;
 }
 
-@media (prefers-reduced-motion: no-preference) {
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .pxl-link:hover .pxl-link__icon {
     transform: translate(1px, -1px);
   }

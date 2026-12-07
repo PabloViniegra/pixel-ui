@@ -124,8 +124,9 @@ export function Pagination({
         </a>
       );
     }
+    // aria-disabled rather than disabled: reaching the first or last page must not drop focus.
     return (
-      <button type="button" {...common} disabled={props.disabled} onClick={go}>
+      <button type="button" {...common} aria-disabled={props.disabled || undefined} onClick={go}>
         {children}
       </button>
     );

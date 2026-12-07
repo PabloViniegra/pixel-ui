@@ -65,7 +65,7 @@
 
 .pxl-copy-button[data-copied]:is([data-variant="secondary"], [data-variant="ghost"])
   .pxl-button__surface::before {
-  animation: pxl-copy-button-wash 900ms var(--pxl-ease-out) both;
+  animation: pxl-copy-button-wash var(--pxl-dur-slow) var(--pxl-ease-out) both;
 }
 
 @keyframes pxl-copy-button-wash {

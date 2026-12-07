@@ -142,6 +142,12 @@
   color: var(--pxl-fg);
 }
 
+/* Before hydration measures the indicator, the selected segment draws its own surface. */
+.pxl-segmented:not(:has(.pxl-segmented__indicator)) .pxl-segmented__option[aria-checked="true"] {
+  background: var(--pxl-bg);
+  box-shadow: inset 0 0 0 1px var(--pxl-border);
+}
+
 .pxl-segmented__option:focus-visible {
   outline: 2px solid var(--pxl-accent);
   outline-offset: -2px;
@@ -167,4 +173,15 @@
   transition:
     transform var(--pxl-dur-base) var(--pxl-ease-spring),
     width var(--pxl-dur-base) var(--pxl-ease-spring);
+}
+
+/* Forced colours drop the pressed tint, which is the only cue besides the border colour. */
+@media (forced-colors: active) {
+  .pxl-toggle[aria-pressed="true"],
+  .pxl-toggle[aria-pressed="true"]:hover:not(:disabled) {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+    forced-color-adjust: none;
+  }
 }

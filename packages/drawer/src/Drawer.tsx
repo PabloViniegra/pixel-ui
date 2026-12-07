@@ -70,7 +70,7 @@ export function Drawer({
     defaultValue: defaultOpen,
     onChange: onOpenChange,
   });
-  const dialogProps = useModalDialog(open, setOpen, dismissible);
+  const dialogProps = useModalDialog(open, setOpen, dismissible, rest);
   const mergedRef = useMergedRefs(dialogProps.ref, ref);
   const id = useId();
   const close = () => setOpen(false);
@@ -81,14 +81,14 @@ export function Drawer({
       {trigger &&
         cloneTrigger(trigger, { onClick: () => setOpen(true), 'aria-haspopup': 'dialog' })}
       <dialog
-        {...dialogProps}
-        ref={mergedRef}
         className={cx('pxl-drawer', className)}
         data-side={side}
         data-size={size}
         aria-labelledby={`${id}-title`}
         aria-describedby={description != null ? `${id}-desc` : undefined}
         {...rest}
+        {...dialogProps}
+        ref={mergedRef}
       >
         {mounted && (
           <DrawerContext value={close}>

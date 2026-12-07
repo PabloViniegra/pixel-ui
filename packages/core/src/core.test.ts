@@ -41,6 +41,12 @@ describe('nextIndex', () => {
   it('ignores keys of the other orientation', () => {
     expect(nextIndex('ArrowDown', 0, [false, false], 'horizontal')).toBeNull();
   });
+
+  it('mirrors horizontal arrows in right-to-left layouts', () => {
+    expect(nextIndex('ArrowLeft', 0, [false, false, false], 'horizontal', true)).toBe(1);
+    expect(nextIndex('ArrowRight', 0, [false, false, false], 'horizontal', true)).toBe(2);
+    expect(nextIndex('ArrowDown', 0, [false, false, false], 'vertical', true)).toBe(1);
+  });
 });
 
 describe('litCells', () => {

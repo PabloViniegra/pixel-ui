@@ -110,7 +110,7 @@
   flex: none;
   gap: var(--pxl-space-2);
   padding: var(--pxl-space-6) var(--pxl-space-6) 0;
-  padding-right: calc(var(--pxl-space-6) + 32px);
+  padding-right: calc(var(--pxl-space-6) + var(--pxl-size-sm));
 }
 
 .pxl-drawer__title {

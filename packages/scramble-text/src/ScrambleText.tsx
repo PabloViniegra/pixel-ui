@@ -58,13 +58,15 @@ export function ScrambleText({
     cancelAnimationFrame(frame.current);
     if (reduced || text.length === 0) {
       setOutput(text);
+      setRunning(false);
       onCompleteRef.current?.();
       return;
     }
 
+    const glyphs = Array.from(text);
     // Each character resolves at its own time, roughly left → right with jitter.
-    const resolveAt = Array.from(text, (_, i) => {
-      const base = (i / Math.max(text.length - 1, 1)) * duration * 0.75;
+    const resolveAt = glyphs.map((_, i) => {
+      const base = (i / Math.max(glyphs.length - 1, 1)) * duration * 0.75;
       return base + Math.random() * duration * 0.25;
     });
     const start = performance.now();
@@ -76,8 +78,8 @@ export function ScrambleText({
       if (now - lastPaint >= FRAME_MS || elapsed >= duration) {
         lastPaint = now;
         let next = '';
-        for (let i = 0; i < text.length; i++) {
-          const ch = text[i] ?? '';
+        for (let i = 0; i < glyphs.length; i++) {
+          const ch = glyphs[i] ?? '';
           next +=
             ch === ' ' || elapsed >= (resolveAt[i] ?? 0)
               ? ch
@@ -98,7 +100,10 @@ export function ScrambleText({
 
   useIsomorphicLayoutEffect(() => {
     if (trigger === 'mount') run();
-    else setOutput(text);
+    else {
+      setOutput(text);
+      setRunning(false);
+    }
     return () => cancelAnimationFrame(frame.current);
   }, [text, trigger, run]);
 

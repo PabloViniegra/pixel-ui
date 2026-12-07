@@ -53,7 +53,7 @@
   background: var(--pxl-thumb);
   box-shadow: var(--pxl-shadow-thumb);
   transform-origin: left center;
-  transition: transform var(--pxl-dur-slow) var(--pxl-ease-spring);
+  transition: transform var(--pxl-dur-base) var(--pxl-ease-spring);
 }
 
 .pxl-switch[data-state="on"] .pxl-switch__fill {
@@ -110,4 +110,27 @@
 .pxl-switch-field[data-disabled] .pxl-switch-field__label {
   cursor: not-allowed;
   opacity: var(--pxl-opacity-disabled);
+}
+
+/* Forced colours replace every fill with Canvas, so the track, fill and thumb get system colours. */
+@media (forced-colors: active) {
+  .pxl-switch {
+    outline: 1px solid ButtonText;
+    outline-offset: -1px;
+  }
+
+  .pxl-switch__thumb {
+    background: ButtonText;
+    forced-color-adjust: none;
+  }
+
+  .pxl-switch__fill,
+  .pxl-switch[data-state="on"]:hover:not(:disabled) .pxl-switch__fill {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+
+  .pxl-switch[data-state="on"] .pxl-switch__thumb {
+    background: HighlightText;
+  }
 }

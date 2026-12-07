@@ -21,6 +21,21 @@ const ICONS = {
 
 const CELLS = 12;
 
+// A removed node fires no blur, so focus left inside a dismissed toast would keep the
+// toaster paused; hand it to a neighbour, or blur so the countdowns resume.
+function releaseFocus(from: HTMLElement) {
+  if (document.activeElement !== from) return;
+  const item = from.closest('.pxl-toast');
+  const live = Array.from(
+    item?.parentElement?.querySelectorAll('.pxl-toast:not([data-closing])') ?? [],
+  );
+  const index = live.indexOf(item as Element);
+  const next = live[index + 1] ?? live[index - 1];
+  const target = next?.querySelector<HTMLElement>('.pxl-toast__close');
+  if (target) target.focus();
+  else from.blur();
+}
+
 interface Shown {
   toast: ToastData;
   leaving: boolean;
@@ -60,6 +75,10 @@ export function Toaster({
   label = 'Notifications',
   dismissLabel = 'Dismiss notification',
   className,
+  onPointerEnter,
+  onPointerLeave,
+  onFocus,
+  onBlur,
   ...rest
 }: ToasterProps) {
   const all = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
@@ -75,17 +94,27 @@ export function Toaster({
 
   return (
     <section
+      {...rest}
       aria-label={label}
       className={cx('pxl-toaster', className)}
       data-position={position}
       data-paused={paused || undefined}
-      onPointerEnter={() => setPaused(true)}
-      onPointerLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
+      onPointerEnter={(event) => {
+        onPointerEnter?.(event);
+        setPaused(true);
+      }}
+      onPointerLeave={(event) => {
+        onPointerLeave?.(event);
+        setPaused(false);
+      }}
+      onFocus={(event) => {
+        onFocus?.(event);
+        setPaused(true);
+      }}
       onBlur={(event) => {
+        onBlur?.(event);
         if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
       }}
-      {...rest}
     >
       <ol className="pxl-toaster__list" aria-live="polite" aria-relevant="additions text">
         {shown.map(({ toast: t, leaving }) => (
@@ -168,8 +197,9 @@ function ToastItem({
         <button
           type="button"
           className="pxl-toast__action"
-          onClick={() => {
+          onClick={(event) => {
             t.action?.onClick();
+            releaseFocus(event.currentTarget);
             toast.dismiss(t.id);
           }}
         >
@@ -180,7 +210,10 @@ function ToastItem({
         type="button"
         className="pxl-toast__close"
         aria-label={dismissLabel}
-        onClick={() => toast.dismiss(t.id)}
+        onClick={(event) => {
+          releaseFocus(event.currentTarget);
+          toast.dismiss(t.id);
+        }}
       >
         <CloseIcon />
       </button>

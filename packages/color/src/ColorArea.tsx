@@ -125,8 +125,8 @@ export function ColorArea({
         aria-hidden="true"
         style={
           {
-            left: `${((x + 0.5) / cells) * 100}%`,
-            top: `${((y + 0.5) / cells) * 100}%`,
+            '--_x': (x + 0.5) / cells,
+            '--_y': (y + 0.5) / cells,
             '--_color': toCss({ ...color, a: 1 }),
           } as CSSProperties
         }

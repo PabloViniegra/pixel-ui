@@ -2,6 +2,7 @@
 
 import {
   cx,
+  isRtl,
   nextIndex,
   type Orientation,
   useIsomorphicLayoutEffect,
@@ -79,6 +80,7 @@ export function Toolbar({
       current,
       list.map(() => false),
       orientation,
+      isRtl(event.currentTarget),
     );
     if (next == null) return;
     event.preventDefault();

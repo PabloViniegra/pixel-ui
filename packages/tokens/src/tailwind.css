@@ -2,11 +2,12 @@
  * Tailwind CSS v4 preset. Import after tailwindcss and the PixelUI tokens:
  *
  *   @import "tailwindcss";
- *   @import "@pablo-v/tokens/styles.css";
+ *   @import "@pablo-v/tokens/styles.css" layer(components);
  *   @import "@pablo-v/tokens/tailwind.css";
  *
- * `inline` makes every utility point at the live --pxl-* variable, so the
- * light/dark switch keeps working instead of freezing the light values.
+ * The layer lets utilities override component styles. `inline` makes every
+ * utility point at the live --pxl-* variable, so the light/dark switch keeps
+ * working instead of freezing the light values.
  */
 @theme inline {
   --font-pixel: var(--pxl-font-pixel);

@@ -94,7 +94,7 @@
   --_lift: -2px;
 }
 
-@media (hover: hover) {
+@media (hover: hover) and (pointer: fine) {
   .pxl-card:is([data-interactive], :has(.pxl-card__link)):not([data-highlight]):hover {
     --_border: var(--pxl-gray-500);
   }

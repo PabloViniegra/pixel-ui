@@ -2,6 +2,7 @@
 
 import {
   cx,
+  isRtl,
   nextIndex,
   type PixelSize,
   useControllableState,
@@ -87,12 +88,10 @@ export function SegmentedControl({
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
-    const next = nextIndex(
-      event.key,
-      tabStop,
-      options.map((o) => !!o.disabled),
-      'horizontal',
-    );
+    const disabled = options.map((o) => !!o.disabled);
+    const next =
+      nextIndex(event.key, tabStop, disabled, 'horizontal', isRtl(event.currentTarget)) ??
+      nextIndex(event.key, tabStop, disabled, 'vertical');
     const option = next == null ? undefined : options[next];
     if (next == null || !option) return;
     event.preventDefault();

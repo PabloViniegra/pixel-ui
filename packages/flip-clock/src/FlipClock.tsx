@@ -3,7 +3,7 @@
 import { cx, usePrefersReducedMotion } from '@pablo-v/core';
 import { type ComponentPropsWithRef, useEffect, useState } from 'react';
 
-const FLIP_MS = 600;
+const FLIP_MS = 480;
 
 function FlipChar({ char }: { char: string }) {
   const reduced = usePrefersReducedMotion();

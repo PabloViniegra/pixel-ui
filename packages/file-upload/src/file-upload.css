@@ -73,6 +73,17 @@
   translate: 0 -4px;
 }
 
+/* Browsers freeze :hover during a drag, so the icon's hover-only frames would never play. */
+.pxl-file-upload__zone[data-dragging] .pxl-icon-frames {
+  animation: pxl-icon-frames var(--pxl-icon-duration) steps(var(--pxl-icon-frames), end) infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pxl-file-upload__zone[data-dragging] .pxl-icon-frames {
+    animation: none;
+  }
+}
+
 .pxl-file-upload__label {
   font-weight: 600;
 }
@@ -123,7 +134,7 @@
   border-radius: var(--pxl-radius-md);
   background: var(--pxl-bg);
   color: var(--pxl-fg-muted);
-  animation: pxl-pop-in var(--pxl-dur-base) var(--pxl-ease-out);
+  animation: pxl-float-in var(--pxl-dur-base) var(--pxl-ease-out);
 }
 
 .pxl-file-upload__name {

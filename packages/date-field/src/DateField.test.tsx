@@ -1,6 +1,8 @@
 import { Field } from '@pablo-v/field';
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { hydrateRoot, type Root } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { DateField } from './DateField.js';
 
@@ -77,5 +79,31 @@ describe('DateField', () => {
       'aria-invalid',
       'true',
     );
+  });
+
+  it('hydrates in a fixed locale and then follows the browser default', async () => {
+    const language = vi.spyOn(navigator, 'language', 'get').mockReturnValue('de-DE');
+    const onRecoverableError = vi.fn();
+    const errors = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const container = document.createElement('div');
+    let root: Root | undefined;
+    try {
+      const ui = <DateField aria-label="Due" />;
+      container.innerHTML = renderToString(ui);
+      document.body.append(container);
+      const names = () =>
+        screen.getAllByRole('spinbutton').map((s) => s.getAttribute('aria-label'));
+      expect(names()).toEqual(['Month', 'Day', 'Year']);
+
+      root = await act(async () => hydrateRoot(container, ui, { onRecoverableError }));
+      expect(onRecoverableError).not.toHaveBeenCalled();
+      expect(errors).not.toHaveBeenCalled();
+      expect(names()).toEqual(['Day', 'Month', 'Year']);
+    } finally {
+      act(() => root?.unmount());
+      container.remove();
+      language.mockRestore();
+      errors.mockRestore();
+    }
   });
 });

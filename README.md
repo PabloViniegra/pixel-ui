@@ -152,13 +152,15 @@ Set `data-theme="light"` or `data-theme="dark"` on any element to choose a theme
 
 ### Tailwind CSS v4
 
-Import the PixelUI preset after Tailwind and the design tokens:
+Import the PixelUI styles into Tailwind's `components` layer, then the preset:
 
 ```css
 @import "tailwindcss";
-@import "@pablo-v/tokens/styles.css";
+@import "@pablo-v/react/styles.css" layer(components);
 @import "@pablo-v/tokens/tailwind.css";
 ```
+
+Tailwind v4 puts its utilities in a cascade layer, and unlayered CSS always beats layered CSS. Without `layer(components)`, a utility such as `className="rounded-none"` or `p-0` cannot override a component's own style. With per-component packages, import `@pablo-v/tokens/styles.css` and each `@pablo-v/<name>/style.css` the same way.
 
 The preset provides utilities such as `font-pixel`, `shadow-pixel`, `clip-notch`, `pixelated`, and token-backed `*-pxl-*` utilities.
 
@@ -172,7 +174,7 @@ import '@pablo-v/tokens/motion.css';
 import '@pablo-v/tokens/utilities.css';
 ```
 
-Interactive components include the client boundary directive required by Next.js App Router.
+Interactive components include the client boundary directive required by Next.js App Router, and you can render them, triggers included, straight from Server Components. With Tailwind, import the stylesheets from your global CSS file as shown above rather than from a layout, so they land in the `components` layer.
 
 ### Coding agent MCP server
 

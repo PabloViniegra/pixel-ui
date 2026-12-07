@@ -13,19 +13,9 @@
   font-family: var(--pxl-font-sans);
 }
 
-.pxl-command[open] {
-  animation: pxl-float-in var(--pxl-dur-base) var(--pxl-ease-out);
-}
-
+/* No open animation: a palette summoned by ⌘K many times a day should appear at once. */
 .pxl-command::backdrop {
   background: var(--pxl-overlay);
-  animation: pxl-command-fade var(--pxl-dur-base) var(--pxl-ease-out);
-}
-
-@keyframes pxl-command-fade {
-  from {
-    opacity: 0;
-  }
 }
 
 .pxl-command__panel {
@@ -106,6 +96,14 @@
 .pxl-command__item[data-active] {
   background: var(--pxl-gray-100);
   box-shadow: inset 2px 0 var(--pxl-accent);
+}
+
+/* Forced colours drop the fill and the inset bar, so the active row needs an outline. */
+@media (forced-colors: active) {
+  .pxl-command__item[data-active] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
 }
 
 .pxl-command__item[aria-disabled="true"] {
