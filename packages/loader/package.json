@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/loader",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "3x3 pixel grid loader with snake, pulse and scan patterns",
   "license": "MIT",
   "repository": {

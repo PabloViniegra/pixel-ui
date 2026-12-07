@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/layout",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Stack, Grid and Container layout primitives on the spacing scale",
   "license": "MIT",
   "repository": {

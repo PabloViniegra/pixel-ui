@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/mini-chart",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Sparklines and bar charts drawn in pixel cells",
   "license": "MIT",
   "repository": {

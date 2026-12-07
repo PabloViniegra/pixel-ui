@@ -1,5 +1,12 @@
 # @pablo-v/marquee
 
+## 0.1.2
+
+### Patch Changes
+
+- Updated dependencies [710ce58]
+  - @pablo-v/core@0.3.0
+
 ## 0.1.1
 
 ### Patch Changes

@@ -1,5 +1,13 @@
 # @pablo-v/pin-input
 
+## 0.1.5
+
+### Patch Changes
+
+- Updated dependencies [710ce58]
+  - @pablo-v/core@0.3.0
+  - @pablo-v/field@1.1.4
+
 ## 0.1.4
 
 ### Patch Changes

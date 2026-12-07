@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/popover",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Non-modal panel anchored to a trigger",
   "license": "MIT",
   "repository": {

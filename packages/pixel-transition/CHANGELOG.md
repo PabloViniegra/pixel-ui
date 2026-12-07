@@ -1,5 +1,12 @@
 # @pablo-v/pixel-transition
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [710ce58]
+  - @pablo-v/core@0.3.0
+
 ## 1.0.0
 
 ### Minor Changes

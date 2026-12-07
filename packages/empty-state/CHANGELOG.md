@@ -1,5 +1,12 @@
 # @pablo-v/empty-state
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [710ce58]
+  - @pablo-v/core@0.3.0
+
 ## 0.1.0
 
 ### Minor Changes

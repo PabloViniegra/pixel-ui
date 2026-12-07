@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/tooltip",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "Hover and focus hint anchored to its trigger",
   "license": "MIT",
   "repository": {
