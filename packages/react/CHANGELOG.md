@@ -1,5 +1,22 @@
 # @pablo-v/react
 
+## 0.7.0
+
+### Minor Changes
+
+- 9d3187c: Add Stack, Grid and Container layout primitives; Heading, Text and Code typography; EmptyState; CopyButton; Marquee; ButtonGroup in `@pablo-v/button`; and CircularProgress in `@pablo-v/progress`.
+
+### Patch Changes
+
+- Updated dependencies [9d3187c]
+  - @pablo-v/layout@0.1.0
+  - @pablo-v/typography@0.1.0
+  - @pablo-v/empty-state@0.1.0
+  - @pablo-v/copy-button@0.1.0
+  - @pablo-v/marquee@0.1.0
+  - @pablo-v/button@1.1.0
+  - @pablo-v/progress@1.1.0
+
 ## 0.6.0
 
 ### Minor Changes
