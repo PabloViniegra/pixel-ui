@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { Marquee } from './Marquee.js';
 import './marquee.css';
@@ -38,7 +39,20 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = {
+  play: async ({ canvasElement }) => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const track = canvasElement.querySelector('.pxl-marquee__track');
+    const copy = track?.lastElementChild;
+    if (!track || !copy) throw new Error('Marquee track and copy are required');
+
+    await expect(track.getBoundingClientRect().right).toBeCloseTo(
+      copy.getBoundingClientRect().right,
+      1,
+    );
+  },
+};
 
 export const Reverse: Story = { args: { direction: 'right' } };
 

@@ -21,7 +21,8 @@
   display: flex;
   flex: none;
   gap: var(--_gap);
-  min-width: 100%;
+  width: max-content;
+  min-width: calc(200% + var(--_gap));
   animation: pxl-marquee var(--_duration) linear infinite;
 }
 
@@ -34,7 +35,7 @@
   flex: none;
   align-items: center;
   gap: var(--_gap);
-  min-width: 100%;
+  min-width: calc((100% - var(--_gap)) / 2);
   justify-content: space-around;
 }
 
@@ -72,7 +73,12 @@
   }
 
   .pxl-marquee__track {
+    min-width: 100%;
     animation: none;
+  }
+
+  .pxl-marquee__group {
+    min-width: 100%;
   }
 
   .pxl-marquee__group[aria-hidden] {

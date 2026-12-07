@@ -10,6 +10,7 @@ import {
   Breadcrumb,
   BreadcrumbItem,
   Button,
+  ButtonGroup,
   Card,
   CardContent,
   CardDescription,
@@ -18,21 +19,28 @@ import {
   CardTitle,
   Checkbox,
   Chip,
+  CircularProgress,
+  Code,
   CodeIcon,
   ColorPicker,
   type CommandItem,
   CommandMenu,
+  Container,
+  CopyButton,
   CopyIcon,
   DateRangePicker,
   DownloadIcon,
   Drawer,
   DrawerClose,
   Dropdown,
+  EmptyState,
   EyeIcon,
   Field,
   FolderIcon,
   GlobeIcon,
+  Grid,
   GridIcon,
+  Heading,
   HelpIcon,
   HomeIcon,
   Input,
@@ -40,6 +48,7 @@ import {
   ListIcon,
   type LogLine,
   LogoutIcon,
+  Marquee,
   MenuGroup,
   MenuItem,
   MenuSeparator,
@@ -51,7 +60,6 @@ import {
   PixelImage,
   PixelTransition,
   Popover,
-  Progress,
   Radio,
   RadioGroup,
   RefreshIcon,
@@ -71,6 +79,7 @@ import {
   SidebarToggle,
   Skeleton,
   Sparkline,
+  Stack,
   Stepper,
   type StepperStep,
   startPixelTransition,
@@ -87,6 +96,7 @@ import {
   Tabs,
   Terminal,
   TerminalIcon,
+  Text,
   Textarea,
   Timeline,
   TimelineItem,
@@ -115,6 +125,7 @@ interface Deployment {
 }
 
 const PAGE_SIZE = 4;
+const previewUrl = 'https://acme-web.pixel.dev';
 const authors = [
   'ada@lovelace.dev',
   'grace@hopper.dev',
@@ -250,6 +261,7 @@ export function Demo() {
   const [usageAlert, setUsageAlert] = useState(true);
   const [loading, setLoading] = useState(false);
   const [region, setRegion] = useState(0);
+  const [latencyPaused, setLatencyPaused] = useState(false);
   const [tags, setTags] = useState(['react', 'edge', 'beta']);
   const loadTimer = useRef<number | undefined>(undefined);
   const searchInput = useRef<HTMLInputElement>(null);
@@ -277,6 +289,13 @@ export function Demo() {
     window.clearTimeout(loadTimer.current);
     setLoading(true);
     loadTimer.current = window.setTimeout(() => setLoading(false), 1200);
+  };
+
+  const resetFilters = () => {
+    setQuery('');
+    setEnv('all');
+    setPage(1);
+    searchInput.current?.focus();
   };
 
   const redeploy = (row?: Deployment) =>
@@ -473,20 +492,14 @@ export function Demo() {
                 </Button>
               }
             >
-              <div className="demo__share">
+              <Stack className="demo__share" gap={3}>
                 <Field label="Preview URL">
-                  <Input readOnly value="https://acme-web.pixel.dev" />
+                  <Input readOnly value={previewUrl} />
                 </Field>
-                <Button
-                  size="sm"
-                  iconStart={<CopyIcon />}
-                  onClick={() =>
-                    toast.success('Link copied', { description: 'acme-web.pixel.dev' })
-                  }
-                >
+                <CopyButton size="sm" value={previewUrl} copiedLabel="Link copied">
                   Copy link
-                </Button>
-              </div>
+                </CopyButton>
+              </Stack>
             </Popover>
             <Tooltip content="No new notifications">
               <Button variant="ghost" size="sm" aria-label="Notifications">
@@ -520,10 +533,15 @@ export function Demo() {
           </div>
         </div>
 
-        <section className="demo__panel" aria-labelledby="demo-view-title">
-          <h3 id="demo-view-title" className="demo__title">
+        <Container
+          as="section"
+          size="full"
+          className="demo__panel"
+          aria-labelledby="demo-view-title"
+        >
+          <Heading id="demo-view-title" level={3}>
             {titles[view]}
-          </h3>
+          </Heading>
 
           {view === 'overview' && (
             <>
@@ -545,7 +563,7 @@ export function Demo() {
                   Usage resets in 9 days. Upgrade to avoid throttled previews.
                 </Alert>
               )}
-              <div className="demo__cards">
+              <Grid minChildWidth="15rem">
                 <Card>
                   <CardHeader>
                     <CardTitle pixel>48.2k</CardTitle>
@@ -582,18 +600,20 @@ export function Demo() {
                     <CardDescription>Edge capacity right now</CardDescription>
                   </CardHeader>
                   <CardContent>
-                    <PixelTransition className="demo__region">
-                      <div className="demo__region-name">
-                        <Badge tone="success" dot>
-                          {currentRegion?.code}
-                        </Badge>
-                        <span>{currentRegion?.name}</span>
-                      </div>
-                      <Progress
-                        value={currentRegion?.load ?? 0}
-                        label={`${currentRegion?.name} load`}
-                        showValue
-                      />
+                    <PixelTransition>
+                      <Stack direction="row" align="center" gap={3}>
+                        <CircularProgress
+                          value={currentRegion?.load ?? 0}
+                          label={`${currentRegion?.name} load`}
+                          showValue
+                        />
+                        <Stack gap={1} align="start">
+                          <Text size="sm" weight="medium">
+                            {currentRegion?.name}
+                          </Text>
+                          <Code>{currentRegion?.code}</Code>
+                        </Stack>
+                      </Stack>
                     </PixelTransition>
                   </CardContent>
                   <CardFooter>
@@ -610,7 +630,32 @@ export function Demo() {
                     </Button>
                   </CardFooter>
                 </Card>
-              </div>
+              </Grid>
+              <Stack direction="row" align="center" gap={3}>
+                <Marquee
+                  className="demo__latency"
+                  role="region"
+                  aria-label="Regional latency"
+                  id="demo-latency"
+                  paused={latencyPaused}
+                  gap={4}
+                >
+                  {latency.map(({ label, value }) => (
+                    <Text key={label} as="span" size="sm" tone="muted">
+                      <Code>{label}</Code> {value} ms
+                    </Text>
+                  ))}
+                </Marquee>
+                <Button
+                  className="demo__latency-toggle"
+                  size="sm"
+                  variant="ghost"
+                  aria-controls="demo-latency"
+                  onClick={() => setLatencyPaused((paused) => !paused)}
+                >
+                  {latencyPaused ? 'Resume' : 'Pause'}
+                </Button>
+              </Stack>
               <div className="demo__split">
                 <Card>
                   <CardHeader>
@@ -719,7 +764,25 @@ export function Demo() {
                 </Toolbar>
               </div>
 
-              {layout === 'list' ? (
+              {!loading && visible.length === 0 ? (
+                <EmptyState
+                  bordered
+                  icon={<TerminalIcon />}
+                  headingLevel={4}
+                  title={rows.length ? 'No matching deployments' : 'No deployments yet'}
+                  description={
+                    rows.length
+                      ? 'Try another commit, branch or environment.'
+                      : 'Deployments will appear here after the first build.'
+                  }
+                >
+                  {rows.length > 0 && (
+                    <Button size="sm" variant="secondary" onClick={resetFilters}>
+                      Clear filters
+                    </Button>
+                  )}
+                </EmptyState>
+              ) : layout === 'list' ? (
                 <div className="demo__table">
                   <Table density="compact" aria-busy={loading}>
                     <TableCaption className="sr-only">Deployments for acme-web</TableCaption>
@@ -745,11 +808,6 @@ export function Demo() {
                             </TableCell>
                           </TableRow>
                         ))}
-                      {!loading && visible.length === 0 && (
-                        <TableRow>
-                          <TableCell colSpan={6}>No deployments match these filters.</TableCell>
-                        </TableRow>
-                      )}
                       {!loading &&
                         visible.map((row) => (
                           <TableRow key={row.commit}>
@@ -782,7 +840,7 @@ export function Demo() {
                   </Table>
                 </div>
               ) : (
-                <ul className="demo__grid" role="list" aria-busy={loading}>
+                <Grid as="ul" minChildWidth="17.5rem" role="list" aria-busy={loading}>
                   {loading &&
                     Array.from({ length: PAGE_SIZE }, (_, i) => (
                       // biome-ignore lint/suspicious/noArrayIndexKey: static placeholder cards
@@ -790,7 +848,6 @@ export function Demo() {
                         <Skeleton height={168} />
                       </li>
                     ))}
-                  {!loading && visible.length === 0 && <li>No deployments match these filters.</li>}
                   {!loading &&
                     visible.map((row) => (
                       <li key={row.commit}>
@@ -814,7 +871,7 @@ export function Demo() {
                         </Card>
                       </li>
                     ))}
-                </ul>
+                </Grid>
               )}
 
               {totalPages > 1 && (
@@ -967,7 +1024,7 @@ export function Demo() {
               </div>
             </form>
           )}
-        </section>
+        </Container>
       </div>
 
       <AlertDialog
@@ -987,7 +1044,7 @@ export function Demo() {
         title={detail ? `Deployment ${detail.commit}` : 'Deployment'}
         description={detail ? `${detail.branch} · ${detail.env} · by ${detail.author}` : undefined}
         footer={
-          <>
+          <ButtonGroup aria-label="Deployment details actions">
             <DrawerClose>
               <Button variant="secondary">Close</Button>
             </DrawerClose>
@@ -996,7 +1053,7 @@ export function Demo() {
                 Redeploy
               </Button>
             </DrawerClose>
-          </>
+          </ButtonGroup>
         }
       >
         {detail && detailSteps && (
