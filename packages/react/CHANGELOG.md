@@ -1,5 +1,21 @@
 # @pablo-v/react
 
+## 0.8.0
+
+### Minor Changes
+
+- 1d7ab0d: Add `PixelMatrix`, a declarative LED matrix with static patterns, brightness levels and frame animation, and `PixelQR`, a dependency-free SVG QR code. `@pablo-v/mini-chart` gains `Heatmap` and `UptimeGrid`, and `PixelImage` gains a `dither` mode (4×4 Bayer, monochrome or accent-tinted). The MCP adds a `two-factor-setup` pattern and an uptime strip and traffic heatmap to `analytics`.
+
+### Patch Changes
+
+- Updated dependencies [ee795bc]
+- Updated dependencies [1d7ab0d]
+  - @pablo-v/pin-input@0.1.6
+  - @pablo-v/pixel-matrix@0.1.0
+  - @pablo-v/pixel-qr@0.1.0
+  - @pablo-v/mini-chart@1.1.0
+  - @pablo-v/pixel-image@1.1.0
+
 ## 0.7.1
 
 ### Patch Changes

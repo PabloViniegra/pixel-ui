@@ -1,5 +1,11 @@
 # @pablo-v/pin-input
 
+## 0.1.6
+
+### Patch Changes
+
+- ee795bc: PinInput returns focus to the first empty cell when it is re-enabled after being disabled with focus inside, so a rejected code can be retyped straight away.
+
 ## 0.1.5
 
 ### Patch Changes
