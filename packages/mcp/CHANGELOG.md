@@ -1,5 +1,16 @@
 # @pablo-v/mcp
 
+## 0.4.0
+
+### Minor Changes
+
+- be1e703: Add `list_patterns` and `get_pattern` with four type-checked screen recipes (sign-in with 2FA, settings, deploy console, analytics), and `react-hook-form` and `tanstack-table` integration guides to `get_guide`.
+- 1d7ab0d: Add `PixelMatrix`, a declarative LED matrix with static patterns, brightness levels and frame animation, and `PixelQR`, a dependency-free SVG QR code. `@pablo-v/mini-chart` gains `Heatmap` and `UptimeGrid`, and `PixelImage` gains a `dither` mode (4×4 Bayer, monochrome or accent-tinted). The MCP adds a `two-factor-setup` pattern and an uptime strip and traffic heatmap to `analytics`.
+
+### Patch Changes
+
+- ee795bc: PinInput returns focus to the first empty cell when it is re-enabled after being disabled with focus inside, so a rejected code can be retyped straight away.
+
 ## 0.3.2
 
 ### Patch Changes
