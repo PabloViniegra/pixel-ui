@@ -44,6 +44,7 @@ import {
   HelpIcon,
   HomeIcon,
   Input,
+  Kbd,
   Link,
   ListIcon,
   type LogLine,
@@ -109,8 +110,9 @@ import {
   UserIcon,
 } from '@pablo-v/react';
 import { type MouseEvent, useEffect, useRef, useState } from 'react';
+import { buildLogText, DemoLogs, phases, useDeployRun } from './DemoLogs';
 
-type View = 'overview' | 'deployments' | 'settings';
+type View = 'overview' | 'deployments' | 'logs' | 'settings';
 type Env = 'production' | 'preview';
 type State = 'ready' | 'building' | 'error';
 type Layout = 'list' | 'grid';
@@ -191,14 +193,13 @@ const swatches = ['#0f766e', '#2563eb', '#7c3aed', '#db2777', '#ea580c'];
 const titles: Record<View, string> = {
   overview: 'Overview',
   deployments: 'Deployments',
+  logs: 'Logs',
   settings: 'Settings',
 };
 const layouts = [
   { value: 'list', label: 'List', icon: <ListIcon /> },
   { value: 'grid', label: 'Grid', icon: <GridIcon /> },
 ];
-
-const phases = ['Clone', 'Install', 'Build', 'Deploy'];
 
 function buildSteps(state: State): { steps: StepperStep[]; current: number } {
   return {
@@ -263,12 +264,27 @@ export function Demo() {
   const [region, setRegion] = useState(0);
   const [latencyPaused, setLatencyPaused] = useState(false);
   const [tags, setTags] = useState(['react', 'edge', 'beta']);
+  const run = useDeployRun();
+  const [inView, setInView] = useState(false);
+  const [modKey, setModKey] = useState('Ctrl');
+  const root = useRef<HTMLDivElement>(null);
   const loadTimer = useRef<number | undefined>(undefined);
   const searchInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => () => window.clearTimeout(loadTimer.current), []);
   useEffect(() => {
     if (window.matchMedia('(max-width: 760px)').matches) setCollapsed(true);
+    if (/Mac|iPhone|iPad/.test(navigator.platform)) setModKey('⌘');
+  }, []);
+  // ⌘K is only claimed while the demo is on screen, so it never hijacks the page's own shortcuts.
+  useEffect(() => {
+    const node = root.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setInView(entry?.isIntersecting ?? false),
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
   }, []);
 
   const filtered = rows.filter(
@@ -298,10 +314,13 @@ export function Demo() {
     searchInput.current?.focus();
   };
 
-  const redeploy = (row?: Deployment) =>
-    toast.success('Redeploy queued', {
-      description: row ? `${row.commit} on ${row.branch}` : 'Latest commit on main',
-    });
+  const redeploy = (row: Deployment) =>
+    toast.success('Redeploy queued', { description: `${row.commit} on ${row.branch}` });
+
+  const deployMain = () => {
+    run.deploy();
+    setView('logs');
+  };
 
   const openDetails = (row: Deployment) => {
     setDetail(row);
@@ -342,6 +361,13 @@ export function Demo() {
       onSelect: navigate('deployments'),
     },
     {
+      id: 'go-logs',
+      group: 'Navigate',
+      label: 'Go to Logs',
+      icon: <ListIcon />,
+      onSelect: navigate('logs'),
+    },
+    {
       id: 'go-settings',
       group: 'Navigate',
       label: 'Go to Settings',
@@ -351,12 +377,63 @@ export function Demo() {
     {
       id: 'redeploy',
       group: 'Actions',
-      label: 'Redeploy production',
-      keywords: ['deploy', 'build'],
+      label: 'Deploy main',
+      keywords: ['redeploy', 'build', 'production'],
       icon: <RefreshIcon />,
-      onSelect: () => redeploy(),
+      onSelect: deployMain,
     },
+    {
+      id: 'sidebar',
+      group: 'Actions',
+      label: collapsed ? 'Expand sidebar' : 'Collapse sidebar',
+      onSelect: () => setCollapsed(!collapsed),
+    },
+    ...viewCommands(),
   ];
+
+  function viewCommands(): CommandItem[] {
+    const group = titles[view];
+    if (view === 'deployments') {
+      return [
+        {
+          id: 'env-production',
+          group,
+          label: 'Show production only',
+          onSelect: () => setEnv('production'),
+        },
+        {
+          id: 'env-preview',
+          group,
+          label: 'Show previews only',
+          onSelect: () => setEnv('preview'),
+        },
+        { id: 'clear-filters', group, label: 'Clear filters', onSelect: resetFilters },
+        {
+          id: 'layout',
+          group,
+          label: layout === 'list' ? 'Show as grid' : 'Show as list',
+          icon: layout === 'list' ? <GridIcon /> : <ListIcon />,
+          onSelect: () => setLayout(layout === 'list' ? 'grid' : 'list'),
+        },
+      ];
+    }
+    if (view === 'logs') {
+      return [
+        {
+          id: 'copy-log',
+          group,
+          label: 'Copy build log',
+          icon: <CopyIcon />,
+          onSelect: () =>
+            navigator.clipboard.writeText(buildLogText).then(
+              () => toast.success('Build log copied'),
+              () => toast.error('Could not copy the log'),
+            ),
+        },
+      ];
+    }
+    return [];
+  }
 
   const currentRegion = regions[region] ?? regions[0];
   const otherProject = () => toast('Only acme-web exists in this demo');
@@ -406,7 +483,7 @@ export function Demo() {
   const detailSteps = detail ? buildSteps(detail.state) : null;
 
   return (
-    <div className="demo">
+    <div className="demo" ref={root}>
       <Sidebar className="demo__sidebar" collapsed={collapsed} onCollapsedChange={setCollapsed}>
         <SidebarHeader>
           <span className="demo__brand">
@@ -430,6 +507,9 @@ export function Demo() {
               onClick={navigate('deployments')}
             >
               Deployments
+            </SidebarItem>
+            <SidebarItem icon={<ListIcon />} current={view === 'logs'} onClick={navigate('logs')}>
+              Logs
             </SidebarItem>
             <SidebarItem
               icon={<SettingsIcon />}
@@ -474,12 +554,13 @@ export function Demo() {
           <div className="demo__top-actions">
             <CommandMenu
               commands={commands}
-              hotkey={false}
+              hotkey={inView}
               placeholder="Search commands…"
               label="Command menu"
               trigger={
                 <Button variant="secondary" size="sm" iconStart={<SearchIcon />}>
                   Search
+                  <Kbd keys={[modKey, 'K']} size="sm" aria-hidden="true" />
                 </Button>
               }
             />
@@ -885,6 +966,8 @@ export function Demo() {
               )}
             </>
           )}
+
+          {view === 'logs' && <DemoLogs run={run} onDeploy={deployMain} />}
 
           {view === 'settings' && (
             <form

@@ -16,7 +16,7 @@ interface Props {
   repoUrl: string;
 }
 
-const sections = ['demo', 'install', 'usage', 'mcp', 'skill', 'components'];
+const sections = ['demo', 'install', 'usage', 'theme', 'icons', 'mcp', 'skill', 'components'];
 
 export function SiteNav({ home, storybookUrl, repoUrl }: Props) {
   const [active, setActive] = useState<string | null>(null);
@@ -105,6 +105,8 @@ export function SiteNav({ home, storybookUrl, repoUrl }: Props) {
       {link('demo', 'Demo')}
       {link('install', 'Install')}
       {link('usage', 'Usage')}
+      {link('theme', 'Theme')}
+      {link('icons', 'Icons')}
       <NavbarMenu label="AI agents" current={active === 'mcp' || active === 'skill'}>
         <NavbarMenuLink
           href="#mcp"

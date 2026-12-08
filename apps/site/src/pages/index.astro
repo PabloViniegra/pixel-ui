@@ -7,10 +7,12 @@ import pixelFont from '../../../../packages/tokens/fonts/GeistPixel-Square.latin
 import Code from '../components/Code.astro';
 import { Demo } from '../components/Demo';
 import { HeroScramble } from '../components/HeroScramble';
+import { IconExplorer } from '../components/IconExplorer';
 import { InstallTabs } from '../components/InstallTabs';
 import LinkButton from '../components/LinkButton.astro';
 import { Showcase } from '../components/Showcase';
 import { SiteNav } from '../components/SiteNav';
+import { ThemeCustomizer } from '../components/ThemeCustomizer';
 import { catalog, componentCount, repoUrl, storybookDocs, storybookUrl } from '../data/catalog';
 
 const title = 'PixelUI: React components with a pixel signature';
@@ -283,6 +285,28 @@ const jsonLd = JSON.stringify({
             <Code lang="css" name="Token overrides" code={overrides} />
           </article>
         </div>
+      </section>
+
+      <section class="section container" id="theme" aria-labelledby="theme-title">
+        <div class="section__head">
+          <h2 id="theme-title" class="section__title">Make it yours</h2>
+          <p class="section__lead">
+            Pick an accent for each theme and a Geist Pixel cut. The previews check WCAG AA contrast as you go, and the
+            CSS below is all you need to paste after the tokens.
+          </p>
+        </div>
+        <ThemeCustomizer client:visible />
+      </section>
+
+      <section class="section container" id="icons" aria-labelledby="icons-title">
+        <div class="section__head">
+          <h2 id="icons-title" class="section__title">Pixel icons</h2>
+          <p class="section__lead">
+            Every icon in <code>@pablo-v/pixel-icons</code>, drawn on a 16-pixel grid so it stays crisp at multiples of 16.
+            Pick one to copy its import.
+          </p>
+        </div>
+        <IconExplorer client:visible />
       </section>
 
       <section class="section container" id="mcp" aria-labelledby="mcp-title">
