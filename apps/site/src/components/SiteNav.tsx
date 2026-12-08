@@ -8,7 +8,8 @@ import {
   SunIcon,
   TerminalIcon,
 } from '@pablo-v/react';
-import { useEffect, useState } from 'react';
+import { type MouseEvent, useEffect, useState } from 'react';
+import { pixelTransition } from './pixelTransition';
 
 interface Props {
   home: string;
@@ -50,12 +51,14 @@ export function SiteNav({ home, storybookUrl, repoUrl }: Props) {
     return () => spy.disconnect();
   }, []);
 
-  const toggleTheme = () => {
+  const toggleTheme = (event: MouseEvent<HTMLButtonElement>) => {
     const next = dark ? 'light' : 'dark';
-    document.documentElement.dataset.theme = next;
-    for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
-      meta.setAttribute('content', dark ? '#ffffff' : '#000000');
-    }
+    pixelTransition(event.currentTarget, () => {
+      document.documentElement.dataset.theme = next;
+      for (const meta of document.querySelectorAll('meta[name="theme-color"]')) {
+        meta.setAttribute('content', dark ? '#ffffff' : '#000000');
+      }
+    });
     try {
       localStorage.setItem('pxl-theme', next);
     } catch {}
