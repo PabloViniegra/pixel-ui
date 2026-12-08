@@ -93,6 +93,7 @@ export function PinInput({
   const chars = Array.from({ length }, (_, i) => cells?.[i] ?? value[i] ?? '');
   const pattern = PATTERN[type];
   const pendingFocus = useRef<number | null>(null);
+  const focusWithin = useRef(false);
 
   // Focus moves after the commit renders, so the gap check in onFocus sees the new value.
   useIsomorphicLayoutEffect(() => {
@@ -160,6 +161,16 @@ export function PinInput({
   const firstEmpty = chars.findIndex((c) => !c);
   const tabStop = firstEmpty >= 0 ? firstEmpty : length - 1;
 
+  // Disabling the focused cell (e.g. while a code is verified) drops focus to the body; bring it
+  // back once editing is allowed again, unless the user has moved on to another element.
+  useIsomorphicLayoutEffect(() => {
+    if (control.disabled || !focusWithin.current) return;
+    const active = document.activeElement;
+    const elsewhere =
+      active && active !== document.body && !inputs.current.includes(active as HTMLInputElement);
+    if (!elsewhere) focus(tabStop);
+  }, [control.disabled]);
+
   return (
     <div
       role="group"
@@ -194,7 +205,12 @@ export function PinInput({
           disabled={control.disabled}
           data-filled={char ? true : undefined}
           value={char}
+          onBlur={(event) => {
+            const toCell = inputs.current.includes(event.relatedTarget as HTMLInputElement);
+            if (!toCell && !event.currentTarget.disabled) focusWithin.current = false;
+          }}
           onFocus={(event) => {
+            focusWithin.current = true;
             if (firstEmpty >= 0 && i > firstEmpty) focus(firstEmpty);
             else event.currentTarget.select();
           }}

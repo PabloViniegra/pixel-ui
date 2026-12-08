@@ -4,3 +4,4 @@ Use for one-time codes and PINs of known length.
 - Submit from `onComplete` so the user does not need a separate button press; set `length` to the real code length.
 - `mask` for PINs and other secrets; `type="alphanumeric"` when the code has letters.
 - Wrap it in `Field` for the label and error, and set `autoFocus` when it is the only control on the screen.
+- Disable it while a code is verified and clear `value` when it is rejected: focus returns to the first cell on its own.

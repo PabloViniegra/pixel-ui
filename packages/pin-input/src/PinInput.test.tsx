@@ -18,6 +18,33 @@ function Example() {
   );
 }
 
+function Verify() {
+  const [code, setCode] = useState('');
+  const [pending, setPending] = useState(false);
+  const [done, setDone] = useState<(() => void) | null>(null);
+  return (
+    <>
+      <PinInput
+        aria-label="Code"
+        length={4}
+        value={code}
+        onChange={setCode}
+        disabled={pending}
+        onComplete={() => {
+          setPending(true);
+          setDone(() => () => {
+            setPending(false);
+            setCode('');
+          });
+        }}
+      />
+      <button type="button" onClick={() => done?.()}>
+        Reject
+      </button>
+    </>
+  );
+}
+
 describe('PinInput', () => {
   it('preserves gaps with a controlled value and accepts external resets', async () => {
     render(<Example />);
@@ -113,5 +140,25 @@ describe('PinInput', () => {
     expect(cells()[1]).toHaveFocus();
     await userEvent.tab();
     expect(screen.getByRole('button', { name: 'Next' })).toHaveFocus();
+  });
+
+  it('returns focus to the first cell when re-enabled after a rejected code', async () => {
+    render(<Verify />);
+    await userEvent.click(cells()[0] as HTMLElement);
+    await userEvent.keyboard('1234');
+    expect(cells()[0]).toBeDisabled();
+    screen.getByRole('button', { name: 'Reject' }).click();
+    expect(await screen.findAllByRole('textbox')).toSatisfy((list: HTMLElement[]) =>
+      list.every((c) => !(c as HTMLInputElement).value),
+    );
+    expect(cells()[0]).toHaveFocus();
+  });
+
+  it('leaves focus alone when the user moved elsewhere while disabled', async () => {
+    render(<Verify />);
+    await userEvent.click(cells()[0] as HTMLElement);
+    await userEvent.keyboard('1234');
+    await userEvent.click(screen.getByRole('button', { name: 'Reject' }));
+    expect(screen.getByRole('button', { name: 'Reject' })).toHaveFocus();
   });
 });
