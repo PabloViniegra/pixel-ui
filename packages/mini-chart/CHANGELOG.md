@@ -1,5 +1,11 @@
 # @pablo-v/mini-chart
 
+## 1.1.1
+
+### Patch Changes
+
+- ee59268: Share the column rendering between `BarChart` and `Sparkline`, and the step buttons in `NumberField`. No behavior change.
+
 ## 1.1.0
 
 ### Minor Changes

@@ -1,5 +1,11 @@
 # @pablo-v/number-field
 
+## 0.2.2
+
+### Patch Changes
+
+- ee59268: Share the column rendering between `BarChart` and `Sparkline`, and the step buttons in `NumberField`. No behavior change.
+
 ## 0.2.1
 
 ### Patch Changes
