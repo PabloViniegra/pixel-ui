@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { PixelImage } from './PixelImage.js';
+import { ditherPixels, PixelImage } from './PixelImage.js';
 
 describe('PixelImage', () => {
   it('keeps the real image accessible and settles on loaded without a canvas', () => {
@@ -39,5 +39,39 @@ describe('PixelImage', () => {
     expect(container.firstElementChild).toHaveAttribute('data-state', 'error');
     expect(screen.getByRole('img', { name: 'Chart' })).toBeInTheDocument();
     vi.restoreAllMocks();
+  });
+
+  it('falls back to the plain image when the dither cannot draw', () => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+    const { container } = render(<PixelImage src="/hero.png" alt="Hero" dither="accent" />);
+    const box = container.firstElementChild as HTMLElement;
+    expect(box).toHaveAttribute('data-dither', 'accent');
+    fireEvent.load(screen.getByRole('img', { name: 'Hero' }));
+    expect(box).toHaveAttribute('data-state', 'loaded');
+    vi.restoreAllMocks();
+  });
+});
+
+describe('ditherPixels', () => {
+  const grey = (value: number, count: number) =>
+    new Uint8ClampedArray(Array.from({ length: count }, () => [value, value, value, 255]).flat());
+  const ink = [10, 10, 10] as const;
+  const paper = [255, 255, 255] as const;
+  const lightShare = (pixels: Uint8ClampedArray) =>
+    pixels.filter((_, i) => i % 4 === 0 && pixels[i] === 255).length / (pixels.length / 4);
+
+  it('lights a share of dots that follows the brightness', () => {
+    const dark = grey(32, 16);
+    const mid = grey(128, 16);
+    ditherPixels(dark, 4, ink, paper);
+    ditherPixels(mid, 4, ink, paper);
+    expect(lightShare(dark)).toBe(2 / 16);
+    expect(lightShare(mid)).toBe(8 / 16);
+  });
+
+  it('keeps bright areas light when the ink is the lighter colour', () => {
+    const white = grey(255, 16);
+    ditherPixels(white, 4, [237, 237, 237], [0, 0, 0]);
+    expect([...white.slice(0, 4)]).toEqual([237, 237, 237, 255]);
   });
 });

@@ -221,6 +221,12 @@
       "path": "packages/marquee"
     },
     {
+      "path": "packages/pixel-matrix"
+    },
+    {
+      "path": "packages/pixel-qr"
+    },
+    {
       "path": "packages/react"
     },
     {

@@ -7,6 +7,8 @@ import {
   EmptyState,
   Grid,
   Heading,
+  Heatmap,
+  type HeatmapDatum,
   Pagination,
   SearchInput,
   Sparkline,
@@ -20,6 +22,8 @@ import {
   TableRow,
   type TableSortDirection,
   Text,
+  type UptimeDatum,
+  UptimeGrid,
 } from '@pablo-v/react';
 import { useMemo, useState } from 'react';
 
@@ -42,6 +46,10 @@ interface Endpoint {
 interface AnalyticsProps {
   stats: Stat[];
   endpoints: Endpoint[];
+  /** One status per day, oldest first, each labelled with its date. */
+  uptime: UptimeDatum[];
+  /** Requests per hour over the last 7 days: 24 values per day, oldest first. */
+  traffic: HeatmapDatum[];
 }
 
 type SortKey = 'route' | 'requests' | 'p95' | 'errorRate';
@@ -50,7 +58,7 @@ const pageSize = 10;
 const number = new Intl.NumberFormat('en');
 const percent = new Intl.NumberFormat('en', { style: 'percent', maximumFractionDigits: 1 });
 
-export function Analytics({ stats, endpoints }: AnalyticsProps) {
+export function Analytics({ stats, endpoints, uptime, traffic }: AnalyticsProps) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState<{ key: SortKey; direction: TableSortDirection }>({
     key: 'requests',
@@ -114,6 +122,31 @@ export function Analytics({ stats, endpoints }: AnalyticsProps) {
             </CardContent>
           </Card>
         ))}
+      </Grid>
+
+      <Grid minChildWidth="20rem" gap={4}>
+        <Card>
+          <CardHeader>
+            <CardTitle>Uptime</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <UptimeGrid label="API, last 90 days" data={uptime} rows={6} />
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle>Traffic by hour</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Heatmap
+              label="Requests per hour, last 7 days"
+              data={traffic}
+              rows={24}
+              cellSize={6}
+              format={(value) => `${number.format(value)} requests`}
+            />
+          </CardContent>
+        </Card>
       </Grid>
 
       <Card>

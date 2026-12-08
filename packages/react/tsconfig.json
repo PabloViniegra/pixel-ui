@@ -224,6 +224,12 @@
     },
     {
       "path": "../marquee"
+    },
+    {
+      "path": "../pixel-matrix"
+    },
+    {
+      "path": "../pixel-qr"
     }
   ]
 }

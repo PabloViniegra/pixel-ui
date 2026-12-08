@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import type { ReactNode } from 'react';
 import pkg from '../package.json' with { type: 'json' };
-import { BarChart, Sparkline } from './MiniChart.js';
+import { BarChart, Heatmap, Sparkline, UptimeGrid, type UptimeStatus } from './MiniChart.js';
 import './mini-chart.css';
 
 const hours = [
@@ -11,6 +11,16 @@ const hours = [
 const hourly = hours.map((value, h) => ({ label: `${String(h).padStart(2, '0')}:00`, value }));
 const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const deploys = [12, 18, 9, 22, 27, 4, 3].map((value, i) => ({ label: days[i] ?? '', value }));
+const commits = Array.from({ length: 7 * 16 }, (_, i) => {
+  const weekday = i % 7;
+  const value = weekday > 4 ? (i * 7) % 3 : (i * 13) % 11;
+  return { label: `Week ${Math.floor(i / 7) + 1}, ${days[weekday]}`, value };
+});
+const uptime = Array.from({ length: 90 }, (_, i): UptimeStatus => {
+  if (i === 41) return 'down';
+  if (i === 40 || i === 77) return 'degraded';
+  return i < 3 ? 'unknown' : 'up';
+});
 const latency = [182, 176, 190, 171, 165, 168, 159, 151, 149, 155, 143, 138];
 
 const meta = {
@@ -113,4 +123,16 @@ export const KpiRow: Story = {
       </StatTile>
     </div>
   ),
+};
+
+export const ActivityHeatmap: Story = {
+  name: 'Heatmap',
+  render: () => (
+    <Heatmap label="Commits, last 16 weeks" data={commits} format={(v) => `${v} commits`} />
+  ),
+};
+
+export const Uptime: Story = {
+  name: 'UptimeGrid',
+  render: () => <UptimeGrid label="API, last 90 days" data={uptime} rows={6} />,
 };

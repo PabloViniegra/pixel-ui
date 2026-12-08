@@ -47,6 +47,8 @@ export * from '@pablo-v/pin-input';
 export * from '@pablo-v/pixel-avatar';
 export * from '@pablo-v/pixel-icons';
 export * from '@pablo-v/pixel-image';
+export * from '@pablo-v/pixel-matrix';
+export * from '@pablo-v/pixel-qr';
 export * from '@pablo-v/pixel-transition';
 export * from '@pablo-v/popover';
 export * from '@pablo-v/progress';

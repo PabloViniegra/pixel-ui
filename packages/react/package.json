@@ -104,7 +104,9 @@
     "@pablo-v/typography": "workspace:^",
     "@pablo-v/empty-state": "workspace:^",
     "@pablo-v/copy-button": "workspace:^",
-    "@pablo-v/marquee": "workspace:^"
+    "@pablo-v/marquee": "workspace:^",
+    "@pablo-v/pixel-matrix": "workspace:^",
+    "@pablo-v/pixel-qr": "workspace:^"
   },
   "peerDependencies": {
     "react": "^19.0.0"

@@ -49,3 +49,17 @@
   background: var(--pxl-gray-500);
   animation: pxl-breathe var(--pxl-dur-loop) var(--pxl-ease-in-out) infinite;
 }
+
+/* The dither reads its two colours from the canvas: ink from color, ground from background. */
+.pxl-image[data-dither] .pxl-image__mosaic {
+  color: var(--pxl-fg);
+  background-color: var(--pxl-bg);
+}
+
+.pxl-image[data-dither="accent"] .pxl-image__mosaic {
+  color: var(--pxl-accent);
+}
+
+.pxl-image[data-state="dithered"] .pxl-image__mosaic {
+  opacity: 1;
+}

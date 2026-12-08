@@ -19,12 +19,55 @@ export interface PixelImageProps extends Omit<ComponentPropsWithRef<'img'>, 'src
   steps?: readonly number[];
   /** Time each mosaic step stays on screen, in ms. @default 110 */
   stepDuration?: number;
+  /**
+   * Shows the loaded image as a two-colour ordered dither on the theme background: `mono` in the
+   * text colour, `accent` in `--pxl-accent`. Colours are read when the image settles.
+   */
+  dither?: 'mono' | 'accent';
+  /** Side of one dither dot in px. @default 2 */
+  ditherSize?: number;
 }
 
-type State = 'loading' | 'resolving' | 'loaded' | 'error';
+type State = 'loading' | 'resolving' | 'loaded' | 'dithered' | 'error';
+
+type Rgb = readonly [number, number, number];
+
+const BAYER_4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+
+const luminance = ([r, g, b]: Rgb) => (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255;
+
+/**
+ * Rewrites RGBA pixels in place as a 4×4 Bayer dither of two colours. Bright pixels take the
+ * lighter colour, so the picture stays a positive in both themes.
+ */
+export function ditherPixels(pixels: Uint8ClampedArray, width: number, ink: Rgb, paper: Rgb) {
+  const [light, dark] = luminance(ink) > luminance(paper) ? [ink, paper] : [paper, ink];
+  for (let i = 0; i < pixels.length; i += 4) {
+    const x = (i / 4) % width;
+    const y = Math.floor(i / 4 / width);
+    const value = luminance([pixels[i] ?? 0, pixels[i + 1] ?? 0, pixels[i + 2] ?? 0]);
+    const threshold = ((BAYER_4[(y % 4) * 4 + (x % 4)] ?? 0) + 0.5) / 16;
+    pixels.set(value > threshold ? light : dark, i);
+    pixels[i + 3] = 255;
+  }
+}
+
+/** Resolves any CSS colour, including `oklch()` and `color-mix()`, to RGB through a 1px canvas. */
+function toRgb(ctx: CanvasRenderingContext2D, color: string): Rgb {
+  ctx.clearRect(0, 0, 1, 1);
+  ctx.fillStyle = color;
+  ctx.fillRect(0, 0, 1, 1);
+  const [r = 0, g = 0, b = 0] = ctx.getImageData(0, 0, 1, 1).data;
+  return [r, g, b];
+}
 
 /** Draws `img` into `canvas` as a mosaic of `block`-px squares, cropped like object-fit: cover. */
-function drawMosaic(canvas: HTMLCanvasElement, img: HTMLImageElement, block: number): boolean {
+function drawMosaic(
+  canvas: HTMLCanvasElement,
+  img: HTMLImageElement,
+  block: number,
+  dither = false,
+): boolean {
   const { width, height } = canvas.getBoundingClientRect();
   const ctx = canvas.getContext('2d');
   if (!ctx || !width || !height || !img.naturalWidth) return false;
@@ -46,6 +89,17 @@ function drawMosaic(canvas: HTMLCanvasElement, img: HTMLImageElement, block: num
   const sctx = small.getContext('2d');
   if (!sctx) return false;
   sctx.drawImage(img, sx, sy, sw, sh, 0, 0, cols, rows);
+  if (dither) {
+    // Reading pixels throws on a cross-origin image without CORS; fall back to the plain image.
+    try {
+      const { color, backgroundColor } = getComputedStyle(canvas);
+      const pixels = sctx.getImageData(0, 0, cols, rows);
+      ditherPixels(pixels.data, cols, toRgb(ctx, color), toRgb(ctx, backgroundColor));
+      sctx.putImageData(pixels, 0, 0);
+    } catch {
+      return false;
+    }
+  }
   ctx.imageSmoothingEnabled = false;
   ctx.drawImage(small, 0, 0, canvas.width, canvas.height);
   return true;
@@ -60,6 +114,8 @@ export function PixelImage({
   alt,
   steps = [32, 16, 8, 4],
   stepDuration = 110,
+  dither,
+  ditherSize = 2,
   width,
   height,
   className,
@@ -80,17 +136,20 @@ export function PixelImage({
     const img = imgRef.current;
     const canvas = canvasRef.current;
     clearTimeout(timer.current);
-    if (!img || !canvas || reduced || steps.length === 0) return setState('loaded');
+    if (!img || !canvas) return setState('loaded');
+    const settle = () =>
+      setState(dither && drawMosaic(canvas, img, ditherSize, true) ? 'dithered' : 'loaded');
+    if (reduced) return settle();
     let i = 0;
     const next = () => {
       const block = steps[i];
-      if (block == null || !drawMosaic(canvas, img, block)) return setState('loaded');
+      if (block == null || !drawMosaic(canvas, img, block)) return settle();
       setState('resolving');
       i++;
       timer.current = setTimeout(next, stepDuration);
     };
     next();
-  }, [reduced, steps, stepDuration]);
+  }, [reduced, steps, stepDuration, dither, ditherSize]);
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: restart only when the source changes
   useEffect(() => {
@@ -105,6 +164,7 @@ export function PixelImage({
     <span
       className={cx('pxl-image', className)}
       data-state={state}
+      data-dither={dither}
       style={
         {
           ...(width && height ? { aspectRatio: `${width} / ${height}` } : null),

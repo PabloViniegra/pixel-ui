@@ -112,6 +112,62 @@
   color: color-mix(in oklch, var(--pxl-bg) 70%, transparent);
 }
 
+/* Uptime: status shows by height as well as colour, so it survives colour blindness. */
+.pxl-chart[data-kind="uptime"] .pxl-chart__cell {
+  background: var(--_track);
+}
+
+.pxl-chart__col[data-status="up"] .pxl-chart__cell[data-lit] {
+  background: var(--pxl-success);
+}
+.pxl-chart__col[data-status="degraded"] .pxl-chart__cell[data-lit] {
+  background: var(--pxl-warning);
+}
+.pxl-chart__col[data-status="down"] .pxl-chart__cell[data-lit] {
+  background: var(--pxl-danger);
+}
+
+/* Heatmap: values fill each column top to bottom, like a contribution calendar. */
+.pxl-heatmap {
+  grid-template-columns: none;
+  grid-template-rows: repeat(var(--_rows), var(--_cell));
+  grid-auto-columns: var(--_cell);
+  grid-auto-flow: column;
+}
+
+.pxl-heatmap__cell {
+  position: relative;
+  border-radius: 1px;
+  background: color-mix(
+    in oklch,
+    var(--_tone) calc(var(--_shade, 0) / var(--_levels) * 100%),
+    var(--_track)
+  );
+}
+
+.pxl-heatmap__cell[data-empty] {
+  background: none;
+  box-shadow: inset 0 0 0 1px var(--_track);
+}
+
+.pxl-heatmap__cell:focus {
+  outline: none;
+}
+
+.pxl-heatmap__cell:hover {
+  box-shadow: 0 0 0 1px var(--pxl-fg);
+}
+
+.pxl-heatmap__cell[data-edge="end"] .pxl-chart__tip {
+  left: auto;
+  right: 0;
+}
+
+.pxl-heatmap__cell:is(:hover, :focus) .pxl-chart__tip {
+  display: inline-flex;
+  animation: pxl-float-in var(--pxl-dur-fast) var(--pxl-ease-out);
+}
+
 /* Forced colours replace fills with Canvas, which would erase every lit cell. */
 @media (forced-colors: active) {
   .pxl-chart .pxl-chart__col .pxl-chart__cell[data-lit] {
@@ -123,9 +179,31 @@
     background: GrayText;
   }
 
+  .pxl-chart .pxl-chart__col[data-status="degraded"] .pxl-chart__cell[data-lit] {
+    background: GrayText;
+  }
+
+  .pxl-chart .pxl-chart__col[data-status="down"] .pxl-chart__cell[data-lit] {
+    background: Canvas;
+    box-shadow: inset 0 0 0 1px CanvasText;
+  }
+
   .pxl-chart__col:is([data-highlight], :hover, :focus)
     .pxl-chart__cell[data-lit]:not([data-lit="area"]) {
     background: Highlight;
+  }
+
+  .pxl-heatmap__cell {
+    border: 1px solid CanvasText;
+    forced-color-adjust: none;
+  }
+
+  .pxl-heatmap__cell:not([data-empty]) {
+    background: color-mix(
+      in srgb,
+      CanvasText calc(var(--_shade, 0) / var(--_levels) * 100%),
+      Canvas
+    );
   }
 
   .pxl-chart__tip {

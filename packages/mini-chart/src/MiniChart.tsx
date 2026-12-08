@@ -45,7 +45,7 @@ function highlightIndex(highlight: BaseProps['highlight'], points: Point[]): num
 }
 
 interface FrameProps extends ComponentPropsWithRef<'div'> {
-  kind: 'bar' | 'spark';
+  kind: 'bar' | 'spark' | 'uptime';
   summary: string;
   rows: number;
   cellSize: number;
@@ -79,19 +79,28 @@ function Frame({
   );
 }
 
+function Tip({ label, children }: { label: string | undefined; children: ReactNode }) {
+  return (
+    <span className="pxl-chart__tip" aria-hidden="true">
+      {label && <span className="pxl-chart__tip-label">{label}</span>}
+      {children}
+    </span>
+  );
+}
+
 function Column({
   index,
   count,
-  point,
-  format,
+  tip,
   highlighted,
+  status,
   children,
 }: {
   index: number;
   count: number;
-  point: Point;
-  format: (v: number) => string;
-  highlighted: boolean;
+  tip: ReactNode;
+  highlighted?: boolean;
+  status?: UptimeStatus;
   children: ReactNode;
 }) {
   return (
@@ -99,13 +108,11 @@ function Column({
       className="pxl-chart__col"
       tabIndex={-1}
       data-highlight={highlighted || undefined}
+      data-status={status}
       data-edge={index >= count / 2 ? 'end' : 'start'}
     >
       {children}
-      <span className="pxl-chart__tip" aria-hidden="true">
-        {point.label && <span className="pxl-chart__tip-label">{point.label}</span>}
-        {format(point.value)}
-      </span>
+      {tip}
     </span>
   );
 }
@@ -158,8 +165,7 @@ export function BarChart({
             key={i}
             index={i}
             count={points.length}
-            point={point}
-            format={format}
+            tip={<Tip label={point.label}>{format(point.value)}</Tip>}
             highlighted={i === marked}
           >
             {cells(rows, (row) => (row < lit ? 'bar' : undefined))}
@@ -211,8 +217,7 @@ export function Sparkline({
             key={i}
             index={i}
             count={points.length}
-            point={point}
-            format={format}
+            tip={<Tip label={point.label}>{format(point.value)}</Tip>}
             highlighted={i === marked}
           >
             {cells(rows, (row) =>
@@ -221,6 +226,159 @@ export function Sparkline({
           </Column>
         );
       })}
+    </Frame>
+  );
+}
+
+export type HeatmapDatum = number | null | { label: string; value: number | null };
+
+export interface HeatmapProps extends Omit<ComponentPropsWithRef<'div'>, 'children'> {
+  /** Values in order; `null` marks a cell with no data. */
+  data: readonly HeatmapDatum[];
+  /** What the grid shows, e.g. "Commits, last 12 weeks". Starts the accessible summary. */
+  label: string;
+  /** Cells per column. Values fill each column top to bottom, so 7 lays out one week per column. @default 7 */
+  rows?: number;
+  /** Shades above zero. @default 4 */
+  levels?: number;
+  /** Value of the darkest shade. @default the largest value */
+  max?: number;
+  /** Side of one cell in px. @default 10 */
+  cellSize?: number;
+  /** @default 'accent' */
+  tone?: PixelTone;
+  /** Formats values in the hover readout and the summary. */
+  format?: (value: number) => string;
+}
+
+/** Grid of shaded cells for activity, load or latency over time, like a contribution calendar. */
+export function Heatmap({
+  data,
+  label,
+  rows = 7,
+  levels = 4,
+  max,
+  cellSize = 10,
+  tone = 'accent',
+  format = String,
+  className,
+  style,
+  ...rest
+}: HeatmapProps) {
+  const cellsData = data.map((d) =>
+    d === null || typeof d === 'number' ? { label: undefined, value: d } : d,
+  );
+  const known = cellsData.filter((c): c is Point => c.value !== null);
+  const top = max ?? Math.max(0, ...known.map((c) => c.value));
+  const columns = Math.ceil(cellsData.length / rows);
+  return (
+    <div
+      role="img"
+      aria-label={summarise(label, known, format)}
+      className={cx('pxl-chart', 'pxl-heatmap', className)}
+      data-tone={tone}
+      style={
+        {
+          '--_rows': rows,
+          '--_cell': `${cellSize}px`,
+          '--_levels': levels,
+          ...style,
+        } as CSSProperties
+      }
+      {...rest}
+    >
+      {cellsData.map((cell, i) => {
+        const shade =
+          cell.value === null
+            ? undefined
+            : cell.value > 0
+              ? Math.max(1, litCells(cell.value, top, levels))
+              : 0;
+        return (
+          <span
+            // biome-ignore lint/suspicious/noArrayIndexKey: series position is the identity
+            key={i}
+            className="pxl-heatmap__cell"
+            tabIndex={-1}
+            data-empty={shade === undefined || undefined}
+            data-edge={Math.floor(i / rows) >= columns / 2 ? 'end' : 'start'}
+            style={shade ? ({ '--_shade': shade } as CSSProperties) : undefined}
+          >
+            <Tip label={cell.label}>{cell.value === null ? '–' : format(cell.value)}</Tip>
+          </span>
+        );
+      })}
+    </div>
+  );
+}
+
+export type UptimeStatus = 'up' | 'degraded' | 'down' | 'unknown';
+
+export type UptimeDatum = UptimeStatus | { label: string; status: UptimeStatus };
+
+const litRows = (status: UptimeStatus, rows: number) =>
+  ({ up: rows, degraded: Math.ceil(rows / 2), down: 1, unknown: 0 })[status];
+
+const defaultStatusLabels: Record<UptimeStatus, string> = {
+  up: 'Operational',
+  degraded: 'Degraded',
+  down: 'Down',
+  unknown: 'No data',
+};
+
+export interface UptimeGridProps extends Omit<ComponentPropsWithRef<'div'>, 'children'> {
+  /** One status per period, oldest first. */
+  data: readonly UptimeDatum[];
+  /** What is monitored and over what period, e.g. "API, last 90 days". Starts the accessible summary. */
+  label: string;
+  /** Cells per column; the bar height. @default 4 */
+  rows?: number;
+  /** Side of one cell in px. @default 4 */
+  cellSize?: number;
+  /** Words for each status in the hover readout and the summary. */
+  statusLabels?: Partial<Record<UptimeStatus, string>>;
+}
+
+/** Status-page strip: one column per period, coloured by whether the service was up. */
+export function UptimeGrid({
+  data,
+  label,
+  rows = 4,
+  cellSize = 4,
+  statusLabels,
+  ...rest
+}: UptimeGridProps) {
+  const words = { ...defaultStatusLabels, ...statusLabels };
+  const periods = data.map((d) => (typeof d === 'string' ? { label: undefined, status: d } : d));
+  const tally = (status: UptimeStatus) => periods.filter((p) => p.status === status).length;
+  const known = periods.length - tally('unknown');
+  const ratio = known > 0 ? (tally('up') + tally('degraded')) / known : 0;
+  const summary =
+    known === 0
+      ? `${label}: no data`
+      : `${label}: ${Number((ratio * 100).toFixed(2))}% uptime over ${known} periods, ${(['down', 'degraded', 'unknown'] as const).map((s) => `${tally(s)} ${words[s].toLowerCase()}`).join(', ')}`;
+  return (
+    <Frame
+      kind="uptime"
+      rows={rows}
+      cellSize={cellSize}
+      tone="success"
+      count={periods.length}
+      summary={summary}
+      {...rest}
+    >
+      {periods.map((period, i) => (
+        <Column
+          // biome-ignore lint/suspicious/noArrayIndexKey: series position is the identity
+          key={i}
+          index={i}
+          count={periods.length}
+          status={period.status}
+          tip={<Tip label={period.label}>{words[period.status]}</Tip>}
+        >
+          {cells(rows, (row) => (row < litRows(period.status, rows) ? 'bar' : undefined))}
+        </Column>
+      ))}
     </Frame>
   );
 }

@@ -1,0 +1,50 @@
+.pxl-matrix {
+  --_on: currentColor;
+
+  display: inline-grid;
+  grid-template-columns: repeat(var(--_cols), var(--_cell));
+  grid-auto-rows: var(--_cell);
+  gap: var(--_gap);
+  color: inherit;
+  vertical-align: middle;
+}
+
+.pxl-matrix[data-tone="neutral"] {
+  --_on: var(--pxl-fg);
+}
+.pxl-matrix[data-tone="accent"] {
+  --_on: var(--pxl-accent);
+}
+.pxl-matrix[data-tone="success"] {
+  --_on: var(--pxl-success);
+}
+.pxl-matrix[data-tone="warning"] {
+  --_on: var(--pxl-warning);
+}
+.pxl-matrix[data-tone="danger"] {
+  --_on: var(--pxl-danger);
+}
+
+/* Unlit cells stay faintly visible, like the dark LEDs of a real panel. */
+.pxl-matrix__cell {
+  border-radius: min(var(--pxl-radius-xs), var(--_cell) / 4);
+  background: var(--_on);
+  opacity: calc(0.12 + 0.88 * var(--_level, 0));
+}
+
+.pxl-matrix[data-shape="circle"] .pxl-matrix__cell {
+  border-radius: 50%;
+}
+
+@media (forced-colors: active) {
+  .pxl-matrix__cell {
+    background: GrayText;
+    forced-color-adjust: none;
+    opacity: 0.5;
+  }
+
+  .pxl-matrix__cell[data-lit] {
+    background: CanvasText;
+    opacity: 1;
+  }
+}

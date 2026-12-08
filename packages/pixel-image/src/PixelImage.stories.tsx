@@ -12,6 +12,7 @@ const meta = {
   parameters: { pixelui: { name: pkg.name, version: pkg.version } },
   argTypes: {
     steps: { control: false },
+    dither: { control: 'inline-radio', options: [undefined, 'mono', 'accent'] },
   },
   args: {
     src: deskSketches,
@@ -38,3 +39,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const Slow: Story = { args: { steps: [48, 24, 12, 6, 3], stepDuration: 260 } };
+
+export const Dither: Story = { args: { dither: 'mono' } };
+
+export const DitherAccent: Story = { args: { dither: 'accent', ditherSize: 3 } };

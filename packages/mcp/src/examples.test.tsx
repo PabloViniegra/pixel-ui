@@ -7,6 +7,7 @@ import { Analytics } from '../patterns/analytics.js';
 import { DeployConsole } from '../patterns/deploy-console.js';
 import { Login } from '../patterns/login-2fa.js';
 import { Settings } from '../patterns/settings.js';
+import { TwoFactorSetup } from '../patterns/two-factor-setup.js';
 
 describe('patterns', () => {
   it('login moves to the code step when the account needs one', async () => {
@@ -95,6 +96,11 @@ describe('patterns', () => {
           },
         ]}
         endpoints={[endpoint('/api/users', 10), endpoint('/api/orders', 20)]}
+        uptime={[
+          { label: 'Mon', status: 'up' },
+          { label: 'Tue', status: 'down' },
+        ]}
+        traffic={[4, 8, null]}
       />,
     );
     const filter = screen.getByLabelText('Filter endpoints');
@@ -102,6 +108,30 @@ describe('patterns', () => {
     expect(screen.queryByText('/api/users')).not.toBeInTheDocument();
     await userEvent.type(filter, 'zzz');
     expect(screen.getByText('No endpoints match')).toBeInTheDocument();
+    expect(screen.getByRole('img', { name: /API, last 90 days: 50% uptime/ })).toBeInTheDocument();
+  });
+
+  it('two-factor setup shows the QR code and clears a wrong code', async () => {
+    const verify = vi.fn().mockResolvedValue(false);
+    const onEnabled = vi.fn();
+    render(
+      <TwoFactorSetup
+        issuer="Acme"
+        account="ada@example.com"
+        secret="JBSWY3DPEHPK3PXP"
+        verify={verify}
+        onEnabled={onEnabled}
+        onCancel={vi.fn()}
+      />,
+    );
+    expect(screen.getByRole('img', { name: /QR code to add Acme/ })).toBeInTheDocument();
+    expect(screen.getByText('JBSW Y3DP EHPK 3PXP')).toBeInTheDocument();
+    await userEvent.click(screen.getAllByRole('textbox')[0] as HTMLElement);
+    await userEvent.keyboard('123456');
+    await waitFor(() => expect(verify).toHaveBeenCalledWith('123456'));
+    expect(await screen.findAllByText(/That code did not match/)).not.toHaveLength(0);
+    expect(screen.getByRole('button', { name: 'Turn on' })).toBeDisabled();
+    expect(onEnabled).not.toHaveBeenCalled();
   });
 });
 
