@@ -8,6 +8,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
+  type ReactNode,
   useState,
 } from 'react';
 
@@ -113,6 +114,22 @@ export function NumberField({
     }
   };
 
+  const stepButton = (delta: number, label: string, atBound: boolean, icon: ReactNode) => (
+    <span className="pxl-input__affix">
+      <button
+        type="button"
+        tabIndex={-1}
+        className="pxl-number-field__step"
+        aria-label={label}
+        disabled={locked || atBound}
+        onMouseDown={keepFocus}
+        onClick={() => stepBy(delta)}
+      >
+        {icon}
+      </button>
+    </span>
+  );
+
   return (
     <span
       className={cx('pxl-input', 'pxl-number-field', className)}
@@ -121,19 +138,7 @@ export function NumberField({
       data-invalid={props['aria-invalid'] ? true : undefined}
       data-disabled={props.disabled || undefined}
     >
-      <span className="pxl-input__affix">
-        <button
-          type="button"
-          tabIndex={-1}
-          className="pxl-number-field__step"
-          aria-label={decrementLabel}
-          disabled={locked || (value != null && value <= min)}
-          onMouseDown={keepFocus}
-          onClick={() => stepBy(-1)}
-        >
-          <MinusIcon />
-        </button>
-      </span>
+      {stepButton(-1, decrementLabel, value != null && value <= min, <MinusIcon />)}
       <input
         type="text"
         inputMode={precision > 0 || min < 0 ? 'decimal' : 'numeric'}
@@ -153,19 +158,7 @@ export function NumberField({
           if (draft != null) commit(parse());
         }}
       />
-      <span className="pxl-input__affix">
-        <button
-          type="button"
-          tabIndex={-1}
-          className="pxl-number-field__step"
-          aria-label={incrementLabel}
-          disabled={locked || (value != null && value >= max)}
-          onMouseDown={keepFocus}
-          onClick={() => stepBy(1)}
-        >
-          <PlusIcon />
-        </button>
-      </span>
+      {stepButton(1, incrementLabel, value != null && value >= max, <PlusIcon />)}
     </span>
   );
 }

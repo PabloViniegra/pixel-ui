@@ -123,6 +123,49 @@ const cells = (rows: number, state: (row: number) => string | undefined) =>
     <span key={row} className="pxl-chart__cell" data-lit={state(row)} />
   ));
 
+interface SeriesProps extends Omit<BaseProps, 'data'> {
+  kind: 'bar' | 'spark';
+  points: Point[];
+  rows: number;
+  cellSize: number;
+  cellState: (point: Point) => (row: number) => string | undefined;
+}
+
+function Series({
+  points,
+  rows,
+  tone = 'accent',
+  highlight = 'last',
+  format = String,
+  label,
+  cellState,
+  ...rest
+}: SeriesProps) {
+  const marked = highlightIndex(highlight, points);
+  return (
+    <Frame
+      rows={rows}
+      tone={tone}
+      count={points.length}
+      summary={summarise(label, points, format)}
+      {...rest}
+    >
+      {points.map((point, i) => (
+        <Column
+          // biome-ignore lint/suspicious/noArrayIndexKey: series position is the identity
+          key={i}
+          index={i}
+          count={points.length}
+          tip={<Tip label={point.label}>{format(point.value)}</Tip>}
+          highlighted={i === marked}
+        >
+          {cells(rows, cellState(point))}
+        </Column>
+      ))}
+    </Frame>
+  );
+}
+
 export interface BarChartProps extends BaseProps {
   /** Top of the scale. @default the largest value */
   max?: number;
@@ -132,47 +175,22 @@ export interface BarChartProps extends BaseProps {
  * Column chart drawn in cells, using the same lit-cell rounding as Progress.
  * Values are magnitudes from zero; negatives are drawn as zero.
  */
-export function BarChart({
-  data,
-  max,
-  rows = 8,
-  cellSize = 6,
-  tone = 'accent',
-  highlight = 'last',
-  format = String,
-  label,
-  ...rest
-}: BarChartProps) {
+export function BarChart({ data, max, rows = 8, cellSize = 6, ...rest }: BarChartProps) {
   const points = toPoints(data);
   const top = max ?? Math.max(0, ...points.map((p) => p.value));
-  const marked = highlightIndex(highlight, points);
   return (
-    <Frame
+    <Series
       kind="bar"
+      points={points}
       rows={rows}
       cellSize={cellSize}
-      tone={tone}
-      count={points.length}
-      summary={summarise(label, points, format)}
-      {...rest}
-    >
-      {points.map((point, i) => {
+      cellState={(point) => {
         // Anything above zero keeps at least one cell, so small values never read as none.
         const lit = point.value > 0 ? Math.max(1, litCells(point.value, top, rows)) : 0;
-        return (
-          <Column
-            // biome-ignore lint/suspicious/noArrayIndexKey: series position is the identity
-            key={i}
-            index={i}
-            count={points.length}
-            tip={<Tip label={point.label}>{format(point.value)}</Tip>}
-            highlighted={i === marked}
-          >
-            {cells(rows, (row) => (row < lit ? 'bar' : undefined))}
-          </Column>
-        );
-      })}
-    </Frame>
+        return (row) => (row < lit ? 'bar' : undefined);
+      }}
+      {...rest}
+    />
   );
 }
 
@@ -182,51 +200,24 @@ export interface SparklineProps extends BaseProps {
 }
 
 /** Trend line as a dot-matrix: one lit cell per value, scaled between the series' min and max. */
-export function Sparkline({
-  data,
-  rows = 6,
-  cellSize = 4,
-  tone = 'accent',
-  highlight = 'last',
-  area = false,
-  format = String,
-  label,
-  ...rest
-}: SparklineProps) {
+export function Sparkline({ data, rows = 6, cellSize = 4, area = false, ...rest }: SparklineProps) {
   const points = toPoints(data);
   const values = points.map((p) => p.value);
   const lo = Math.min(...values);
   const span = Math.max(...values) - lo;
-  const marked = highlightIndex(highlight, points);
   return (
-    <Frame
+    <Series
       kind="spark"
+      points={points}
       rows={rows}
       cellSize={cellSize}
-      tone={tone}
-      count={points.length}
-      summary={summarise(label, points, format)}
-      {...rest}
-    >
-      {points.map((point, i) => {
+      cellState={(point) => {
         const level =
           span > 0 ? Math.round(((point.value - lo) / span) * (rows - 1)) : (rows - 1) >> 1;
-        return (
-          <Column
-            // biome-ignore lint/suspicious/noArrayIndexKey: series position is the identity
-            key={i}
-            index={i}
-            count={points.length}
-            tip={<Tip label={point.label}>{format(point.value)}</Tip>}
-            highlighted={i === marked}
-          >
-            {cells(rows, (row) =>
-              row === level ? 'line' : area && row < level ? 'area' : undefined,
-            )}
-          </Column>
-        );
-      })}
-    </Frame>
+        return (row) => (row === level ? 'line' : area && row < level ? 'area' : undefined);
+      }}
+      {...rest}
+    />
   );
 }
 
