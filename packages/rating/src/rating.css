@@ -8,6 +8,10 @@
   vertical-align: middle;
 }
 
+.pxl-rating[data-invalid] {
+  --_off: var(--pxl-danger);
+}
+
 .pxl-rating[data-size="lg"] {
   --_cell: var(--pxl-size-md);
 }

@@ -101,7 +101,7 @@
   font-size: var(--pxl-text-sm);
   font-variant-numeric: tabular-nums;
   color: var(--pxl-fg);
-  text-align: right;
+  text-align: end;
 }
 
 :is(.pxl-progress, .pxl-circular-progress)[data-tone="neutral"] {

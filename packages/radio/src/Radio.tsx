@@ -1,6 +1,12 @@
 'use client';
 
-import { cx, type Orientation, useControllableState } from '@pablo-v/core';
+import {
+  cx,
+  type Orientation,
+  useControllableState,
+  useFormReset,
+  useMergedRefs,
+} from '@pablo-v/core';
 import { type ComponentPropsWithRef, createContext, type ReactNode, use, useId } from 'react';
 
 interface RadioGroupContextValue {
@@ -50,20 +56,23 @@ export function RadioGroup({
   orientation = 'vertical',
   className,
   children,
+  ref,
   ...rest
 }: RadioGroupProps) {
   const autoId = useId();
-  const [current, setValue] = useControllableState<string | undefined>({
+  const [current, setValue, reset] = useControllableState<string | undefined>({
     value,
     defaultValue,
     onChange: onValueChange as ((v: string | undefined) => void) | undefined,
   });
+  const mergedRef = useMergedRefs(ref, useFormReset(reset));
   const invalid = error != null && error !== false;
   const messageId = `${autoId}-message`;
   const message = error ?? description;
 
   return (
     <fieldset
+      ref={mergedRef}
       className={cx('pxl-radio-group', className)}
       data-orientation={orientation}
       data-invalid={invalid || undefined}

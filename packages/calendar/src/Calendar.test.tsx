@@ -11,11 +11,21 @@ const day = (name: string) => screen.getByRole('button', { name });
 describe('Calendar', () => {
   it('brings an outside value change into view', () => {
     const { rerender } = render(
-      <Calendar locale="en-US" value={new Date(2026, 0, 10)} onChange={() => {}} />,
+      <Calendar locale="en-US" value={new Date(2026, 0, 10)} onValueChange={() => {}} />,
     );
-    rerender(<Calendar locale="en-US" value={new Date(2026, 4, 20)} onChange={() => {}} />);
+    rerender(<Calendar locale="en-US" value={new Date(2026, 4, 20)} onValueChange={() => {}} />);
     expect(screen.getByRole('heading', { name: 'May 2026' })).toBeInTheDocument();
     expect(day('Wednesday, May 20, 2026')).toHaveAttribute('tabindex', '0');
+  });
+
+  it('names months on the Gregorian grid even for locales with another calendar', () => {
+    render(<Calendar locale="fa-IR" defaultMonth={new Date(2026, 11, 1)} />);
+    const expected = new Intl.DateTimeFormat('fa-IR', {
+      month: 'long',
+      year: 'numeric',
+      calendar: 'gregory',
+    }).format(new Date(2026, 11, 1));
+    expect(screen.getByRole('heading', { name: expected })).toBeInTheDocument();
   });
 
   it('selects a day and moves between days and months with the keyboard', async () => {
@@ -25,7 +35,7 @@ describe('Calendar', () => {
         locale="en-US"
         weekStartsOn={0}
         defaultValue={new Date(2026, 0, 31)}
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     );
     expect(screen.getByRole('heading', { name: 'January 2026' })).toBeInTheDocument();
@@ -48,7 +58,7 @@ describe('Calendar', () => {
         mode="range"
         locale="en-US"
         defaultMonth={new Date(2026, 2, 1)}
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     );
     await userEvent.click(day('Friday, March 20, 2026'));
@@ -67,7 +77,7 @@ describe('Calendar', () => {
         locale="en-US"
         defaultMonth={new Date(2026, 2, 1)}
         min={new Date(2026, 2, 5)}
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     );
     const early = day('Wednesday, March 4, 2026');

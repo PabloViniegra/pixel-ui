@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { NewProjectForm } from '../guides/react-hook-form.js';
 import { InvoiceTable } from '../guides/tanstack-table.js';
 import { Analytics } from '../patterns/analytics.js';
+import { type Member, type MemberQuery, MembersGrid } from '../patterns/data-grid.js';
 import { DeployConsole } from '../patterns/deploy-console.js';
 import { Login } from '../patterns/login-2fa.js';
 import { Settings } from '../patterns/settings.js';
@@ -133,6 +134,66 @@ describe('patterns', () => {
     expect(screen.getByRole('button', { name: 'Turn on' })).toBeDisabled();
     expect(onEnabled).not.toHaveBeenCalled();
   });
+  it('data grid fetches server pages, sorts, searches and removes in bulk', async () => {
+    const members: Member[] = Array.from({ length: 25 }, (_, i) => ({
+      id: `m${i + 1}`,
+      name: `Member ${String(i + 1).padStart(2, '0')}`,
+      email: `member${i + 1}@example.com`,
+      role: 'Member',
+      status: i % 5 === 0 ? 'invited' : 'active',
+      lastActive: '2 days ago',
+    }));
+    const fetchMembers = vi.fn(async (query: MemberQuery) => {
+      const matches = members.filter((m) => m.name.toLowerCase().includes(query.search));
+      const start = query.pageIndex * query.pageSize;
+      return { rows: matches.slice(start, start + query.pageSize), total: matches.length };
+    });
+    const onRemove = vi.fn();
+    const user = userEvent.setup();
+    render(<MembersGrid fetchMembers={fetchMembers} onRemove={onRemove} onChangeRole={vi.fn()} />);
+
+    expect(screen.getByText('Loading members…')).toBeInTheDocument();
+    expect(await screen.findByText('Member 01')).toBeInTheDocument();
+    expect(screen.getByText('25 members')).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: 'Page 2' }));
+    await screen.findByText('Member 11');
+    expect(fetchMembers).toHaveBeenLastCalledWith(
+      expect.objectContaining({ pageIndex: 1, pageSize: 10 }),
+      expect.any(AbortSignal),
+    );
+
+    await user.click(screen.getByRole('button', { name: /Name/ }));
+    expect(fetchMembers).toHaveBeenLastCalledWith(
+      expect.objectContaining({ pageIndex: 0, sorting: [{ id: 'name', desc: false }] }),
+      expect.any(AbortSignal),
+    );
+
+    await user.type(screen.getByRole('searchbox', { name: 'Search members' }), 'zzz');
+    expect(await screen.findByText('No members match')).toBeInTheDocument();
+    await user.clear(screen.getByRole('searchbox', { name: 'Search members' }));
+    await screen.findByText('Member 01');
+
+    await user.click(screen.getByRole('checkbox', { name: 'Select Member 01' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Select Member 02' }));
+    await user.click(screen.getByRole('button', { name: 'Remove 2 selected' }));
+    expect(onRemove).toHaveBeenCalledWith(['m1', 'm2']);
+
+    await user.click(screen.getByRole('button', { name: 'Columns' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Email' }));
+    expect(screen.queryByRole('columnheader', { name: 'Email' })).toBeNull();
+  });
+
+  it('data grid offers a retry when the request fails', async () => {
+    const fetchMembers = vi
+      .fn()
+      .mockRejectedValueOnce(new Error('offline'))
+      .mockResolvedValue({ rows: [], total: 0 });
+    render(<MembersGrid fetchMembers={fetchMembers} onRemove={vi.fn()} onChangeRole={vi.fn()} />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Retry' }));
+    expect(await screen.findByText('No members yet')).toBeInTheDocument();
+    expect(screen.queryByText('Members could not be loaded')).toBeNull();
+  });
 });
 
 describe('guides', () => {
@@ -175,5 +236,9 @@ describe('guides', () => {
 
     await userEvent.type(screen.getByLabelText('Search invoices'), 'globex');
     await waitFor(() => expect(screen.queryByText('Acme')).not.toBeInTheDocument());
+
+    await userEvent.type(screen.getByLabelText('Search invoices'), 'zzz');
+    expect(await screen.findByRole('heading', { name: 'No invoices match' })).toBeInTheDocument();
+    expect(screen.getByRole('columnheader', { name: /Amount/ })).toBeInTheDocument();
   });
 });

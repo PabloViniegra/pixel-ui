@@ -7,7 +7,7 @@
   width: var(--_w);
   height: 100%;
   overflow: hidden;
-  border-right: 1px solid var(--pxl-border);
+  border-inline-end: 1px solid var(--pxl-border);
   background: var(--pxl-bg-subtle);
   color: var(--pxl-fg);
   font-family: var(--pxl-font-sans);
@@ -114,7 +114,7 @@
 .pxl-sidebar__item[aria-current="page"]::before {
   position: absolute;
   top: 50%;
-  left: calc(-1 * var(--pxl-space-3) + 2px);
+  inset-inline-start: calc(-1 * var(--pxl-space-3) + 2px);
   width: 4px;
   height: 4px;
   border-radius: var(--pxl-radius-xs);
@@ -209,6 +209,111 @@
 
 .pxl-sidebar[data-collapsed] .pxl-sidebar__toggle > svg {
   rotate: 180deg;
+}
+
+.pxl-sidebar__trigger {
+  display: none;
+  place-items: center;
+  width: var(--pxl-size-md);
+  height: var(--pxl-size-md);
+  padding: 0;
+  border: 0;
+  border-radius: var(--pxl-radius-md);
+  background: transparent;
+  color: var(--pxl-fg);
+  cursor: pointer;
+}
+
+.pxl-sidebar__trigger:hover {
+  background: var(--pxl-gray-100);
+}
+
+.pxl-sidebar__trigger:focus-visible {
+  outline: 2px solid var(--pxl-accent);
+  outline-offset: 2px;
+}
+
+.pxl-sidebar__backdrop {
+  display: none;
+}
+
+/* Inside a SidebarProvider, narrow screens get an off-canvas panel instead of a rail. */
+@media (width < 768px) {
+  .pxl-sidebar__trigger {
+    display: grid;
+  }
+
+  .pxl-sidebar[data-mobile] {
+    --_w: min(280px, 85vw);
+
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 50;
+    height: 100dvh;
+    box-shadow: var(--pxl-shadow-lg);
+    visibility: hidden;
+    translate: -100% 0;
+    /* Hidden only once the slide out ends, but visible at once on open so focus can move in. */
+    transition:
+      translate var(--pxl-dur-base) var(--pxl-ease-out),
+      visibility 0s var(--pxl-dur-base);
+  }
+
+  .pxl-sidebar[data-mobile]:dir(rtl) {
+    translate: 100% 0;
+  }
+
+  .pxl-sidebar[data-mobile][data-open] {
+    visibility: visible;
+    translate: 0 0;
+    transition-delay: 0s;
+  }
+
+  .pxl-sidebar__backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 49;
+    display: block;
+    background: var(--pxl-overlay);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity var(--pxl-dur-base) var(--pxl-ease-out),
+      visibility 0s var(--pxl-dur-base);
+  }
+
+  .pxl-sidebar__backdrop[data-open] {
+    opacity: 1;
+    visibility: visible;
+    transition-delay: 0s;
+  }
+
+  /* The off-canvas panel always shows labels; the rail is a wide-screen mode. */
+  .pxl-sidebar[data-mobile] .pxl-sidebar__toggle {
+    display: none;
+  }
+
+  .pxl-sidebar[data-mobile][data-collapsed] :is(.pxl-sidebar__header, .pxl-sidebar__footer) {
+    flex-direction: row;
+  }
+
+  .pxl-sidebar[data-mobile][data-collapsed] .pxl-sidebar__group-label {
+    opacity: 1;
+  }
+
+  .pxl-sidebar[data-mobile][data-collapsed] .pxl-sidebar__item {
+    justify-content: flex-start;
+    padding: 0 var(--pxl-space-2);
+  }
+
+  .pxl-sidebar[data-mobile][data-collapsed] :is(.pxl-sidebar__label, .pxl-sidebar__badge) {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: hidden;
+    clip-path: none;
+  }
 }
 
 @media (forced-colors: active) {

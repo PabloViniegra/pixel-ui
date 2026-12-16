@@ -1,6 +1,13 @@
 'use client';
 
-import { cx, useControllableState } from '@pablo-v/core';
+import {
+  cx,
+  useControllableState,
+  useFormReset,
+  useIsomorphicLayoutEffect,
+  useMergedRefs,
+} from '@pablo-v/core';
+import { useFieldControl, useFieldLabelId } from '@pablo-v/field';
 import { CloseIcon, FileIcon, UploadIcon, UploadingIcon, WarningIcon } from '@pablo-v/pixel-icons';
 import {
   type ChangeEvent,
@@ -26,6 +33,8 @@ export interface FileUploadProps
   /** Initial files when uncontrolled. */
   defaultValue?: File[];
   /** Called with the full list after files are added or removed. */
+  onValueChange?: (files: File[]) => void;
+  /** @deprecated Renamed to `onValueChange`; removed in 1.0. */
   onChange?: (files: File[]) => void;
   /** Files refused by `accept`, `maxSize` or `maxFiles`. */
   onReject?: (rejections: FileRejection[]) => void;
@@ -39,6 +48,14 @@ export interface FileUploadProps
   maxFiles?: number;
   /** Blocks picking, dropping and removing. @default false */
   disabled?: boolean;
+  /** Submits the files under this name with the form. */
+  name?: string;
+  /** Associates the input with a form by id, including a form outside the drop zone. */
+  form?: string;
+  /** Requires at least one file before the form submits. */
+  required?: boolean;
+  /** Shows the error style. Inside a `Field` with `error` this is automatic. */
+  invalid?: boolean;
   /** @default 'Drop files here or browse' */
   label?: ReactNode;
   /** Secondary line under the label, e.g. the accepted types. */
@@ -96,13 +113,18 @@ const fileKey = (file: File) => `${file.name}-${file.size}-${file.lastModified}`
 export function FileUpload({
   value: valueProp,
   defaultValue = [],
+  onValueChange,
   onChange,
   onReject,
   accept,
   multiple = false,
   maxSize,
   maxFiles,
-  disabled = false,
+  disabled: disabledProp,
+  name,
+  form,
+  required: requiredProp,
+  invalid,
   label = 'Drop files here or browse',
   hint,
   listLabel = 'Selected files',
@@ -111,15 +133,35 @@ export function FileUpload({
   className,
   ...rest
 }: FileUploadProps) {
-  const [files, setFiles] = useControllableState({
+  const [files, setFiles, reset] = useControllableState({
     value: valueProp,
     defaultValue,
-    onChange,
+    onChange: onValueChange ?? onChange,
   });
+  const control = useFieldControl(
+    {
+      id: undefined as string | undefined,
+      'aria-describedby': undefined as string | undefined,
+      'aria-invalid': undefined as boolean | undefined,
+      disabled: disabledProp,
+      required: requiredProp,
+    },
+    invalid,
+  );
+  const disabled = control.disabled ?? false;
+  const fieldLabelId = useFieldLabelId();
   const [dragging, setDragging] = useState(false);
   const [rejected, setRejected] = useState<FileRejection[]>([]);
   const id = useId();
   const inputRef = useRef<HTMLInputElement>(null);
+  const mergedInputRef = useMergedRefs(
+    inputRef,
+    useFormReset(() => {
+      syncInput(valueProp === undefined ? defaultValue : files);
+      setRejected([]);
+      reset();
+    }),
+  );
   const listRef = useRef<HTMLUListElement>(null);
   const limit = multiple ? (maxFiles ?? Number.POSITIVE_INFINITY) : 1;
   const errors =
@@ -150,6 +192,17 @@ export function FileUpload({
     if (rejections.length) onReject?.(rejections);
   };
 
+  // The native input holds the kept files, so FormData, Server Actions and `required` see them.
+  const syncInput = (list: File[]) => {
+    const input = inputRef.current;
+    if (!input || typeof DataTransfer === 'undefined') return;
+    const transfer = new DataTransfer();
+    for (const file of list) transfer.items.add(file);
+    input.files = transfer.files;
+  };
+
+  useIsomorphicLayoutEffect(() => syncInput(files), [files]);
+
   // Focus moves to a neighbouring remove button, or back to the zone, so it is not lost with the row.
   const remove = (index: number) => {
     const buttons = listRef.current?.querySelectorAll<HTMLElement>('.pxl-file-upload__remove');
@@ -167,14 +220,16 @@ export function FileUpload({
   };
 
   const handleInput = (event: ChangeEvent<HTMLInputElement>) => {
-    add(Array.from(event.target.files ?? []));
-    event.target.value = '';
+    const incoming = Array.from(event.target.files ?? []);
+    syncInput(files);
+    add(incoming);
   };
 
   return (
     <div
       className={cx('pxl-file-upload', className)}
       data-disabled={disabled || undefined}
+      data-invalid={control['aria-invalid'] ? true : undefined}
       {...rest}
     >
       <label
@@ -190,17 +245,24 @@ export function FileUpload({
         onDrop={handleDrop}
       >
         <input
-          ref={inputRef}
+          ref={mergedInputRef}
           type="file"
+          id={control.id}
+          name={name}
+          form={form}
           className="pxl-file-upload__input"
           accept={accept}
           multiple={multiple}
           disabled={disabled}
-          aria-labelledby={`${id}-label`}
+          required={control.required}
+          aria-invalid={control['aria-invalid']}
+          aria-labelledby={cx(fieldLabelId, `${id}-label`)}
           aria-describedby={
-            [hint != null && `${id}-hint`, errors.length > 0 && `${id}-error`]
-              .filter(Boolean)
-              .join(' ') || undefined
+            cx(
+              hint != null && `${id}-hint`,
+              errors.length > 0 && `${id}-error`,
+              control['aria-describedby'],
+            ) || undefined
           }
           onChange={handleInput}
         />

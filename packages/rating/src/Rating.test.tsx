@@ -1,12 +1,20 @@
+import { Field } from '@pablo-v/field';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { Rating } from './Rating.js';
 
 describe('Rating', () => {
-  it('selects with click and arrows, and clears on a second click', async () => {
+  it('still calls the deprecated onChange', async () => {
     const onChange = vi.fn();
     render(<Rating aria-label="Rate" onChange={onChange} />);
+    await userEvent.click(screen.getByRole('radio', { name: '2 stars' }));
+    expect(onChange).toHaveBeenLastCalledWith(2);
+  });
+
+  it('selects with click and arrows, and clears on a second click', async () => {
+    const onChange = vi.fn();
+    render(<Rating aria-label="Rate" onValueChange={onChange} />);
     expect(screen.getByRole('radiogroup', { name: 'Rate' })).toBeInTheDocument();
     await userEvent.click(screen.getByRole('radio', { name: '3 stars' }));
     expect(onChange).toHaveBeenLastCalledWith(3);
@@ -28,5 +36,25 @@ describe('Rating', () => {
     expect(screen.queryByRole('radio')).toBeNull();
     const stars = container.querySelectorAll<HTMLElement>('.pxl-rating__star');
     expect(stars[3]?.style.getPropertyValue('--_fill')).toBe('50%');
+  });
+});
+
+describe('Rating in forms', () => {
+  it('is named by a Field, carries its error and resets to defaultValue', async () => {
+    render(
+      <form>
+        <Field label="Score" error="Pick a score" required>
+          <Rating defaultValue={1} />
+        </Field>
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const group = screen.getByRole('radiogroup', { name: 'Score' });
+    expect(group).toHaveAttribute('aria-invalid', 'true');
+    expect(group).toHaveAttribute('aria-required', 'true');
+    expect(screen.getByRole('radio', { name: '1 star' })).toBeRequired();
+    await userEvent.click(screen.getByRole('radio', { name: '4 stars' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByRole('radio', { name: '1 star' })).toBeChecked();
   });
 });

@@ -22,6 +22,24 @@ export interface CopyButtonProps
   onCopyError?: (error: unknown) => void;
 }
 
+/** Pre-Clipboard-API path, still the only one on plain-HTTP pages such as intranet tools. */
+function legacyCopy(text: string) {
+  const previous = document.activeElement as HTMLElement | null;
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.setAttribute('readonly', '');
+  area.style.position = 'fixed';
+  area.style.opacity = '0';
+  document.body.append(area);
+  area.select();
+  try {
+    if (!document.execCommand('copy')) throw new Error('The copy command was refused');
+  } finally {
+    area.remove();
+    previous?.focus();
+  }
+}
+
 /** Button that copies `value` to the clipboard and swaps its icon for a check, or a cross if the copy fails. Icon-only without children. */
 export function CopyButton({
   value,
@@ -37,6 +55,7 @@ export function CopyButton({
   ...rest
 }: CopyButtonProps) {
   const [status, setStatus] = useState<'idle' | 'copied' | 'error'>('idle');
+  const [announcements, setAnnouncements] = useState(0);
   const iconOnly = children == null;
   const copied = status === 'copied';
   const failed = status === 'error';
@@ -48,13 +67,15 @@ export function CopyButton({
   // Restarted on every copy, so a repeat click keeps the confirmation for the full timeout.
   function show(next: 'copied' | 'error') {
     setStatus(next);
+    setAnnouncements((n) => n + 1);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setStatus('idle'), timeout);
   }
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(value);
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(value);
+      else legacyCopy(value);
       show('copied');
       onCopy?.(value);
     } catch (error) {
@@ -98,6 +119,8 @@ export function CopyButton({
       </Button>
       <span role="status" className="pxl-visually-hidden">
         {copied ? copiedLabel : failed ? errorLabel : ''}
+        {/* A repeat copy must change the text, or screen readers stay silent. */}
+        {status !== 'idle' && announcements % 2 === 0 ? '\u00a0' : ''}
       </span>
     </>
   );

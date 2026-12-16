@@ -38,6 +38,10 @@
     box-shadow var(--pxl-dur-fast) linear;
 }
 
+.pxl-slider[data-invalid] .pxl-slider__cell {
+  box-shadow: inset 0 0 0 1px var(--pxl-danger);
+}
+
 .pxl-slider__cell[data-lit] {
   background: var(--pxl-accent);
   box-shadow: none;
@@ -113,7 +117,7 @@
   font-family: var(--pxl-font-mono);
   font-size: var(--pxl-text-xs);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }
 
 .pxl-slider[data-disabled] {

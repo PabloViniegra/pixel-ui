@@ -5,3 +5,4 @@ Use for choosing a colour. All values are hex strings (`#rrggbb`, or `#rrggbbaa`
 - For a custom panel, pass `ColorArea`, `ColorSlider`, `ColorField` and `ColorSwatchPicker` as `ColorPicker` children; they share the picker colour without wiring `value` on each.
 - Give `ColorPicker` a meaningful `label` and wrap `ColorField` in `Field`.
 - In non-English UIs, set `label`, `saturationLabel`, `brightnessLabel`, `hueLabel`, `alphaLabel`, `hexLabel` and `presetsLabel`.
+- `ColorField` accepts `#rgb`, `#rgba`, `#rrggbb` and `#rrggbbaa`, with or without `#`. Other text shows the error style while typed and goes back to the last valid colour on blur, Enter or Escape.

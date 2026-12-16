@@ -18,7 +18,7 @@ const meta = {
   parameters: { pixelui: { name: pkg.name, version: pkg.version } },
   subcomponents: { CardHeader, CardTitle, CardDescription, CardContent, CardFooter },
   render: (args) => (
-    <Card {...args} style={{ width: 340 }}>
+    <Card {...args} style={{ width: 340, maxWidth: '100%' }}>
       <CardHeader>
         <CardTitle>@pablo-v/card</CardTitle>
         <CardDescription>Bordered container with header, content and footer parts.</CardDescription>
@@ -42,7 +42,7 @@ export const Static: Story = {};
 
 export const Linked: Story = {
   render: (args) => (
-    <Card {...args} style={{ width: 340 }}>
+    <Card {...args} style={{ width: 340, maxWidth: '100%' }}>
       <CardHeader>
         <CardTitle>
           <CardLink href="#card">@pablo-v/card</CardLink>
@@ -55,7 +55,7 @@ export const Linked: Story = {
 
 export const PixelTitle: Story = {
   render: (args) => (
-    <Card {...args} style={{ width: 340 }}>
+    <Card {...args} style={{ width: 340, maxWidth: '100%' }}>
       <CardHeader>
         <CardTitle pixel>@pablo-v/card</CardTitle>
         <CardDescription>Pixel titles are for one featured card per view.</CardDescription>

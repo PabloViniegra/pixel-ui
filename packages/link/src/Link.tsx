@@ -1,4 +1,6 @@
-import { cx } from '@pablo-v/core';
+'use client';
+
+import { cx, useLinkClick } from '@pablo-v/core';
 import { ExternalLinkIcon } from '@pablo-v/pixel-icons';
 import type { ComponentPropsWithRef } from 'react';
 
@@ -16,7 +18,7 @@ export interface LinkProps extends ComponentPropsWithRef<'a'> {
   externalLabel?: string;
 }
 
-/** Native `<a>`. For router links, style yours with the `pxl-link` class. */
+/** Native `<a>`. Inside a `RouterProvider`, plain clicks navigate client-side. */
 export function Link({
   tone = 'default',
   underline = 'hover',
@@ -26,8 +28,10 @@ export function Link({
   rel,
   className,
   children,
+  onClick,
   ...rest
 }: LinkProps) {
+  const handleClick = useLinkClick(onClick);
   const isExternal = external ?? target === '_blank';
   return (
     <a
@@ -36,6 +40,7 @@ export function Link({
       data-underline={underline}
       target={isExternal ? (target ?? '_blank') : target}
       rel={isExternal ? cx(rel, 'noopener noreferrer') : rel}
+      onClick={handleClick}
       {...rest}
     >
       {children}

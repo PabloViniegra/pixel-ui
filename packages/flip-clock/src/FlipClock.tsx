@@ -1,6 +1,6 @@
 'use client';
 
-import { cx, usePrefersReducedMotion } from '@pablo-v/core';
+import { cx, type PixelSize, usePrefersReducedMotion } from '@pablo-v/core';
 import { type ComponentPropsWithRef, useEffect, useState } from 'react';
 
 const FLIP_MS = 480;
@@ -48,7 +48,7 @@ export interface FlipCounterProps extends Omit<ComponentPropsWithRef<'span'>, 'c
   /** Pads numbers with leading zeros to this many digits. */
   minDigits?: number;
   /** @default 'md' */
-  size?: 'sm' | 'md' | 'lg';
+  size?: PixelSize;
 }
 
 /**

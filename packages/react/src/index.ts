@@ -11,19 +11,27 @@ export * from '@pablo-v/breadcrumb';
 export * from '@pablo-v/button';
 export * from '@pablo-v/calendar';
 export * from '@pablo-v/card';
+export * from '@pablo-v/carousel';
 export * from '@pablo-v/checkbox';
 export * from '@pablo-v/chip';
+export * from '@pablo-v/code-block';
 export * from '@pablo-v/collapsible';
 export * from '@pablo-v/color';
 export * from '@pablo-v/command-menu';
 export * from '@pablo-v/context-menu';
 export * from '@pablo-v/copy-button';
 export type { PixelSize, PixelTone } from '@pablo-v/core';
-export { cx, usePrefersReducedMotion } from '@pablo-v/core';
+export {
+  cx,
+  RouterProvider,
+  type RouterProviderProps,
+  usePrefersReducedMotion,
+} from '@pablo-v/core';
 export * from '@pablo-v/date-field';
 export * from '@pablo-v/date-picker';
 export * from '@pablo-v/date-range-picker';
 export * from '@pablo-v/dialog';
+export * from '@pablo-v/diff-viewer';
 export * from '@pablo-v/drawer';
 export * from '@pablo-v/empty-state';
 export * from '@pablo-v/field';
@@ -31,6 +39,7 @@ export * from '@pablo-v/file-upload';
 export * from '@pablo-v/flip-clock';
 export * from '@pablo-v/hover-card';
 export * from '@pablo-v/input';
+export * from '@pablo-v/kanban';
 export * from '@pablo-v/kbd';
 export * from '@pablo-v/layout';
 export * from '@pablo-v/link';
@@ -63,6 +72,7 @@ export * from '@pablo-v/separator';
 export * from '@pablo-v/sidebar';
 export * from '@pablo-v/skeleton';
 export * from '@pablo-v/slider';
+export * from '@pablo-v/status-indicator';
 export * from '@pablo-v/stepper';
 export * from '@pablo-v/switch';
 export * from '@pablo-v/table';
@@ -75,4 +85,6 @@ export * from '@pablo-v/toast';
 export * from '@pablo-v/toggle';
 export * from '@pablo-v/toolbar';
 export * from '@pablo-v/tooltip';
+export * from '@pablo-v/tree-view';
 export * from '@pablo-v/typography';
+export * from '@pablo-v/virtual-list';

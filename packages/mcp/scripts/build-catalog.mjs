@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { storyTitle as readStoryTitle } from '../../../scripts/catalog.mjs';
 import {
   importedNames,
   inlineIncludes,
@@ -47,7 +48,7 @@ function readComponent(dir) {
     .filter((file) => file.endsWith('.stories.tsx'))
     .sort()
     .map((file) => read(join(src, file)));
-  const storyTitle = stories[0]?.match(/^\s*title:\s*(['"`])(.+?)\1/m)?.[2];
+  const storyTitle = readStoryTitle(dir);
   const [category = 'Foundations', title = dir] = storyTitle?.split('/') ?? [];
 
   return [

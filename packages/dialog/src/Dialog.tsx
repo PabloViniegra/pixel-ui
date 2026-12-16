@@ -3,6 +3,7 @@
 import {
   cloneTrigger,
   cx,
+  type PixelSize,
   useControllableState,
   useMergedRefs,
   useModalDialog,
@@ -37,7 +38,7 @@ export interface DialogProps
   /** Actions row, right-aligned. Wrap a button in `DialogClose` to close on click. */
   footer?: ReactNode;
   /** @default 'md' */
-  size?: 'sm' | 'md' | 'lg';
+  size?: PixelSize;
   /** Escape, the backdrop and the close button dismiss it. @default true */
   dismissible?: boolean;
   /** Accessible name of the close button. @default 'Close' */

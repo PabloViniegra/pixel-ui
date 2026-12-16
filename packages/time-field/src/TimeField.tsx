@@ -1,6 +1,14 @@
 'use client';
 
-import { cx, isRtl, type PixelSize, useControllableState, useLocale } from '@pablo-v/core';
+import {
+  cx,
+  isRtl,
+  type PixelSize,
+  useControllableState,
+  useFormReset,
+  useLocale,
+  useMergedRefs,
+} from '@pablo-v/core';
 import { useFieldControl, useFieldLabelId } from '@pablo-v/field';
 import {
   type ComponentPropsWithRef,
@@ -85,6 +93,8 @@ export interface TimeFieldProps
   /** Initial time when uncontrolled. */
   defaultValue?: string | null;
   /** Called with a complete time, or `null` once it is cleared. */
+  onValueChange?: (value: string | null) => void;
+  /** @deprecated Renamed to `onValueChange`; removed in 1.0. */
   onChange?: (value: string | null) => void;
   /** @default 'minute' */
   granularity?: 'minute' | 'second';
@@ -133,6 +143,7 @@ const LABELS: Record<Segment, string> = {
 export function TimeField({
   value: valueProp,
   defaultValue = null,
+  onValueChange,
   onChange,
   granularity = 'minute',
   hourCycle,
@@ -153,12 +164,13 @@ export function TimeField({
   'aria-describedby': describedBy,
   'aria-labelledby': labelledBy,
   'aria-label': ariaLabel,
+  ref,
   ...rest
 }: TimeFieldProps) {
-  const [value, setValue] = useControllableState({
+  const [value, setValue, resetValue] = useControllableState({
     value: valueProp,
     defaultValue,
-    onChange,
+    onChange: onValueChange ?? onChange,
   });
   const control = useFieldControl(
     {
@@ -182,6 +194,14 @@ export function TimeField({
   }, [seconds, twelve, locale]);
 
   const [parts, setParts] = useState<Parts>(() => partsOf(value, twelve));
+  const mergedRef = useMergedRefs(
+    ref,
+    useFormReset(() => {
+      if (valueProp !== undefined) return;
+      resetValue();
+      setParts(partsOf(defaultValue ?? null, twelve));
+    }),
+  );
   const typed = useRef('');
   const inputs = useRef<Partial<Record<Segment, HTMLInputElement | null>>>({});
   const composed = compose(parts, twelve, seconds);
@@ -221,9 +241,19 @@ export function TimeField({
     update({ ...parts, [segment]: next > hi ? lo : next < lo ? hi : next });
   };
 
+  // A and P always work; the localized labels' first letters too when they differ (午前 / 午後).
+  const periodForKey = (key: string): Period | undefined => {
+    const k = key.toLocaleLowerCase(locale);
+    const [am, pm] = [periods.AM, periods.PM].map((l) => l.charAt(0).toLocaleLowerCase(locale));
+    if (k === 'a' || (k === am && am !== pm)) return 'AM';
+    if (k === 'p' || (k === pm && am !== pm)) return 'PM';
+    return undefined;
+  };
+
   const onKeyDown = (segment: Segment, event: KeyboardEvent<HTMLInputElement>) => {
     if (readOnly && event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
     const key = event.key;
+    const period = segment === 'period' ? periodForKey(key) : undefined;
     if (key === 'ArrowUp' || (key === 'ArrowDown' && !event.altKey)) {
       step(segment, key === 'ArrowUp' ? 1 : -1);
     } else if (key === 'ArrowLeft' || key === 'ArrowRight') {
@@ -233,8 +263,8 @@ export function TimeField({
         typed.current = '';
         update({ ...parts, [segment]: null });
       } else if (key === 'Backspace') focusSibling(segment, -1);
-    } else if (segment === 'period' && /^[ap]$/i.test(key)) {
-      update({ ...parts, period: key.toLowerCase() === 'a' ? 'AM' : 'PM' });
+    } else if (period) {
+      update({ ...parts, period });
       focusSibling(segment, 1);
     } else if (/^[:.\s]$/.test(key) && parts[segment] != null) {
       focusSibling(segment, 1);
@@ -266,6 +296,7 @@ export function TimeField({
 
   return (
     <span
+      ref={mergedRef}
       className={cx('pxl-input', 'pxl-time-field', className)}
       data-size={size}
       data-invalid={isInvalid || undefined}

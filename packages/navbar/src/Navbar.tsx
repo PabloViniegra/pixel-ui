@@ -1,6 +1,13 @@
 'use client';
 
-import { cx, isRtl, nextIndex, useDismiss, useIsomorphicLayoutEffect } from '@pablo-v/core';
+import {
+  cx,
+  isRtl,
+  nextIndex,
+  useDismiss,
+  useIsomorphicLayoutEffect,
+  useLinkClick,
+} from '@pablo-v/core';
 import { ChevronDownIcon, CloseIcon, MenuIcon } from '@pablo-v/pixel-icons';
 import {
   type ComponentPropsWithRef,
@@ -111,15 +118,16 @@ export interface NavbarLinkProps extends ComponentPropsWithRef<'a'> {
 
 export function NavbarLink({ current, className, onClick, ...rest }: NavbarLinkProps) {
   const navbar = use(NavbarContext);
+  const handleClick = useLinkClick<HTMLAnchorElement>((event) => {
+    onClick?.(event);
+    navbar?.closeAll();
+  });
   return (
     <li className="pxl-navbar__item">
       <a
         aria-current={current ? 'page' : undefined}
         className={cx('pxl-navbar__link', className)}
-        onClick={(event) => {
-          onClick?.(event);
-          navbar?.closeAll();
-        }}
+        onClick={handleClick}
         {...rest}
       />
     </li>
@@ -253,15 +261,16 @@ export function NavbarMenuLink({
   ...rest
 }: NavbarMenuLinkProps) {
   const navbar = use(NavbarContext);
+  const handleClick = useLinkClick<HTMLAnchorElement>((event) => {
+    onClick?.(event);
+    navbar?.closeAll();
+  });
   return (
     <li>
       <a
         aria-current={current ? 'page' : undefined}
         className={cx('pxl-navbar__menu-link', className)}
-        onClick={(event) => {
-          onClick?.(event);
-          navbar?.closeAll();
-        }}
+        onClick={handleClick}
         {...rest}
       >
         {icon != null && (

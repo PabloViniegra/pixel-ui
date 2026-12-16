@@ -1,4 +1,6 @@
-import { cx } from '@pablo-v/core';
+'use client';
+
+import { cx, useLinkClick } from '@pablo-v/core';
 import type { ComponentPropsWithRef, ReactNode } from 'react';
 
 export interface BreadcrumbProps extends ComponentPropsWithRef<'nav'> {
@@ -39,6 +41,7 @@ export function BreadcrumbItem({
   children,
   ...rest
 }: BreadcrumbItemProps) {
+  const handleClick = useLinkClick();
   const content = (
     <>
       {icon != null && (
@@ -56,7 +59,7 @@ export function BreadcrumbItem({
           {content}
         </span>
       ) : href != null ? (
-        <a className="pxl-breadcrumb__link" href={href}>
+        <a className="pxl-breadcrumb__link" href={href} onClick={handleClick}>
           {content}
         </a>
       ) : (

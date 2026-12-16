@@ -12,6 +12,9 @@
     },
     {
       "path": "../pixel-icons"
+    },
+    {
+      "path": "../field"
     }
   ]
 }

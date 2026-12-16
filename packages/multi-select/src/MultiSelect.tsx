@@ -15,6 +15,7 @@ import {
   type PixelSize,
   useControllableState,
   useDismiss,
+  useFormReset,
   useMergedRefs,
 } from '@pablo-v/core';
 import { useFieldControl, useFieldLabelId } from '@pablo-v/field';
@@ -42,11 +43,21 @@ export interface MultiSelectProps
   /** Initial selected values when uncontrolled. */
   defaultValue?: readonly string[];
   /** Called with every selected value and option after each change. */
+  onValueChange?: (value: string[], options: ListboxOption[]) => void;
+  /** @deprecated Renamed to `onValueChange`; removed in 1.0. */
   onChange?: (value: string[], options: ListboxOption[]) => void;
+  /** Text in the input. Controlled when given. */
+  inputValue?: string;
+  /** Called with the text in the input on every keystroke, and with `''` once a pick clears it. */
+  onInputChange?: (text: string) => void;
   /** Replaces the default case- and accent-insensitive "contains" match. */
   filter?: (option: ListboxOption, query: string) => boolean;
   /** @default 'No results' */
   emptyMessage?: ReactNode;
+  /** Results are being fetched: an empty list shows `loadingMessage` instead of `emptyMessage`. */
+  loading?: boolean;
+  /** @default 'Loading…' */
+  loadingMessage?: ReactNode;
   /** Accessible name of each chip's remove button. @default (label) => `Remove ${label}` */
   removeLabel?: (label: string) => string;
   /** Announced when a value is removed. @default (label) => `${label} removed` */
@@ -69,9 +80,14 @@ export function MultiSelect({
   options: optionsProp,
   value: valueProp,
   defaultValue = EMPTY,
+  onValueChange,
   onChange,
+  inputValue,
+  onInputChange,
   filter = matchesQuery,
   emptyMessage = 'No results',
+  loading = false,
+  loadingMessage = 'Loading…',
   removeLabel = (label) => `Remove ${label}`,
   removedMessage = (label) => `${label} removed`,
   size = 'md',
@@ -86,23 +102,39 @@ export function MultiSelect({
   ...rest
 }: MultiSelectProps) {
   const options = useMemo(() => optionsProp.map(toOption), [optionsProp]);
-  const [value, setValue] = useControllableState<readonly string[]>({
+  // Async results may no longer hold the chosen options; keep them so their chips survive a new search.
+  const picked = useRef(new Map<string, ListboxOption>());
+  const find = (v: string | undefined) =>
+    options.find((o) => o.value === v) ?? (v == null ? undefined : picked.current.get(v));
+  const [value, setValue, resetValue] = useControllableState<readonly string[]>({
     value: valueProp,
     defaultValue,
     onChange: (next) =>
-      onChange?.(
+      (onValueChange ?? onChange)?.(
         [...next],
-        next.flatMap((v) => options.find((o) => o.value === v) ?? []),
+        next.flatMap((v) => find(v) ?? []),
       ),
   });
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useControllableState({
+    value: inputValue,
+    defaultValue: '',
+    onChange: onInputChange,
+  });
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [announcement, setAnnouncement] = useState('');
   const boxRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
-  const mergedRef = useMergedRefs(inputRef, ref);
+  const mergedRef = useMergedRefs(
+    inputRef,
+    ref,
+    useFormReset(() => {
+      resetValue();
+      setOpen(false);
+      setQuery('');
+    }),
+  );
   const listId = useId();
   const props = useFieldControl(rest, invalid);
   const labelId = useFieldLabelId();
@@ -113,7 +145,7 @@ export function MultiSelect({
     () => options.filter((option) => filter(option, query)),
     [options, filter, query],
   );
-  const selected = value.flatMap((v) => options.find((o) => o.value === v) ?? []);
+  const selected = value.flatMap((v) => find(v) ?? []);
 
   useDismiss(open, () => setOpen(false), [boxRef, listRef]);
 
@@ -127,6 +159,7 @@ export function MultiSelect({
 
   const toggle = (option: ListboxOption) => {
     if (inert) return;
+    picked.current.set(option.value, option);
     setValue(
       value.includes(option.value)
         ? value.filter((v) => v !== option.value)
@@ -139,7 +172,7 @@ export function MultiSelect({
   };
 
   const announceRemoved = (target: string | undefined) => {
-    const option = options.find((o) => o.value === target);
+    const option = find(target);
     if (!option) return;
     const message = removedMessage(option.label);
     // Identical text would not be re-announced, so a repeat gets a trailing no-break space.
@@ -191,6 +224,7 @@ export function MultiSelect({
         style={style}
         data-size={size}
         data-open={open || undefined}
+        data-loading={loading || undefined}
         data-invalid={props['aria-invalid'] ? true : undefined}
         data-disabled={disabled || undefined}
         onPointerDown={(event) => {
@@ -218,7 +252,7 @@ export function MultiSelect({
             type="text"
             role="combobox"
             aria-autocomplete="list"
-            aria-expanded={open}
+            aria-expanded={open && matches.length > 0}
             aria-controls={open && matches.length > 0 ? listId : undefined}
             aria-activedescendant={active >= 0 ? optionId(listId, active) : undefined}
             autoComplete="off"
@@ -247,7 +281,8 @@ export function MultiSelect({
       <span role="status" className="pxl-visually-hidden">
         {announcement}
       </span>
-      {name && value.map((v) => <input key={v} type="hidden" name={name} value={v} />)}
+      {name &&
+        value.map((v) => <input key={v} type="hidden" form={rest.form} name={name} value={v} />)}
       <Listbox
         ref={listRef}
         id={listId}
@@ -258,7 +293,7 @@ export function MultiSelect({
         isSelected={(v) => value.includes(v)}
         onSelect={toggle}
         onActivate={setActiveIndex}
-        emptyMessage={emptyMessage}
+        emptyMessage={loading ? loadingMessage : emptyMessage}
         highlight={query}
         multiselectable
         labelledBy={props['aria-labelledby'] ?? labelId}

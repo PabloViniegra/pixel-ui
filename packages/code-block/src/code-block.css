@@ -1,0 +1,99 @@
+.pxl-code-block {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 2px solid var(--pxl-border-strong);
+  background: var(--pxl-bg-subtle);
+  color: var(--pxl-fg);
+}
+
+.pxl-code-block__header {
+  display: flex;
+  align-items: center;
+  gap: var(--pxl-space-2);
+  min-height: var(--pxl-size-md);
+  padding: var(--pxl-space-1) var(--pxl-space-1) var(--pxl-space-1) var(--pxl-space-3);
+  border-bottom: 2px solid var(--pxl-border-strong);
+  font-family: var(--pxl-font-sans);
+  font-size: var(--pxl-text-xs);
+}
+
+.pxl-code-block__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+
+.pxl-code-block__language {
+  color: var(--pxl-fg-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.pxl-code-block__copy {
+  margin-inline-start: auto;
+}
+
+.pxl-code-block__pre {
+  margin: 0;
+  padding: var(--pxl-space-3) 0;
+  overflow: auto;
+  font-family: var(--pxl-font-mono);
+  font-size: var(--pxl-text-sm);
+  line-height: 1.6;
+  tab-size: 2;
+}
+
+.pxl-code-block__pre:focus-visible {
+  outline: 2px solid var(--pxl-accent);
+  outline-offset: -2px;
+}
+
+/* A grid column grows to the widest line, so highlights cover the whole scrolled width. */
+.pxl-code-block__code {
+  display: grid;
+  font: inherit;
+  white-space: pre;
+  counter-reset: pxl-code-line var(--_start, 0);
+}
+
+.pxl-code-block[data-wrap] .pxl-code-block__code {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pxl-code-block__line {
+  display: block;
+  padding-inline: var(--pxl-space-3);
+  background: none;
+  color: inherit;
+}
+
+mark.pxl-code-block__line {
+  background: var(--pxl-accent-subtle);
+  box-shadow: inset 3px 0 0 var(--pxl-accent);
+}
+
+.pxl-code-block[data-line-numbers] .pxl-code-block__line {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  counter-increment: pxl-code-line;
+}
+
+.pxl-code-block[data-line-numbers] .pxl-code-block__line::before {
+  content: counter(pxl-code-line);
+  min-width: 3ch;
+  margin-inline-end: var(--pxl-space-3);
+  color: var(--pxl-fg-muted);
+  text-align: end;
+  user-select: none;
+}
+
+@media (forced-colors: active) {
+  mark.pxl-code-block__line {
+    background: Mark;
+    color: MarkText;
+  }
+}

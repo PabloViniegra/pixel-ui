@@ -6,8 +6,11 @@ import {
   nextIndex,
   type PixelSize,
   useControllableState,
+  useFormReset,
   useIsomorphicLayoutEffect,
+  useMergedRefs,
 } from '@pablo-v/core';
+import { useFieldControl, useFieldLabelId } from '@pablo-v/field';
 import {
   type ComponentPropsWithRef,
   type CSSProperties,
@@ -38,6 +41,8 @@ export interface SegmentedControlProps
   size?: PixelSize;
   /** Stretches the segments to fill the container. */
   fullWidth?: boolean;
+  /** Submits the selected value under this name. */
+  name?: string;
 }
 
 /**
@@ -51,16 +56,24 @@ export function SegmentedControl({
   onValueChange,
   size = 'md',
   fullWidth = false,
+  name,
   className,
   onKeyDown,
+  ref,
+  'aria-labelledby': labelledBy,
+  'aria-describedby': describedBy,
   ...rest
 }: SegmentedControlProps) {
-  const [value, setValue] = useControllableState({
+  const [value, setValue, reset] = useControllableState({
     value: valueProp,
     defaultValue: defaultValue ?? options.find((o) => !o.disabled)?.value ?? '',
     onChange: onValueChange,
   });
   const listRef = useRef<HTMLDivElement>(null);
+  const mergedRef = useMergedRefs(listRef, ref);
+  const resetRef = useFormReset(reset);
+  const field = useFieldControl({ 'aria-describedby': describedBy });
+  const fieldLabelId = useFieldLabelId();
   const [indicator, setIndicator] = useState<CSSProperties>();
   const selected = options.findIndex((o) => o.value === value);
   const tabStop =
@@ -101,8 +114,10 @@ export function SegmentedControl({
 
   return (
     <div
-      ref={listRef}
+      ref={mergedRef}
       role="radiogroup"
+      aria-labelledby={labelledBy ?? fieldLabelId}
+      aria-describedby={field['aria-describedby']}
       className={cx('pxl-segmented', className)}
       data-size={size}
       data-full-width={fullWidth || undefined}
@@ -127,6 +142,7 @@ export function SegmentedControl({
           <span className="pxl-segmented__label">{option.label}</span>
         </button>
       ))}
+      <input ref={resetRef} type="hidden" name={name} value={value} />
     </div>
   );
 }

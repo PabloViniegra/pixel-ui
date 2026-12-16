@@ -90,7 +90,7 @@ export function TwoFactorSetup({
                 <PinInput
                   length={6}
                   value={code}
-                  onChange={setCode}
+                  onValueChange={setCode}
                   onComplete={submit}
                   disabled={pending}
                 />

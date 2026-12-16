@@ -8,6 +8,19 @@ describe('Avatar', () => {
     expect(screen.getByRole('img', { name: 'Ada King Lovelace (online)' })).toHaveTextContent('AL');
   });
 
+  it.each([
+    ['José Álvarez', 'JÁ'],
+    ['E\u0301mile Zola', 'E\u0301Z'],
+    ['"Bob" (Robert) Smith', 'BS'],
+    ['山田 太郎', '山'],
+    ['김민준', '김'],
+    ['محمد علي', 'مع'],
+    ['👩🏽‍💻 Dev', '👩🏽‍💻D'],
+  ])('derives the initials of %s by whole characters', (name, expected) => {
+    render(<Avatar name={name} />);
+    expect(screen.getByRole('img', { name })).toHaveTextContent(expected);
+  });
+
   it('keeps the initials until the image loads and falls back when it fails', () => {
     const { container } = render(<Avatar name="Grace" src="/grace.png" />);
     const img = container.querySelector('img') as HTMLImageElement;

@@ -1,5 +1,6 @@
 import { Button } from '@pablo-v/button';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor, within } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { Drawer, DrawerClose } from './Drawer.js';
 import '@pablo-v/button/style.css';
@@ -45,3 +46,17 @@ export const Default: Story = {};
 export const Bottom: Story = { args: { side: 'bottom', size: 'sm' } };
 
 export const Left: Story = { args: { side: 'left', footer: undefined } };
+
+/** Keyboard only: Enter opens and focus moves inside. Left open so the open state is audited; Escape and focus return need real key presses and live in apps/docs/src/keyboard. */
+export const KeyboardOpen: Story = {
+  tags: ['!autodocs'],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole('button', { name: 'Open settings' });
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    const drawer = await page.findByRole('dialog', { name: 'Deployment settings' });
+    await waitFor(() => expect(drawer).toContainElement(document.activeElement as HTMLElement));
+  },
+};

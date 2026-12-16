@@ -1,5 +1,6 @@
 import { Button } from '@pablo-v/button';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor, within } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { AlertDialog } from './AlertDialog.js';
 import '@pablo-v/button/style.css';
@@ -67,5 +68,21 @@ export const AsyncConfirm: Story = {
     confirmLabel: 'Revoke',
     trigger: <Button variant="secondary">Revoke token</Button>,
     onConfirm: () => new Promise((resolve) => setTimeout(resolve, 1500)),
+  },
+};
+
+/** Keyboard only: Enter opens with focus on Cancel. Left open so the open state is audited; Escape and focus return need real key presses and live in apps/docs/src/keyboard. */
+export const KeyboardOpen: Story = {
+  tags: ['!autodocs'],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole('button', { name: 'Delete project' });
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = await page.findByRole('alertdialog', { name: 'Delete acme-web?' });
+    await waitFor(() =>
+      expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus(),
+    );
   },
 };

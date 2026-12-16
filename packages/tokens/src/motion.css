@@ -77,7 +77,8 @@
 @media (prefers-reduced-motion: reduce) {
   [class*="pxl-"],
   [class*="pxl-"]::before,
-  [class*="pxl-"]::after {
+  [class*="pxl-"]::after,
+  [class*="pxl-"]::backdrop {
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 1ms !important;

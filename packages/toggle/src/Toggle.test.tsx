@@ -1,3 +1,4 @@
+import { Field } from '@pablo-v/field';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -43,6 +44,35 @@ describe('ToggleGroup', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Left' }));
     await userEvent.click(screen.getByRole('button', { name: 'Right' }));
     expect(onValueChange).toHaveBeenLastCalledWith(['left', 'right']);
+  });
+
+  it('can be emptied in single mode and removes items in multiple mode', async () => {
+    const single = vi.fn();
+    const { unmount } = group('single', single);
+    await userEvent.click(screen.getByRole('button', { name: 'Left' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Left' }));
+    expect(single).toHaveBeenLastCalledWith([]);
+    unmount();
+
+    const multiple = vi.fn();
+    group('multiple', multiple);
+    await userEvent.click(screen.getByRole('button', { name: 'Left' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Right' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Left' }));
+    expect(multiple).toHaveBeenLastCalledWith(['right']);
+  });
+
+  it('disables every item from the group', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <ToggleGroup aria-label="Align" disabled onValueChange={onValueChange}>
+        <ToggleGroupItem value="left">Left</ToggleGroupItem>
+        <ToggleGroupItem value="right">Right</ToggleGroupItem>
+      </ToggleGroup>,
+    );
+    for (const button of screen.getAllByRole('button')) expect(button).toBeDisabled();
+    await userEvent.click(screen.getByRole('button', { name: 'Left' }));
+    expect(onValueChange).not.toHaveBeenCalled();
   });
 
   it('is a single tab stop with arrow-key navigation', async () => {
@@ -107,5 +137,31 @@ describe('SegmentedControl', () => {
     expect(screen.getByRole('radio', { name: 'Week' })).toHaveFocus();
     await userEvent.keyboard('{ArrowUp}');
     expect(onValueChange).toHaveBeenLastCalledWith('day');
+  });
+});
+
+describe('SegmentedControl in forms', () => {
+  it('is named by a Field, submits its value and resets', async () => {
+    render(
+      <form aria-label="View">
+        <Field label="Layout">
+          <SegmentedControl
+            name="layout"
+            options={[
+              { value: 'grid', label: 'Grid' },
+              { value: 'list', label: 'List' },
+            ]}
+          />
+        </Field>
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const form = screen.getByRole('form') as HTMLFormElement;
+    expect(screen.getByRole('radiogroup', { name: 'Layout' })).toBeInTheDocument();
+    expect(new FormData(form).get('layout')).toBe('grid');
+    await userEvent.click(screen.getByRole('radio', { name: 'List' }));
+    expect(new FormData(form).get('layout')).toBe('list');
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByRole('radio', { name: 'Grid' })).toHaveAttribute('aria-checked', 'true');
   });
 });

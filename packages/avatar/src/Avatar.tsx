@@ -21,10 +21,31 @@ export interface AvatarProps extends Omit<ComponentPropsWithRef<'span'>, 'childr
   status?: AvatarStatus;
 }
 
+const segmenter =
+  typeof Intl !== 'undefined' && 'Segmenter' in Intl
+    ? new Intl.Segmenter(undefined, { granularity: 'grapheme' })
+    : undefined;
+
+function graphemes(text: string): string[] {
+  return segmenter ? Array.from(segmenter.segment(text), (s) => s.segment) : Array.from(text);
+}
+
+/** First letter or digit of a word, whole with its combining marks; skips quotes and brackets. */
+function initial(word: string) {
+  const all = graphemes(word);
+  return (all.find((g) => /[\p{L}\p{N}]/u.test(g)) ?? all[0] ?? '').toLocaleUpperCase();
+}
+
+// One Han, kana or Hangul character already fills the avatar, and pairing the family name with
+// the last word reads oddly in those scripts.
+const CJK = /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u;
+
 function initials(name: string) {
   const words = name.trim().split(/\s+/).filter(Boolean);
-  const letters = words.length > 1 ? [words[0], words[words.length - 1]] : words;
-  return letters.map((w) => Array.from(w ?? '')[0]?.toUpperCase()).join('');
+  const first = words[0] ?? '';
+  const firstInitial = initial(first);
+  if (words.length < 2 || CJK.test(firstInitial)) return firstInitial;
+  return firstInitial + initial(words[words.length - 1] ?? '');
 }
 
 /** Profile picture with an initials fallback while loading or on error. */

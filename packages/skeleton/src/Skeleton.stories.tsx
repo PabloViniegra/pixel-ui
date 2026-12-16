@@ -26,7 +26,9 @@ export const CardPlaceholder: Story = {
       style={{
         display: 'grid',
         gap: 16,
+        boxSizing: 'border-box',
         width: 320,
+        maxWidth: '100%',
         padding: 24,
         border: '1px solid var(--pxl-border)',
         borderRadius: 'var(--pxl-radius-lg)',

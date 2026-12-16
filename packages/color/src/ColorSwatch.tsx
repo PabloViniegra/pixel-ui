@@ -1,8 +1,8 @@
-import { cx } from '@pablo-v/core';
+import { cx, type PixelSize } from '@pablo-v/core';
 import type { ComponentPropsWithRef, CSSProperties } from 'react';
 import { parseHex, toCss, toHex } from './color.js';
 
-export type ColorSwatchSize = 'sm' | 'md' | 'lg';
+export type ColorSwatchSize = PixelSize;
 
 export interface ColorSwatchProps extends Omit<ComponentPropsWithRef<'span'>, 'color'> {
   /** Hex colour. An unparseable value renders as "no colour". */

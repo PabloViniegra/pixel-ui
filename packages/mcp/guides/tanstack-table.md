@@ -36,6 +36,9 @@ pnpm add @tanstack/react-table
   only. The header checkbox selects all. In v9 `getIsSomeRowsSelected()` stays true when every
   row is selected, so set `indeterminate` only while it is true and `getIsAllRowsSelected()` is not.
 - Align numeric columns with `align="end"` and `mono`; name the table with `TableCaption`.
+- When filtering leaves no rows, keep the header and render one row whose cell spans every
+  column (`colSpan={columns.length}`) with an `EmptyState`. While data loads, fill the body with
+  `Skeleton` rows of the same count and height so the table does not jump.
 - Server-side data: set `manualSorting`, `manualFiltering` and `manualPagination` with
   `rowCount`, control the state slices, and fetch when they change. The markup stays the same.
 - Long lists: use `stickyHeader` with a bounded height, or virtualise the body with

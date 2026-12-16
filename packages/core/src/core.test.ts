@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { litCells } from './cells.js';
+import { mergeRefs } from './merge-refs.js';
 import { computePosition } from './position.js';
 import { nextIndex } from './roving.js';
 
@@ -16,6 +17,14 @@ describe('computePosition', () => {
   it('flips to the top when the bottom overflows', () => {
     const p = computePosition({ top: 260, left: 100, width: 100, height: 20 }, float, view, opts);
     expect(p).toMatchObject({ side: 'top', y: 212 });
+  });
+
+  it('aligns start to the right edge in right-to-left', () => {
+    const anchor = { top: 100, left: 100, width: 100, height: 20 };
+    expect(computePosition(anchor, float, view, { ...opts, align: 'start' }).x).toBe(100);
+    expect(computePosition(anchor, float, view, { ...opts, align: 'start', rtl: true }).x).toBe(
+      140,
+    );
   });
 
   it('clamps inside the viewport padding', () => {
@@ -54,5 +63,27 @@ describe('litCells', () => {
     expect(litCells(50, 100, 10)).toBe(5);
     expect(litCells(150, 100, 10)).toBe(10);
     expect(litCells(5, 0, 10)).toBe(0);
+  });
+});
+
+describe('mergeRefs', () => {
+  it('runs callback cleanups and clears the other refs on detach', () => {
+    const object = { current: null as string | null };
+    const plain: (string | null)[] = [];
+    const cleaned: string[] = [];
+    const detach = mergeRefs<string>(
+      object,
+      (node) => {
+        plain.push(node);
+      },
+      (node) => () => {
+        cleaned.push(node ?? '');
+      },
+    )('el');
+    expect(object.current).toBe('el');
+    if (typeof detach === 'function') detach();
+    expect(object.current).toBeNull();
+    expect(plain).toEqual(['el', null]);
+    expect(cleaned).toEqual(['el']);
   });
 });

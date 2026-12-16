@@ -1,6 +1,7 @@
 'use client';
 
-import { clamp, cx, useControllableState } from '@pablo-v/core';
+import { clamp, cx, useControllableState, useFormReset, useMergedRefs } from '@pablo-v/core';
+import { useFieldControl, useFieldLabelId } from '@pablo-v/field';
 import { StarIcon } from '@pablo-v/pixel-icons';
 import { type ComponentPropsWithRef, type CSSProperties, useId, useState } from 'react';
 
@@ -11,6 +12,8 @@ export interface RatingProps
   /** Initial rating when uncontrolled. @default 0 */
   defaultValue?: number;
   /** Called with the new rating, or 0 when reset. */
+  onValueChange?: (value: number) => void;
+  /** @deprecated Renamed to `onValueChange`; removed in 1.0. */
   onChange?: (value: number) => void;
   /** @default 5 */
   max?: number;
@@ -18,6 +21,10 @@ export interface RatingProps
   readOnly?: boolean;
   /** Blocks changes. */
   disabled?: boolean;
+  /** Requires a rating before the form submits. */
+  required?: boolean;
+  /** Shows the error style. Inside a `Field` with `error` this is automatic. */
+  invalid?: boolean;
   /** Picking the current value again resets it to 0. @default true */
   clearable?: boolean;
   /** Form field name for the selected radio. */
@@ -37,19 +44,34 @@ const defaultValueText = (v: number, max: number) => `${v} out of ${max} stars`;
 export function Rating({
   value: valueProp,
   defaultValue = 0,
+  onValueChange,
   onChange,
   max = 5,
   readOnly,
-  disabled,
+  disabled: disabledProp,
+  required: requiredProp,
+  invalid,
   clearable = true,
   name,
   size = 'md',
   getLabel = defaultLabel,
   getValueText = defaultValueText,
   className,
+  'aria-labelledby': labelledBy,
+  ref,
   ...rest
 }: RatingProps) {
-  const [value, setValue] = useControllableState({ value: valueProp, defaultValue, onChange });
+  const [value, setValue, reset] = useControllableState({
+    value: valueProp,
+    defaultValue,
+    onChange: onValueChange ?? onChange,
+  });
+  const { disabled, required, ...props } = useFieldControl(
+    { ...rest, disabled: disabledProp, required: requiredProp },
+    invalid,
+  );
+  const fieldLabelId = useFieldLabelId();
+  const mergedRef = useMergedRefs(useFormReset(reset), ref);
   const [hover, setHover] = useState<number | null>(null);
   const groupName = useId();
   const iconSize = size === 'lg' ? 32 : 16;
@@ -63,6 +85,8 @@ export function Rating({
         data-size={size}
         data-readonly=""
         className={cx('pxl-rating', className)}
+        aria-labelledby={labelledBy}
+        ref={ref}
         {...rest}
       >
         {stars.map((n) => (
@@ -84,12 +108,16 @@ export function Rating({
   const shown = hover ?? Math.round(value);
   return (
     <div
+      ref={mergedRef}
       role="radiogroup"
       aria-disabled={disabled || undefined}
+      aria-required={required || undefined}
+      aria-labelledby={labelledBy ?? fieldLabelId}
       data-size={size}
+      data-invalid={props['aria-invalid'] ? true : undefined}
       className={cx('pxl-rating', className)}
       onPointerLeave={() => setHover(null)}
-      {...rest}
+      {...props}
     >
       {stars.map((n) => (
         <label
@@ -105,6 +133,7 @@ export function Rating({
             value={n}
             checked={Math.round(value) === n}
             disabled={disabled}
+            required={required}
             aria-label={getLabel(n)}
             onChange={() => setValue(n)}
             onClick={() => {

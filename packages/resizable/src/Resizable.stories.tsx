@@ -20,6 +20,7 @@ const Pane = ({ children }: { children: ReactNode }) => (
 );
 
 const frame = {
+  boxSizing: 'border-box',
   width: 640,
   maxWidth: '100%',
   height: 320,
@@ -77,4 +78,28 @@ export const Nested: Story = {
       </ResizablePanels>
     </div>
   ),
+};
+
+const storageKey = 'pxl-story-resizable';
+
+export const Persisted: Story = {
+  render: (args) => {
+    // Read once, before the first render, so the saved split never flashes the default one.
+    const saved = JSON.parse(localStorage.getItem(storageKey) ?? 'null') as number[] | null;
+    return (
+      <div style={frame}>
+        <ResizablePanels
+          {...args}
+          onLayout={(sizes) => localStorage.setItem(storageKey, JSON.stringify(sizes))}
+        >
+          <ResizablePanel defaultSize={saved?.[0] ?? 25} minSize={15}>
+            <Pane>reload the story</Pane>
+          </ResizablePanel>
+          <ResizablePanel defaultSize={saved?.[1]} minSize={30}>
+            <Pane>the split is kept</Pane>
+          </ResizablePanel>
+        </ResizablePanels>
+      </div>
+    );
+  },
 };

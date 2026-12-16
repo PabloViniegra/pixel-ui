@@ -27,6 +27,11 @@
   background: var(--pxl-bg);
 }
 
+.pxl-file-upload[data-invalid] .pxl-file-upload__zone:not([data-dragging]),
+.pxl-file-upload[data-invalid] .pxl-file-upload__zone:not([data-dragging]):hover {
+  border-color: var(--pxl-danger);
+}
+
 .pxl-file-upload__zone[data-dragging] {
   border-style: solid;
   border-color: var(--pxl-accent);

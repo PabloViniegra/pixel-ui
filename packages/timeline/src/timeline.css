@@ -82,6 +82,8 @@
   min-width: 0;
   padding-top: calc((var(--_rail) - 1.5em) / 2);
   line-height: 1.5;
+  /* URLs, hashes and branch names would otherwise push the page sideways on phones. */
+  overflow-wrap: anywhere;
 }
 
 .pxl-timeline__header {

@@ -1,6 +1,6 @@
 'use client';
 
-import { cx, litCells, useControllableState } from '@pablo-v/core';
+import { cx, litCells, useControllableState, useFormReset, useMergedRefs } from '@pablo-v/core';
 import { useFieldControl } from '@pablo-v/field';
 import type { ComponentPropsWithRef, CSSProperties } from 'react';
 
@@ -27,6 +27,8 @@ export interface SliderProps
   showValue?: boolean;
   /** Formats the visible value and `aria-valuetext`. */
   format?: (value: number) => string;
+  /** Shows the error style. Inside a `Field` with `error` this is automatic. */
+  invalid?: boolean;
   /** Applied to the outer box; `className` goes there too. */
   style?: CSSProperties;
 }
@@ -42,17 +44,20 @@ export function Slider({
   segments = 20,
   showValue = false,
   format = String,
+  invalid,
   className,
   style,
   onChange,
+  ref,
   ...rest
 }: SliderProps) {
-  const [value, setValue] = useControllableState({
+  const [value, setValue, reset] = useControllableState({
     value: valueProp,
     defaultValue: defaultValue ?? min,
     onChange: onValueChange,
   });
-  const props = useFieldControl(rest);
+  const props = useFieldControl(rest, invalid);
+  const mergedRef = useMergedRefs(ref, useFormReset(reset));
   const lit = litCells(value - min, max - min, segments);
   const ratio = max > min ? (value - min) / (max - min) : 0;
   const text = format(value);
@@ -62,6 +67,7 @@ export function Slider({
       className={cx('pxl-slider', className)}
       style={{ '--_ratio': ratio, '--_segments': segments, ...style } as CSSProperties}
       data-disabled={props.disabled || undefined}
+      data-invalid={props['aria-invalid'] ? true : undefined}
     >
       <span className="pxl-slider__body">
         <span className="pxl-slider__track" aria-hidden="true">
@@ -87,6 +93,7 @@ export function Slider({
             setValue(event.currentTarget.valueAsNumber);
           }}
           {...props}
+          ref={mergedRef}
         />
       </span>
       {showValue && (

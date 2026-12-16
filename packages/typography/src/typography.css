@@ -94,6 +94,14 @@
   text-overflow: ellipsis;
 }
 
+/* Overflow and the ellipsis only apply to boxes; an inline span would spill past its width.
+   Zero specificity, so a max-width from the caller still wins. */
+:where(span, strong, em, small):where(.pxl-text[data-truncate]) {
+  display: inline-block;
+  max-width: 100%;
+  vertical-align: bottom;
+}
+
 .pxl-code {
   padding: 0.1em 0.35em;
   border-radius: var(--pxl-radius-sm);

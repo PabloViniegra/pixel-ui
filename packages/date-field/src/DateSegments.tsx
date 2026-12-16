@@ -37,6 +37,7 @@ type Layout = ({ type: DateSegmentType } | { type: 'literal'; text: string })[];
 
 function layoutFor(locale: string | undefined): Layout {
   const parts = new Intl.DateTimeFormat(locale, {
+    calendar: 'gregory',
     day: '2-digit',
     month: '2-digit',
     year: 'numeric',
@@ -70,7 +71,9 @@ export interface DateSegmentsProps
   /** Date shown in the segments, or `null` for empty. */
   value: Date | null;
   /** Called with a complete date, or `null` once the date is cleared or no longer valid. */
-  onChange: (date: Date | null) => void;
+  onValueChange?: (date: Date | null) => void;
+  /** @deprecated Renamed to `onValueChange`; removed in 1.0. */
+  onChange?: (date: Date | null) => void;
   /** BCP 47 locale that decides the segment order and separators. */
   locale?: string;
   /** Earliest valid date; earlier values show the error style. */
@@ -104,6 +107,7 @@ export interface DateSegmentsProps
  */
 export function DateSegments({
   value,
+  onValueChange,
   onChange,
   locale,
   min,
@@ -153,7 +157,7 @@ export function DateSegments({
     const date = pending ? null : compose(next);
     if (!isSameDay(date, value) && (date != null || value != null)) {
       emitted.current = date;
-      onChange(date);
+      (onValueChange ?? onChange)?.(date);
     }
   };
 

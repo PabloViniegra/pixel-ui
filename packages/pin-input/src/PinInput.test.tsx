@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -10,7 +10,7 @@ function Example() {
   const [value, setValue] = useState('1234');
   return (
     <>
-      <PinInput length={4} value={value} onChange={setValue} />
+      <PinInput length={4} value={value} onValueChange={setValue} />
       <button type="button" onClick={() => setValue('9876')}>
         Reset
       </button>
@@ -28,7 +28,7 @@ function Verify() {
         aria-label="Code"
         length={4}
         value={code}
-        onChange={setCode}
+        onValueChange={setCode}
         disabled={pending}
         onComplete={() => {
           setPending(true);
@@ -86,7 +86,7 @@ describe('PinInput', () => {
 
   it('spreads a paste across the cells', async () => {
     const onChange = vi.fn();
-    render(<PinInput aria-label="Code" length={6} onChange={onChange} />);
+    render(<PinInput aria-label="Code" length={6} onValueChange={onChange} />);
     await userEvent.click(cells()[0] as HTMLElement);
     await userEvent.paste('12 34-56');
     expect(onChange).toHaveBeenLastCalledWith('123456');
@@ -95,7 +95,7 @@ describe('PinInput', () => {
 
   it('clears backwards with Backspace', async () => {
     const onChange = vi.fn();
-    render(<PinInput aria-label="Code" length={3} defaultValue="123" onChange={onChange} />);
+    render(<PinInput aria-label="Code" length={3} defaultValue="123" onValueChange={onChange} />);
     await userEvent.click(cells()[2] as HTMLElement);
     await userEvent.keyboard('{Backspace}{Backspace}');
     expect(onChange).toHaveBeenLastCalledWith('1');
@@ -110,7 +110,7 @@ describe('PinInput', () => {
 
   it('uppercases alphanumeric codes', async () => {
     const onChange = vi.fn();
-    render(<PinInput aria-label="Code" length={2} type="alphanumeric" onChange={onChange} />);
+    render(<PinInput aria-label="Code" length={2} type="alphanumeric" onValueChange={onChange} />);
     await userEvent.click(cells()[0] as HTMLElement);
     await userEvent.keyboard('a9');
     expect(onChange).toHaveBeenLastCalledWith('A9');
@@ -119,7 +119,7 @@ describe('PinInput', () => {
   it('hides masked characters from assistive technology as password cells', async () => {
     const onChange = vi.fn();
     const { container } = render(
-      <PinInput aria-label="PIN" length={2} mask defaultValue="1" onChange={onChange} />,
+      <PinInput aria-label="PIN" length={2} mask defaultValue="1" onValueChange={onChange} />,
     );
     const masked = container.querySelectorAll('input');
     expect(screen.queryAllByRole('textbox')).toHaveLength(0);
@@ -160,5 +160,38 @@ describe('PinInput', () => {
     await userEvent.keyboard('1234');
     await userEvent.click(screen.getByRole('button', { name: 'Reject' }));
     expect(screen.getByRole('button', { name: 'Reject' })).toHaveFocus();
+  });
+});
+
+describe('PinInput in forms', () => {
+  it('returns to defaultValue when its form resets', async () => {
+    render(
+      <form>
+        <PinInput length={4} name="code" defaultValue="12" />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    await userEvent.click(cells()[2] as HTMLElement);
+    await userEvent.keyboard('34');
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(cells().map((c) => (c as HTMLInputElement).value)).toEqual(['1', '2', '', '']);
+  });
+});
+
+describe('PinInput autofill', () => {
+  it('spreads a full code autofilled over a filled first cell', async () => {
+    const onComplete = vi.fn();
+    render(<PinInput defaultValue="1" onComplete={onComplete} />);
+    fireEvent.change(cells()[0] as HTMLElement, { target: { value: '123456' } });
+    expect(onComplete).toHaveBeenCalledWith('123456');
+  });
+
+  it('marks only the first cell for one-time codes, and accepts another hint', () => {
+    const { unmount } = render(<PinInput />);
+    expect(cells()[0]).toHaveAttribute('autocomplete', 'one-time-code');
+    expect(cells()[1]).toHaveAttribute('autocomplete', 'off');
+    unmount();
+    render(<PinInput mask autoComplete="off" />);
+    expect(document.querySelector('input')).toHaveAttribute('autocomplete', 'off');
   });
 });

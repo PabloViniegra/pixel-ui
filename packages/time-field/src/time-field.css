@@ -173,7 +173,7 @@
 .pxl-time-picker__option[aria-selected="true"]::before {
   position: absolute;
   top: 50%;
-  left: var(--pxl-space-3);
+  inset-inline-start: var(--pxl-space-3);
   width: 4px;
   height: 4px;
   border-radius: var(--pxl-radius-xs);

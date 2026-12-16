@@ -9,7 +9,7 @@ describe('DatePicker', () => {
     const onChange = vi.fn();
     render(
       <Field label="Due date">
-        <DatePicker locale="en-US" defaultValue={new Date(2026, 2, 10)} onChange={onChange} />
+        <DatePicker locale="en-US" defaultValue={new Date(2026, 2, 10)} onValueChange={onChange} />
       </Field>,
     );
     const trigger = screen.getByRole('button', { name: 'Choose date' });

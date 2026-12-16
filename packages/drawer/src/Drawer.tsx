@@ -3,6 +3,7 @@
 import {
   cloneTrigger,
   cx,
+  type PixelSize,
   type Side,
   useControllableState,
   useMergedRefs,
@@ -40,7 +41,7 @@ export interface DrawerProps
   /** Edge the panel slides in from. @default 'right' */
   side?: Side;
   /** @default 'md' */
-  size?: 'sm' | 'md' | 'lg';
+  size?: PixelSize;
   /** Escape, the backdrop and the close button dismiss it. @default true */
   dismissible?: boolean;
   /** Accessible name of the close button. @default 'Close' */

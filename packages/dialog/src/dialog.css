@@ -78,7 +78,7 @@
   display: grid;
   gap: var(--pxl-space-2);
   padding: var(--pxl-space-6) var(--pxl-space-6) 0;
-  padding-right: calc(var(--pxl-space-6) + var(--pxl-size-sm));
+  padding-inline-end: calc(var(--pxl-space-6) + var(--pxl-size-sm));
 }
 
 .pxl-dialog__title {
@@ -122,7 +122,7 @@
 .pxl-dialog__close {
   position: absolute;
   top: var(--pxl-space-4);
-  right: var(--pxl-space-4);
+  inset-inline-end: var(--pxl-space-4);
   display: grid;
   place-items: center;
   width: var(--pxl-size-sm);

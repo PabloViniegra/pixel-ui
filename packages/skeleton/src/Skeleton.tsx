@@ -4,7 +4,7 @@ import type { ComponentPropsWithRef, CSSProperties } from 'react';
 export interface SkeletonProps extends ComponentPropsWithRef<'span'> {
   /** Any CSS width. Defaults to the full width. */
   width?: CSSProperties['width'];
-  /** Any CSS height. Ignored with `lines`, where each line is `0.75em`. @default 1em */
+  /** Any CSS height. Ignored with `lines`, where each line takes one line-height, like the text it stands for. @default 1em */
   height?: CSSProperties['height'];
   /** @default 'md' */
   radius?: 'sm' | 'md' | 'full';

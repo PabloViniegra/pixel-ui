@@ -1,13 +1,72 @@
 'use client';
 
-import { cx, useControllableState } from '@pablo-v/core';
-import { ChevronLeftIcon } from '@pablo-v/pixel-icons';
-import { type ComponentPropsWithRef, createContext, type ReactNode, use, useId } from 'react';
+import {
+  cx,
+  useControllableState,
+  useDismiss,
+  useIsomorphicLayoutEffect,
+  useLinkClick,
+  useMergedRefs,
+} from '@pablo-v/core';
+import { ChevronLeftIcon, MenuIcon } from '@pablo-v/pixel-icons';
+import {
+  type ComponentPropsWithRef,
+  createContext,
+  type ReactNode,
+  type RefObject,
+  use,
+  useId,
+  useRef,
+} from 'react';
+
+interface SidebarProviderValue {
+  open: boolean;
+  setOpen: (open: boolean) => void;
+  id: string;
+  triggerRef: RefObject<HTMLButtonElement | null>;
+}
+
+const SidebarProviderContext = createContext<SidebarProviderValue | null>(null);
+
+export interface SidebarProviderProps {
+  /** Controlled off-canvas state on narrow screens. */
+  open?: boolean;
+  /** @default false */
+  defaultOpen?: boolean;
+  /** Called when the off-canvas sidebar opens or closes. */
+  onOpenChange?: (open: boolean) => void;
+  children?: ReactNode;
+}
+
+/**
+ * Wrap the app shell to make the `Sidebar` slide in from the side below 768px,
+ * opened by a `SidebarTrigger`. CSS picks the mode, so server and client markup match.
+ */
+export function SidebarProvider({
+  open: openProp,
+  defaultOpen = false,
+  onOpenChange,
+  children,
+}: SidebarProviderProps) {
+  const [open, setOpen] = useControllableState({
+    value: openProp,
+    defaultValue: defaultOpen,
+    onChange: onOpenChange,
+  });
+  const id = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  return (
+    <SidebarProviderContext value={{ open, setOpen, id, triggerRef }}>
+      {children}
+    </SidebarProviderContext>
+  );
+}
 
 interface SidebarContextValue {
   collapsed: boolean;
   setCollapsed: (collapsed: boolean) => void;
   id: string;
+  close: () => void;
 }
 
 const SidebarContext = createContext<SidebarContextValue | null>(null);
@@ -34,23 +93,56 @@ export function Sidebar({
   onCollapsedChange,
   className,
   id: idProp,
+  ref,
+  onBlur,
   ...rest
 }: SidebarProps) {
+  const provider = use(SidebarProviderContext);
+  const open = provider?.open ?? false;
+  const asideRef = useRef<HTMLElement>(null);
+  const mergedRef = useMergedRefs(asideRef, ref);
   const [collapsed, setCollapsed] = useControllableState({
     value: collapsedProp,
     defaultValue: defaultCollapsed,
     onChange: onCollapsedChange,
   });
   const generatedId = useId();
-  const id = idProp ?? generatedId;
+  const id = idProp ?? provider?.id ?? generatedId;
+  const close = () => provider?.setOpen(false);
+
+  useDismiss(open, () => {
+    const hadFocus = asideRef.current?.contains(document.activeElement);
+    close();
+    if (hadFocus) provider?.triggerRef.current?.focus();
+  }, [asideRef, provider?.triggerRef ?? asideRef]);
+
+  useIsomorphicLayoutEffect(() => {
+    const aside = asideRef.current;
+    if (!open || !aside) return;
+    const items = aside.querySelectorAll<HTMLElement>('.pxl-sidebar__item');
+    (
+      aside.querySelector<HTMLElement>('.pxl-sidebar__item[aria-current="page"]') ?? items[0]
+    )?.focus();
+  }, [open]);
+
   return (
-    <SidebarContext value={{ collapsed, setCollapsed, id }}>
+    <SidebarContext value={{ collapsed, setCollapsed, id, close }}>
       <aside
+        ref={mergedRef}
         id={id}
         className={cx('pxl-sidebar', className)}
         data-collapsed={collapsed || undefined}
+        data-mobile={provider ? 'offcanvas' : undefined}
+        data-open={open || undefined}
+        onBlur={(event) => {
+          onBlur?.(event);
+          // Tabbing out on a narrow screen would leave the panel covering the page.
+          const to = event.relatedTarget as Node | null;
+          if (open && to && !event.currentTarget.contains(to)) close();
+        }}
         {...rest}
       />
+      {provider && <div className="pxl-sidebar__backdrop" data-open={open || undefined} />}
     </SidebarContext>
   );
 }
@@ -116,7 +208,12 @@ export function SidebarItem({
   className,
   ...rest
 }: SidebarItemProps) {
-  const { collapsed } = useSidebar('SidebarItem');
+  const { collapsed, close } = useSidebar('SidebarItem');
+  const onClick = rest.href != null ? (rest as ComponentPropsWithRef<'a'>).onClick : undefined;
+  const handleClick = useLinkClick<HTMLAnchorElement>((event) => {
+    onClick?.(event);
+    if (!event.defaultPrevented) close();
+  });
   const content = (
     <>
       {icon != null && (
@@ -136,11 +233,19 @@ export function SidebarItem({
   return (
     <li>
       {rest.href != null ? (
-        <a {...shared} {...(rest as ComponentPropsWithRef<'a'>)}>
+        <a {...shared} {...(rest as ComponentPropsWithRef<'a'>)} onClick={handleClick}>
           {content}
         </a>
       ) : (
-        <button type="button" {...shared} {...(rest as ComponentPropsWithRef<'button'>)}>
+        <button
+          type="button"
+          {...shared}
+          {...(rest as ComponentPropsWithRef<'button'>)}
+          onClick={(event) => {
+            (rest as ComponentPropsWithRef<'button'>).onClick?.(event);
+            if (!event.defaultPrevented) close();
+          }}
+        >
           {content}
         </button>
       )}
@@ -170,6 +275,41 @@ export function SidebarToggle({ label, className, onClick, ...rest }: SidebarTog
       {...rest}
     >
       <ChevronLeftIcon />
+    </button>
+  );
+}
+
+export interface SidebarTriggerProps extends Omit<ComponentPropsWithRef<'button'>, 'children'> {
+  /** @default 'Open navigation' */
+  label?: string;
+}
+
+/** Opens the off-canvas `Sidebar` on narrow screens; hidden from 768px up. Needs a `SidebarProvider`. */
+export function SidebarTrigger({
+  label = 'Open navigation',
+  className,
+  onClick,
+  ref,
+  ...rest
+}: SidebarTriggerProps) {
+  const provider = use(SidebarProviderContext);
+  if (!provider) throw new Error('SidebarTrigger must be used inside SidebarProvider');
+  const mergedRef = useMergedRefs(provider.triggerRef, ref);
+  return (
+    <button
+      ref={mergedRef}
+      type="button"
+      className={cx('pxl-sidebar__trigger', className)}
+      aria-label={label}
+      aria-expanded={provider.open}
+      aria-controls={provider.id}
+      onClick={(event) => {
+        onClick?.(event);
+        if (!event.defaultPrevented) provider.setOpen(!provider.open);
+      }}
+      {...rest}
+    >
+      <MenuIcon />
     </button>
   );
 }

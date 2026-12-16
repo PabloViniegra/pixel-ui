@@ -12,8 +12,13 @@ describe('Card', () => {
         </CardHeader>
       </Card>,
     );
-    expect(screen.getByRole('heading', { name: 'Title' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Title', level: 3 })).toBeInTheDocument();
     expect(screen.getByText('Description')).toBeInTheDocument();
+  });
+
+  it('sets the title level to fit the page outline', () => {
+    render(<CardTitle level={2}>Plan</CardTitle>);
+    expect(screen.getByRole('heading', { name: 'Plan', level: 2 })).toHaveClass('pxl-card__title');
   });
 
   it('exposes a clickable card as a link named by its title', () => {

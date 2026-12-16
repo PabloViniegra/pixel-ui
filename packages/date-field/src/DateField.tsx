@@ -1,8 +1,14 @@
 'use client';
 
-import { cx, type PixelSize, useControllableState } from '@pablo-v/core';
+import {
+  cx,
+  type PixelSize,
+  useControllableState,
+  useFormReset,
+  useMergedRefs,
+} from '@pablo-v/core';
 import { useFieldControl, useFieldLabelId } from '@pablo-v/field';
-import type { CSSProperties, ReactNode, Ref } from 'react';
+import { type CSSProperties, type ReactNode, type Ref, useState } from 'react';
 import { DateSegments, type DateSegmentsProps } from './DateSegments.js';
 
 export interface DateFieldProps
@@ -12,6 +18,8 @@ export interface DateFieldProps
   /** Initial date when uncontrolled. */
   defaultValue?: Date | null;
   /** Called with a complete date, or `null` once it is cleared. */
+  onValueChange?: (date: Date | null) => void;
+  /** @deprecated Renamed to `onValueChange`; removed in 1.0. */
   onChange?: (date: Date | null) => void;
   /** @default 'md' */
   size?: PixelSize;
@@ -34,6 +42,7 @@ export interface DateFieldProps
 export function DateField({
   value: valueProp,
   defaultValue = null,
+  onValueChange,
   onChange,
   size = 'md',
   id,
@@ -46,10 +55,10 @@ export function DateField({
   'aria-labelledby': labelledBy,
   ...rest
 }: DateFieldProps) {
-  const [value, setValue] = useControllableState({
+  const [value, setValue, resetValue] = useControllableState({
     value: valueProp,
     defaultValue,
-    onChange,
+    onChange: onValueChange ?? onChange,
   });
   const control = useFieldControl(
     {
@@ -62,11 +71,20 @@ export function DateField({
     invalid,
   );
   const fieldLabelId = useFieldLabelId();
+  // Remounting the segments also drops a partly typed date, which `value` alone can't express.
+  const [generation, setGeneration] = useState(0);
+  const mergedRef = useMergedRefs(
+    ref,
+    useFormReset(() => {
+      resetValue();
+      setGeneration((g) => g + 1);
+    }),
+  );
   const disabled = control.disabled ?? false;
 
   return (
     <span
-      ref={ref}
+      ref={mergedRef}
       className={cx('pxl-input', 'pxl-date-field', className)}
       style={style}
       data-size={size}
@@ -75,10 +93,11 @@ export function DateField({
     >
       {prefix != null && <span className="pxl-input__affix">{prefix}</span>}
       <DateSegments
+        key={generation}
         {...rest}
         aria-labelledby={labelledBy ?? fieldLabelId}
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
         controlId={control.id}
         aria-describedby={control['aria-describedby']}
         required={control.required}

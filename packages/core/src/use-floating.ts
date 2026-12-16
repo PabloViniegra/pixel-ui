@@ -1,6 +1,7 @@
 import { type RefObject, useCallback } from 'react';
 import { clamp } from './cells.js';
 import { type Align, computePosition, type Side } from './position.js';
+import { isRtl } from './roving.js';
 import { useIsomorphicLayoutEffect } from './use-isomorphic-layout-effect.js';
 
 export interface UseFloatingOptions {
@@ -41,7 +42,7 @@ export function useFloating({
         width: window.innerWidth,
         height: vv ? Math.min(window.innerHeight, vv.offsetTop + vv.height) : window.innerHeight,
       },
-      { side, align, offset, padding },
+      { side, align, offset, padding, rtl: isRtl(anchor) },
     );
     floating.style.left = `${pos.x}px`;
     floating.style.top = `${pos.y}px`;

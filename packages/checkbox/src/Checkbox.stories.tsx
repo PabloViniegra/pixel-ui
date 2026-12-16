@@ -1,8 +1,10 @@
+import { Field } from '@pablo-v/field';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import pkg from '../package.json' with { type: 'json' };
 import { Checkbox } from './Checkbox.js';
 import './checkbox.css';
+import '@pablo-v/field/style.css';
 
 const meta = {
   title: 'Forms/Checkbox',
@@ -57,3 +59,11 @@ export const SelectAll: Story = {
 };
 
 export const Disabled: Story = { args: { disabled: true, defaultChecked: true } };
+
+export const Invalid: Story = {
+  render: (args) => (
+    <Field error="Accept the terms to continue." required>
+      <Checkbox {...args} label="I accept the terms of service" />
+    </Field>
+  ),
+};

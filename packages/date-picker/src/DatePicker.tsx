@@ -17,7 +17,7 @@ export interface DatePickerProps extends Omit<DateFieldProps, 'suffix'> {
   /** Marks extra days as unavailable in the calendar, e.g. weekends. */
   isDateDisabled?: (date: Date) => boolean;
   /** Extra props for the pop-up `Calendar`, such as `isDateDisabled`. */
-  calendarProps?: Omit<CalendarSingleProps, 'mode' | 'value' | 'onChange'>;
+  calendarProps?: Omit<CalendarSingleProps, 'mode' | 'value' | 'onValueChange' | 'onChange'>;
   /** Accessible name of the calendar button and panel. @default 'Choose date' */
   pickerLabel?: string;
   /** @default 'end' */
@@ -31,6 +31,7 @@ export interface DatePickerProps extends Omit<DateFieldProps, 'suffix'> {
 export function DatePicker({
   value: valueProp,
   defaultValue = null,
+  onValueChange,
   onChange,
   open: openProp,
   defaultOpen = false,
@@ -47,7 +48,11 @@ export function DatePicker({
   onKeyDown,
   ...rest
 }: DatePickerProps) {
-  const [value, setValue] = useControllableState({ value: valueProp, defaultValue, onChange });
+  const [value, setValue] = useControllableState({
+    value: valueProp,
+    defaultValue,
+    onChange: onValueChange ?? onChange,
+  });
   const [open, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
@@ -69,7 +74,7 @@ export function DatePicker({
         {...rest}
         ref={boxRef}
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
         locale={locale}
         min={min}
         max={max}
@@ -108,7 +113,7 @@ export function DatePicker({
           max={max}
           isDateDisabled={isDateDisabled ?? calendarProps?.isDateDisabled}
           value={value}
-          onChange={(date) => {
+          onValueChange={(date) => {
             setValue(date);
             close(true);
           }}

@@ -29,6 +29,9 @@ describe('CommandMenu', () => {
     await user.clear(input);
     await user.type(input, 'zzz');
     expect(screen.getByRole('status')).toHaveTextContent('No results');
+    expect(screen.queryByRole('listbox')).not.toBeInTheDocument();
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(input).not.toHaveAttribute('aria-controls');
   });
 
   it('moves the active option past disabled items and selects with Enter', async () => {

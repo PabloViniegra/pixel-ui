@@ -39,6 +39,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
 export function TimePicker({
   value: valueProp,
   defaultValue = null,
+  onValueChange,
   onChange,
   open: openProp,
   defaultOpen = false,
@@ -56,7 +57,11 @@ export function TimePicker({
   onKeyDown,
   ...rest
 }: TimePickerProps) {
-  const [value, setValue] = useControllableState({ value: valueProp, defaultValue, onChange });
+  const [value, setValue] = useControllableState({
+    value: valueProp,
+    defaultValue,
+    onChange: onValueChange ?? onChange,
+  });
   const [open, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
@@ -143,7 +148,7 @@ export function TimePicker({
         {...rest}
         ref={boxRef}
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
         granularity={granularity}
         hourCycle={hourCycle}
         locale={locale}

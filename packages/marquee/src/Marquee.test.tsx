@@ -1,5 +1,5 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { Marquee } from './Marquee.js';
 
 describe('Marquee', () => {
@@ -21,9 +21,21 @@ describe('Marquee', () => {
   });
 
   it('is focusable and can be paused from outside', () => {
-    render(<Marquee paused data-testid="m" />);
+    render(<Marquee paused controls={false} data-testid="m" />);
     const marquee = screen.getByTestId('m');
-    expect(marquee).toHaveAttribute('tabindex', '0');
+    expect(marquee.querySelector('[tabindex="0"]')).not.toBeNull();
     expect(marquee).toHaveAttribute('data-paused');
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('pauses and resumes from its own button', () => {
+    const onPausedChange = vi.fn();
+    render(<Marquee data-testid="m" onPausedChange={onPausedChange} />);
+    const marquee = screen.getByTestId('m');
+    fireEvent.click(screen.getByRole('button', { name: 'Pause animation' }));
+    expect(marquee).toHaveAttribute('data-paused');
+    expect(onPausedChange).toHaveBeenLastCalledWith(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Play animation' }));
+    expect(marquee).not.toHaveAttribute('data-paused');
   });
 });

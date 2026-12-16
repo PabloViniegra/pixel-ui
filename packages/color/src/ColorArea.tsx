@@ -42,6 +42,7 @@ function bands(direction: string, cells: number, color: (step: number) => string
 export function ColorArea({
   value,
   defaultValue,
+  onValueChange,
   onChange,
   cells: cellsProp = 16,
   xLabel = 'Saturation',
@@ -54,7 +55,7 @@ export function ColorArea({
   onPointerMove,
   ...rest
 }: ColorAreaProps) {
-  const { color, setColor } = useColor({ value, defaultValue, onChange });
+  const { color, setColor } = useColor({ value, defaultValue, onValueChange, onChange });
   const cells = Math.max(2, Math.round(cellsProp));
   const max = cells - 1;
   const xRef = useRef<HTMLInputElement>(null);

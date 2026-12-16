@@ -45,3 +45,22 @@ export const WithIcons: Story = {
     </Timeline>
   ),
 };
+
+export const LongContent: Story = {
+  render: (args) => (
+    <Timeline {...args}>
+      <TimelineItem
+        title="Preview deployed for feature/very-long-branch-name-for-the-onboarding-checklist-redesign"
+        time="Nov 14, 12:04"
+        dateTime="2026-11-14T12:04"
+        tone="accent"
+      >
+        https://pixel-ui-git-feature-very-long-branch-name-for-the-onboarding-checklist.example.app
+      </TimelineItem>
+      <TimelineItem title="Build started" time="12:01" dateTime="2026-11-14T12:01">
+        Installing dependencies, compiling 63 packages and generating type declarations before the
+        preview goes live. This usually takes under two minutes.
+      </TimelineItem>
+    </Timeline>
+  ),
+};

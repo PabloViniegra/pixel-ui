@@ -11,6 +11,8 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     include: ['packages/*/src/**/*.test.{ts,tsx}'],
+    // Real-browser tests run in the apps/docs Vitest project.
+    exclude: ['**/node_modules/**', '**/*.browser.test.tsx'],
     setupFiles: ['./vitest.setup.ts'],
     css: false,
   },

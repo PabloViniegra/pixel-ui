@@ -189,6 +189,7 @@ function CommandPanel({
   const [query, setQuery] = useState('');
   const groups = useMemo(() => filter(commands, query), [commands, query]);
   const flat = useMemo(() => groups.flatMap((g) => g.items), [groups]);
+  const hasResults = flat.length > 0;
   const enabled = useMemo(() => flat.filter((item) => !item.disabled), [flat]);
   const [activeId, setActiveId] = useState<string | undefined>(undefined);
   const active = enabled.find((item) => item.id === activeId) ?? enabled[0];
@@ -226,8 +227,8 @@ function CommandPanel({
         <input
           className="pxl-command__input"
           role="combobox"
-          aria-expanded="true"
-          aria-controls={`${id}-list`}
+          aria-expanded={hasResults}
+          aria-controls={hasResults ? `${id}-list` : undefined}
           aria-autocomplete="list"
           aria-activedescendant={activeOptionId}
           aria-label={searchLabel}
@@ -250,34 +251,41 @@ function CommandPanel({
           }}
         />
       </div>
-      <div id={`${id}-list`} className="pxl-command__list" role="listbox" aria-label={listLabel}>
-        {groups.map((group, groupIndex) => (
-          <div
-            key={group.name ?? ''}
-            className="pxl-command__group"
-            role="group"
-            aria-labelledby={group.name ? `${id}-g${groupIndex}` : undefined}
-          >
-            {group.name && (
-              <div id={`${id}-g${groupIndex}`} className="pxl-command__heading" role="presentation">
-                {group.name}
-              </div>
-            )}
-            {group.items.map((item) => (
-              <CommandRow
-                key={item.id}
-                id={optionId(item)}
-                item={item}
-                active={item === active}
-                animate={animated.has(item)}
-                handlers={handlers}
-              />
-            ))}
-          </div>
-        ))}
-      </div>
+      {/* An empty listbox fails axe's aria-required-children, so it only exists with options. */}
+      {hasResults && (
+        <div id={`${id}-list`} className="pxl-command__list" role="listbox" aria-label={listLabel}>
+          {groups.map((group, groupIndex) => (
+            <div
+              key={group.name ?? ''}
+              className="pxl-command__group"
+              role="group"
+              aria-labelledby={group.name ? `${id}-g${groupIndex}` : undefined}
+            >
+              {group.name && (
+                <div
+                  id={`${id}-g${groupIndex}`}
+                  className="pxl-command__heading"
+                  role="presentation"
+                >
+                  {group.name}
+                </div>
+              )}
+              {group.items.map((item) => (
+                <CommandRow
+                  key={item.id}
+                  id={optionId(item)}
+                  item={item}
+                  active={item === active}
+                  animate={animated.has(item)}
+                  handlers={handlers}
+                />
+              ))}
+            </div>
+          ))}
+        </div>
+      )}
       <p className="pxl-command__empty" role="status">
-        {flat.length === 0 ? emptyMessage : null}
+        {hasResults ? null : emptyMessage}
       </p>
       <div className="pxl-command__footer" aria-hidden="true">
         <span>

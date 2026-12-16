@@ -1,6 +1,6 @@
 'use client';
 
-import { cx, type PixelSize } from '@pablo-v/core';
+import { cx, type PixelSize, useFormReset, useMergedRefs } from '@pablo-v/core';
 import { useFieldControl } from '@pablo-v/field';
 import { type ComponentPropsWithRef, type CSSProperties, useState } from 'react';
 import { parseHex, toCss, toHex } from './color.js';
@@ -22,11 +22,13 @@ export interface ColorFieldProps
 
 /**
  * Hex text input with a live swatch. Valid input applies as you type; on
- * blur or Enter the text settles to the normalised hex.
+ * blur, Enter or Escape the text settles to the normalised hex, and text that
+ * is not a hex colour goes back to the last valid one.
  */
 export function ColorField({
   value,
   defaultValue,
+  onValueChange,
   onChange,
   size = 'md',
   invalid,
@@ -34,10 +36,17 @@ export function ColorField({
   style,
   onBlur,
   onKeyDown,
+  ref,
   ...rest
 }: ColorFieldProps) {
-  const { color, setColor } = useColor({ value, defaultValue, onChange });
+  const { color, setColor } = useColor({ value, defaultValue, onValueChange, onChange });
   const [draft, setDraft] = useState<string | null>(null);
+  const resetRef = useFormReset(() => {
+    setDraft(null);
+    const initial = value === undefined && defaultValue !== undefined && parseHex(defaultValue);
+    if (initial) setColor(initial);
+  });
+  const mergedRef = useMergedRefs(ref, resetRef);
   const badDraft = draft != null && parseHex(draft) == null;
   const props = useFieldControl(rest, invalid || badDraft);
 
@@ -56,9 +65,9 @@ export function ColorField({
         type="text"
         autoComplete="off"
         spellCheck={false}
-        maxLength={9}
         className="pxl-input__control pxl-color-field__control"
         {...props}
+        ref={mergedRef}
         value={draft ?? toHex(color)}
         onChange={(event) => {
           const text = event.currentTarget.value;
@@ -72,7 +81,7 @@ export function ColorField({
         }}
         onKeyDown={(event) => {
           onKeyDown?.(event);
-          if (event.key === 'Enter') setDraft(null);
+          if (event.key === 'Enter' || event.key === 'Escape') setDraft(null);
         }}
       />
     </span>

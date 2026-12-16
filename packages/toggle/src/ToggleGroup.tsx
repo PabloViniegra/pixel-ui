@@ -24,6 +24,7 @@ interface GroupContextValue {
   value: string[];
   toggle: (item: string) => void;
   size: PixelSize;
+  disabled: boolean;
 }
 
 const GroupContext = createContext<GroupContextValue | null>(null);
@@ -46,6 +47,8 @@ export interface ToggleGroupProps
   orientation?: Orientation;
   /** @default 'md' */
   size?: PixelSize;
+  /** Disables every item. @default false */
+  disabled?: boolean;
 }
 
 /** A set of toggles behind one tab stop; arrow keys, Home and End move between them. */
@@ -56,6 +59,7 @@ export function ToggleGroup({
   onValueChange,
   orientation = 'horizontal',
   size = 'md',
+  disabled = false,
   className,
   onKeyDown,
   onFocus,
@@ -109,7 +113,7 @@ export function ToggleGroup({
   };
 
   return (
-    <GroupContext value={{ value, toggle, size }}>
+    <GroupContext value={{ value, toggle, size, disabled }}>
       <div
         ref={mergedRef}
         role="toolbar"
@@ -138,6 +142,7 @@ export function ToggleGroupItem({
   className,
   children,
   onClick,
+  disabled,
   ...rest
 }: ToggleGroupItemProps) {
   const group = use(GroupContext);
@@ -150,6 +155,7 @@ export function ToggleGroupItem({
       className={cx('pxl-toggle', className)}
       data-size={group.size}
       data-state={pressed ? 'on' : 'off'}
+      disabled={disabled || group.disabled}
       onClick={(event) => {
         onClick?.(event);
         if (!event.defaultPrevented) group.toggle(value);

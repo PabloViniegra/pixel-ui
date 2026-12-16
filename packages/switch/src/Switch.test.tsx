@@ -1,3 +1,4 @@
+import { Field } from '@pablo-v/field';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -33,6 +34,36 @@ describe('Switch', () => {
     render(<Switch aria-label="x" />);
     screen.getByRole('switch').focus();
     await userEvent.keyboard(' ');
+    expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
+  });
+});
+
+describe('Switch in forms', () => {
+  const resetForm = () => userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+
+  it('takes its label, error and invalid state from a Field', () => {
+    render(
+      <Field label="Alerts" error="Turn alerts on">
+        <Switch />
+      </Field>,
+    );
+    const control = screen.getByRole('switch', { name: 'Alerts' });
+    expect(control).toHaveAttribute('aria-invalid', 'true');
+    expect(control).toHaveAccessibleDescription('Turn alerts on');
+  });
+
+  it('submits its value only while on, and resets to defaultChecked', async () => {
+    render(
+      <form aria-label="Settings">
+        <Switch aria-label="Alerts" name="alerts" defaultChecked />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const form = screen.getByRole('form') as HTMLFormElement;
+    expect(new FormData(form).get('alerts')).toBe('on');
+    await userEvent.click(screen.getByRole('switch'));
+    expect(new FormData(form).get('alerts')).toBeNull();
+    await resetForm();
     expect(screen.getByRole('switch')).toHaveAttribute('aria-checked', 'true');
   });
 });

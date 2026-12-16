@@ -7,7 +7,14 @@ import {
   type DateRange,
   isSameDay,
 } from '@pablo-v/calendar';
-import { type Align, cx, type PixelSize, useControllableState } from '@pablo-v/core';
+import {
+  type Align,
+  cx,
+  type PixelSize,
+  useControllableState,
+  useFormReset,
+  useMergedRefs,
+} from '@pablo-v/core';
 import { DateSegments, type DateSegmentsProps } from '@pablo-v/date-field';
 import { DatePickerPopover, DatePickerTrigger } from '@pablo-v/date-picker';
 import { useFieldControl, useFieldLabelId } from '@pablo-v/field';
@@ -16,13 +23,15 @@ import { type CSSProperties, type KeyboardEvent, useEffect, useId, useRef, useSt
 export interface DateRangePickerProps
   extends Omit<
     DateSegmentsProps,
-    'value' | 'onChange' | 'controlId' | 'name' | 'style' | 'ref' | 'defaultValue'
+    'value' | 'onValueChange' | 'onChange' | 'controlId' | 'name' | 'style' | 'ref' | 'defaultValue'
   > {
   /** Selected range, or `null` for none. Controlled when given. */
   value?: DateRange | null;
   /** Initial range when uncontrolled. */
   defaultValue?: DateRange | null;
   /** Called with a complete, ordered range, or `null` once it is cleared or invalid. */
+  onValueChange?: (range: DateRange | null) => void;
+  /** @deprecated Renamed to `onValueChange`; removed in 1.0. */
   onChange?: (range: DateRange | null) => void;
   /** Calendar open state. Controlled when given; pair it with `onOpenChange`. */
   open?: boolean;
@@ -45,7 +54,7 @@ export interface DateRangePickerProps
   /** Marks extra days as unavailable in the calendar. */
   isDateDisabled?: (date: Date) => boolean;
   /** Extra props for the pop-up range `Calendar`, such as `isDateDisabled`. */
-  calendarProps?: Omit<CalendarRangeProps, 'mode' | 'value' | 'onChange'>;
+  calendarProps?: Omit<CalendarRangeProps, 'mode' | 'value' | 'onValueChange' | 'onChange'>;
   /** Accessible name of the calendar button and panel. @default 'Choose dates' */
   pickerLabel?: string;
   /** @default 'end' */
@@ -61,6 +70,7 @@ export interface DateRangePickerProps
 export function DateRangePicker({
   value: valueProp,
   defaultValue = null,
+  onValueChange,
   onChange,
   open: openProp,
   defaultOpen = false,
@@ -87,7 +97,11 @@ export function DateRangePicker({
   'aria-label': ariaLabel,
   ...rest
 }: DateRangePickerProps) {
-  const [range, setRange] = useControllableState({ value: valueProp, defaultValue, onChange });
+  const [range, setRange, resetRange] = useControllableState({
+    value: valueProp,
+    defaultValue,
+    onChange: onValueChange ?? onChange,
+  });
   const [open, setOpen] = useControllableState({
     value: openProp,
     defaultValue: defaultOpen,
@@ -96,6 +110,15 @@ export function DateRangePicker({
   const [start, setStart] = useState<Date | null>(range?.start ?? null);
   const [end, setEnd] = useState<Date | null>(range?.end ?? null);
   const boxRef = useRef<HTMLSpanElement>(null);
+  const boxRefs = useMergedRefs(
+    boxRef,
+    useFormReset(() => {
+      if (valueProp !== undefined) return;
+      resetRange();
+      setStart(defaultValue?.start ?? null);
+      setEnd(defaultValue?.end ?? null);
+    }),
+  );
   const triggerRef = useRef<HTMLButtonElement>(null);
   const panelId = useId();
 
@@ -162,7 +185,7 @@ export function DateRangePicker({
   return (
     <>
       <span
-        ref={boxRef}
+        ref={boxRefs}
         className={cx('pxl-input', 'pxl-date-range-picker', className)}
         style={style}
         data-size={size}
@@ -193,7 +216,7 @@ export function DateRangePicker({
           controlId={control.id}
           name={reversed ? undefined : startName}
           value={start}
-          onChange={(date) => commit(date, end)}
+          onValueChange={(date) => commit(date, end)}
         />
         <span className="pxl-date-range-picker__dash" aria-hidden="true">
           –
@@ -203,7 +226,7 @@ export function DateRangePicker({
           aria-labelledby={cx(groupLabel, `${panelId}-end`)}
           name={reversed ? undefined : endName}
           value={end}
-          onChange={(date) => commit(start, date)}
+          onValueChange={(date) => commit(start, date)}
         />
         {reversed && startName && <input type="hidden" name={startName} value="" />}
         {reversed && endName && <input type="hidden" name={endName} value="" />}
@@ -234,7 +257,7 @@ export function DateRangePicker({
           max={max}
           isDateDisabled={isDateDisabled ?? calendarProps?.isDateDisabled}
           value={start && end && !reversed ? { start, end } : null}
-          onChange={(next) => {
+          onValueChange={(next) => {
             commit(next.start, next.end);
             close(true);
           }}

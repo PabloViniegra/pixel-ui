@@ -52,6 +52,7 @@ export interface ColorPickerProps extends ColorValueProps {
 export function ColorPicker({
   value,
   defaultValue = '#0070f3',
+  onValueChange,
   onChange,
   label = 'Color',
   alpha = false,
@@ -70,7 +71,7 @@ export function ColorPicker({
   className,
   style,
 }: ColorPickerProps) {
-  const state = useColor({ value, defaultValue, onChange });
+  const state = useColor({ value, defaultValue, onValueChange, onChange });
   const hex = toHex(state.color);
 
   return (

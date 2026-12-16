@@ -24,6 +24,7 @@ export function ColorSwatchPicker({
   colors,
   value,
   defaultValue,
+  onValueChange,
   onChange,
   size = 'md',
   disabled,
@@ -31,7 +32,7 @@ export function ColorSwatchPicker({
   onKeyDown,
   ...rest
 }: ColorSwatchPickerProps) {
-  const { color, setColor } = useColor({ value, defaultValue, onChange });
+  const { color, setColor } = useColor({ value, defaultValue, onValueChange, onChange });
   const current = toHex(color);
   const seen = new Set<string>();
   const options = colors.flatMap((option) => {

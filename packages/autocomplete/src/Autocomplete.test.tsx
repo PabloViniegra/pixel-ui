@@ -1,6 +1,7 @@
 import { Field } from '@pablo-v/field';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Autocomplete } from './Autocomplete.js';
 import { splitMatch } from './Listbox.js';
@@ -15,13 +16,22 @@ const options = [
 function setup(onChange = vi.fn()) {
   render(
     <Field label="Region">
-      <Autocomplete options={options} onChange={onChange} />
+      <Autocomplete options={options} onValueChange={onChange} />
     </Field>,
   );
   return { input: screen.getByRole('combobox', { name: 'Region' }), onChange };
 }
 
 describe('Autocomplete', () => {
+  it('still calls the deprecated onChange', async () => {
+    const onChange = vi.fn();
+    render(<Autocomplete aria-label="Region" options={options} onChange={onChange} />);
+    await userEvent.click(screen.getByRole('combobox', { name: 'Region' }));
+    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.click(screen.getByRole('option', { name: 'Frankfurt' }));
+    expect(onChange).toHaveBeenLastCalledWith('fra1', options[0]);
+  });
+
   it('filters ignoring accents and selects with the keyboard', async () => {
     const { input, onChange } = setup();
     await userEvent.type(input, 'sa');
@@ -55,6 +65,7 @@ describe('Autocomplete', () => {
     await userEvent.type(input, 'xyz');
     expect(statuses.map((s) => s.textContent)).toContain('No results');
     expect(input).not.toHaveAttribute('aria-controls');
+    expect(input).toHaveAttribute('aria-expanded', 'false');
     await userEvent.tab();
     expect(input).toHaveValue('Frankfurt');
   });
@@ -62,15 +73,15 @@ describe('Autocomplete', () => {
   it('shows the label of a value or options set after mounting', async () => {
     const onChange = vi.fn();
     const { rerender } = render(
-      <Autocomplete aria-label="Region" options={[]} value="gru1" onChange={onChange} />,
+      <Autocomplete aria-label="Region" options={[]} value="gru1" onValueChange={onChange} />,
     );
     const input = screen.getByRole('combobox', { name: 'Region' });
     rerender(
-      <Autocomplete aria-label="Region" options={options} value="gru1" onChange={onChange} />,
+      <Autocomplete aria-label="Region" options={options} value="gru1" onValueChange={onChange} />,
     );
     expect(input).toHaveValue('São Paulo');
     rerender(
-      <Autocomplete aria-label="Region" options={options} value="fra1" onChange={onChange} />,
+      <Autocomplete aria-label="Region" options={options} value="fra1" onValueChange={onChange} />,
     );
     expect(input).toHaveValue('Frankfurt');
     await userEvent.click(input);
@@ -86,7 +97,7 @@ describe('Autocomplete', () => {
         options={options}
         defaultValue="fra1"
         readOnly
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     );
     const input = screen.getByRole('combobox', { name: 'Region' });
@@ -122,5 +133,99 @@ describe('splitMatch', () => {
   it('returns null for an empty or missing query', () => {
     expect(splitMatch('Sydney', '  ')).toBeNull();
     expect(splitMatch('Sydney', 'xyz')).toBeNull();
+  });
+});
+
+describe('Autocomplete in forms', () => {
+  it('keeps the controlled selection empty when the form resets', async () => {
+    const onInputChange = vi.fn();
+    render(
+      <form aria-label="Deploy">
+        <Autocomplete
+          aria-label="Region"
+          name="region"
+          options={options}
+          value={null}
+          defaultValue="fra1"
+          onInputChange={onInputChange}
+        />
+      </form>,
+    );
+    const input = screen.getByRole('combobox');
+    const form = screen.getByRole('form') as HTMLFormElement;
+    fireEvent.change(input, { target: { value: 'San' } });
+    expect(input).toHaveValue('San');
+    fireEvent.reset(form);
+    await waitFor(() => expect(onInputChange).toHaveBeenLastCalledWith(''));
+    expect(input).toHaveValue('');
+    expect(new FormData(form).get('region')).toBe('');
+  });
+
+  it('restores the default option and its label when its form resets', async () => {
+    render(
+      <form aria-label="Deploy">
+        <Autocomplete aria-label="Region" name="region" options={options} defaultValue="fra1" />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const form = screen.getByRole('form') as HTMLFormElement;
+    const input = screen.getByRole('combobox');
+    await userEvent.clear(input);
+    await userEvent.type(input, 'San');
+    await userEvent.keyboard('{ArrowDown}{Enter}');
+    expect(new FormData(form).get('region')).toBe('sfo1');
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(new FormData(form).get('region')).toBe('fra1');
+    expect(input).toHaveValue('Frankfurt');
+  });
+});
+
+const CITIES = [
+  { value: 'fra1', label: 'Frankfurt' },
+  { value: 'gru1', label: 'São Paulo' },
+  { value: 'sfo1', label: 'San Francisco' },
+];
+
+// Stands in for a server search: only the matches come back, and nothing for blank text.
+const search = (text: string) =>
+  text ? CITIES.filter((c) => c.label.toLowerCase().includes(text.toLowerCase())) : [];
+
+function AsyncCity({ onValueChange }: { onValueChange: (v: string | null, o: unknown) => void }) {
+  const [results, setResults] = useState(CITIES);
+  return (
+    <Autocomplete
+      aria-label="City"
+      options={results}
+      filter={() => true}
+      onInputChange={(text) => setResults(search(text))}
+      onValueChange={onValueChange}
+    />
+  );
+}
+
+describe('Autocomplete with async options', () => {
+  it('keeps the chosen label when new results no longer include it', async () => {
+    const onValueChange = vi.fn();
+    render(<AsyncCity onValueChange={onValueChange} />);
+    const input = screen.getByRole('combobox', { name: 'City' });
+    await userEvent.type(input, 'fra');
+    await userEvent.click(screen.getByRole('option', { name: 'Frankfurt' }));
+    expect(onValueChange).toHaveBeenLastCalledWith('fra1', CITIES[0]);
+
+    await userEvent.clear(input);
+    await userEvent.type(input, 'san');
+    await userEvent.tab();
+    expect(input).toHaveValue('Frankfurt');
+  });
+
+  it('shows the loading message instead of the empty one while fetching', async () => {
+    const { rerender } = render(
+      <Autocomplete aria-label="City" options={[]} loading loadingMessage="Searching…" />,
+    );
+    const input = screen.getByRole('combobox', { name: 'City' });
+    await userEvent.type(input, 'fr');
+    expect(screen.getByRole('status')).toHaveTextContent('Searching…');
+    rerender(<Autocomplete aria-label="City" options={[]} loadingMessage="Searching…" />);
+    expect(screen.getByRole('status')).toHaveTextContent('No results');
   });
 });

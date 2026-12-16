@@ -309,11 +309,32 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1
 
+  packages/carousel:
+    dependencies:
+      '@pablo-v/button':
+        specifier: workspace:^
+        version: link:../button
+      '@pablo-v/core':
+        specifier: workspace:^
+        version: link:../core
+      '@pablo-v/pixel-icons':
+        specifier: workspace:^
+        version: link:../pixel-icons
+      '@pablo-v/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+
   packages/checkbox:
     dependencies:
       '@pablo-v/core':
         specifier: workspace:^
         version: link:../core
+      '@pablo-v/field':
+        specifier: workspace:^
+        version: link:../field
       '@pablo-v/pixel-icons':
         specifier: workspace:^
         version: link:../pixel-icons
@@ -332,6 +353,21 @@ importers:
       '@pablo-v/pixel-icons':
         specifier: workspace:^
         version: link:../pixel-icons
+      '@pablo-v/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+
+  packages/code-block:
+    dependencies:
+      '@pablo-v/copy-button':
+        specifier: workspace:^
+        version: link:../copy-button
+      '@pablo-v/core':
+        specifier: workspace:^
+        version: link:../core
       '@pablo-v/tokens':
         specifier: workspace:^
         version: link:../tokens
@@ -540,6 +576,18 @@ importers:
         specifier: workspace:^
         version: link:../button
 
+  packages/diff-viewer:
+    dependencies:
+      '@pablo-v/core':
+        specifier: workspace:^
+        version: link:../core
+      '@pablo-v/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+
   packages/drawer:
     dependencies:
       '@pablo-v/core':
@@ -598,6 +646,9 @@ importers:
       '@pablo-v/core':
         specifier: workspace:^
         version: link:../core
+      '@pablo-v/field':
+        specifier: workspace:^
+        version: link:../field
       '@pablo-v/pixel-icons':
         specifier: workspace:^
         version: link:../pixel-icons
@@ -659,6 +710,18 @@ importers:
         specifier: workspace:^
         version: link:../pixel-icons
 
+  packages/kanban:
+    dependencies:
+      '@pablo-v/core':
+        specifier: workspace:^
+        version: link:../core
+      '@pablo-v/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+
   packages/kbd:
     dependencies:
       '@pablo-v/core':
@@ -715,6 +778,9 @@ importers:
       '@pablo-v/core':
         specifier: workspace:^
         version: link:../core
+      '@pablo-v/pixel-icons':
+        specifier: workspace:^
+        version: link:../pixel-icons
       '@pablo-v/tokens':
         specifier: workspace:^
         version: link:../tokens
@@ -1027,6 +1093,9 @@ importers:
       '@pablo-v/core':
         specifier: workspace:^
         version: link:../core
+      '@pablo-v/field':
+        specifier: workspace:^
+        version: link:../field
       '@pablo-v/pixel-icons':
         specifier: workspace:^
         version: link:../pixel-icons
@@ -1069,12 +1138,18 @@ importers:
       '@pablo-v/card':
         specifier: workspace:^
         version: link:../card
+      '@pablo-v/carousel':
+        specifier: workspace:^
+        version: link:../carousel
       '@pablo-v/checkbox':
         specifier: workspace:^
         version: link:../checkbox
       '@pablo-v/chip':
         specifier: workspace:^
         version: link:../chip
+      '@pablo-v/code-block':
+        specifier: workspace:^
+        version: link:../code-block
       '@pablo-v/collapsible':
         specifier: workspace:^
         version: link:../collapsible
@@ -1105,6 +1180,9 @@ importers:
       '@pablo-v/dialog':
         specifier: workspace:^
         version: link:../dialog
+      '@pablo-v/diff-viewer':
+        specifier: workspace:^
+        version: link:../diff-viewer
       '@pablo-v/drawer':
         specifier: workspace:^
         version: link:../drawer
@@ -1126,6 +1204,9 @@ importers:
       '@pablo-v/input':
         specifier: workspace:^
         version: link:../input
+      '@pablo-v/kanban':
+        specifier: workspace:^
+        version: link:../kanban
       '@pablo-v/kbd':
         specifier: workspace:^
         version: link:../kbd
@@ -1222,6 +1303,9 @@ importers:
       '@pablo-v/slider':
         specifier: workspace:^
         version: link:../slider
+      '@pablo-v/status-indicator':
+        specifier: workspace:^
+        version: link:../status-indicator
       '@pablo-v/stepper':
         specifier: workspace:^
         version: link:../stepper
@@ -1261,9 +1345,15 @@ importers:
       '@pablo-v/tooltip':
         specifier: workspace:^
         version: link:../tooltip
+      '@pablo-v/tree-view':
+        specifier: workspace:^
+        version: link:../tree-view
       '@pablo-v/typography':
         specifier: workspace:^
         version: link:../typography
+      '@pablo-v/virtual-list':
+        specifier: workspace:^
+        version: link:../virtual-list
       react:
         specifier: ^19.0.0
         version: 19.3.1
@@ -1397,6 +1487,18 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1
 
+  packages/status-indicator:
+    dependencies:
+      '@pablo-v/core':
+        specifier: workspace:^
+        version: link:../core
+      '@pablo-v/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+
   packages/stepper:
     dependencies:
       '@pablo-v/core':
@@ -1417,6 +1519,9 @@ importers:
       '@pablo-v/core':
         specifier: workspace:^
         version: link:../core
+      '@pablo-v/field':
+        specifier: workspace:^
+        version: link:../field
       '@pablo-v/tokens':
         specifier: workspace:^
         version: link:../tokens
@@ -1550,6 +1655,9 @@ importers:
       '@pablo-v/core':
         specifier: workspace:^
         version: link:../core
+      '@pablo-v/field':
+        specifier: workspace:^
+        version: link:../field
       '@pablo-v/tokens':
         specifier: workspace:^
         version: link:../tokens
@@ -1565,7 +1673,7 @@ importers:
     devDependencies:
       geist:
         specifier: ^1.5.0
-        version: 1.9.2(next@16.4.5(@babel/core@7.29.13)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
+        version: 1.9.2(next@16.4.5(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))
       harfbuzzjs:
         specifier: ^1.6.4
         version: 1.6.4
@@ -1605,7 +1713,34 @@ importers:
         specifier: workspace:^
         version: link:../button
 
+  packages/tree-view:
+    dependencies:
+      '@pablo-v/core':
+        specifier: workspace:^
+        version: link:../core
+      '@pablo-v/pixel-icons':
+        specifier: workspace:^
+        version: link:../pixel-icons
+      '@pablo-v/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+
   packages/typography:
+    dependencies:
+      '@pablo-v/core':
+        specifier: workspace:^
+        version: link:../core
+      '@pablo-v/tokens':
+        specifier: workspace:^
+        version: link:../tokens
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+
+  packages/virtual-list:
     dependencies:
       '@pablo-v/core':
         specifier: workspace:^
@@ -8383,9 +8518,9 @@ snapshots:
 
   function-bind@1.1.2: {}
 
-  geist@1.9.2(next@16.4.5(@babel/core@7.29.13)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)):
+  geist@1.9.2(next@16.4.5(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)):
     dependencies:
-      next: 16.4.5(@babel/core@7.29.13)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      next: 16.4.5(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
 
   gensync@1.0.0-beta.2: {}
 
@@ -8788,7 +8923,7 @@ snapshots:
 
   neotraverse@1.0.1: {}
 
-  next@16.4.5(@babel/core@7.29.13)(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
+  next@16.4.5(@types/node@22.20.5)(react-dom@19.3.1(react@19.3.1))(react@19.3.1):
     dependencies:
       '@next/env': 16.4.5
       '@swc/helpers': 0.5.23
@@ -8797,7 +8932,7 @@ snapshots:
       postcss: 8.5.23
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
-      styled-jsx: 5.1.6(@babel/core@7.29.13)(react@19.3.1)
+      styled-jsx: 5.1.6(react@19.3.1)
     optionalDependencies:
       '@next/swc-darwin-arm64': 16.4.5
       '@next/swc-darwin-x64': 16.4.5
@@ -9468,12 +9603,10 @@ snapshots:
 
   strip-indent@4.1.1: {}
 
-  styled-jsx@5.1.6(@babel/core@7.29.13)(react@19.3.1):
+  styled-jsx@5.1.6(react@19.3.1):
     dependencies:
       client-only: 0.0.1
       react: 19.3.1
-    optionalDependencies:
-      '@babel/core': 7.29.13
 
   subset-font@2.9.0:
     dependencies:

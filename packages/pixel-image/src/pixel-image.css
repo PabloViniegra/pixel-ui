@@ -41,7 +41,7 @@
 .pxl-image[data-state="loading"]::after {
   content: "";
   position: absolute;
-  left: var(--pxl-space-3);
+  inset-inline-start: var(--pxl-space-3);
   bottom: var(--pxl-space-3);
   width: 6px;
   height: 6px;

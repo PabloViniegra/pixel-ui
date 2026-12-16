@@ -6,6 +6,7 @@ import {
   type PixelSize,
   useControllableState,
   useDismiss,
+  useFormReset,
   useMergedRefs,
 } from '@pablo-v/core';
 import { useFieldControl, useFieldLabelId } from '@pablo-v/field';
@@ -42,6 +43,8 @@ export interface AutocompleteProps
   /** Initial selected value when uncontrolled. */
   defaultValue?: string | null;
   /** Called when an option is picked or the selection is cleared. */
+  onValueChange?: (value: string | null, option: ListboxOption | null) => void;
+  /** @deprecated Renamed to `onValueChange`; removed in 1.0. */
   onChange?: (value: string | null, option: ListboxOption | null) => void;
   /** Text in the input. Controlled when given. */
   inputValue?: string;
@@ -51,6 +54,13 @@ export interface AutocompleteProps
   filter?: (option: ListboxOption, query: string) => boolean;
   /** @default 'No results' */
   emptyMessage?: ReactNode;
+  /**
+   * Results are being fetched. While no option is listed, the list shows `loadingMessage` instead
+   * of `emptyMessage`; options already listed stay until the new ones arrive.
+   */
+  loading?: boolean;
+  /** @default 'Loading…' */
+  loadingMessage?: ReactNode;
   /** @default 'md' */
   size?: PixelSize;
   /** Shows the error style. Inside a `Field` with `error` this is automatic. */
@@ -70,11 +80,14 @@ export function Autocomplete({
   options: optionsProp,
   value: valueProp,
   defaultValue = null,
+  onValueChange,
   onChange,
   inputValue: inputProp,
   onInputChange,
   filter = matchesQuery,
   emptyMessage = 'No results',
+  loading = false,
+  loadingMessage = 'Loading…',
   size = 'md',
   invalid,
   prefix,
@@ -87,12 +100,16 @@ export function Autocomplete({
   ...rest
 }: AutocompleteProps) {
   const options = useMemo(() => optionsProp.map(toOption), [optionsProp]);
-  const [value, setValue] = useControllableState<string | null>({
+  // Async results may no longer hold the chosen option; keep it so its label survives a new search.
+  const picked = useRef<ListboxOption | null>(null);
+  const find = (v: string | null) =>
+    options.find((o) => o.value === v) ?? (picked.current?.value === v ? picked.current : null);
+  const [value, setValue, resetValue] = useControllableState<string | null>({
     value: valueProp,
     defaultValue,
-    onChange: (next) => onChange?.(next, options.find((o) => o.value === next) ?? null),
+    onChange: (next) => (onValueChange ?? onChange)?.(next, find(next)),
   });
-  const selected = options.find((o) => o.value === value) ?? null;
+  const selected = find(value);
   const [text, setText] = useControllableState({
     value: inputProp,
     defaultValue: selected?.label ?? '',
@@ -104,7 +121,17 @@ export function Autocomplete({
   const boxRef = useRef<HTMLSpanElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
-  const mergedRef = useMergedRefs(inputRef, ref);
+  const mergedRef = useMergedRefs(
+    inputRef,
+    ref,
+    useFormReset(() => {
+      resetValue();
+      setOpen(false);
+      setQuery('');
+      if (inputProp === undefined)
+        setText(find(valueProp === undefined ? defaultValue : valueProp)?.label ?? '');
+    }),
+  );
   const listId = useId();
   const props = useFieldControl(rest, invalid);
   const labelId = useFieldLabelId();
@@ -139,6 +166,7 @@ export function Autocomplete({
   };
 
   const choose = (option: ListboxOption) => {
+    picked.current = option;
     if (option.value !== value) setValue(option.value);
     setText(option.label);
     setOpen(false);
@@ -190,6 +218,7 @@ export function Autocomplete({
         style={style}
         data-size={size}
         data-open={open || undefined}
+        data-loading={loading || undefined}
         data-invalid={props['aria-invalid'] ? true : undefined}
         data-disabled={disabled || undefined}
       >
@@ -198,7 +227,7 @@ export function Autocomplete({
           type="text"
           role="combobox"
           aria-autocomplete="list"
-          aria-expanded={open}
+          aria-expanded={open && matches.length > 0}
           aria-controls={open && matches.length > 0 ? listId : undefined}
           aria-activedescendant={active >= 0 ? optionId(listId, active) : undefined}
           autoComplete="off"
@@ -231,7 +260,7 @@ export function Autocomplete({
           <ChevronDownIcon />
         </span>
       </span>
-      {name && <input type="hidden" name={name} value={value ?? ''} />}
+      {name && <input type="hidden" form={rest.form} name={name} value={value ?? ''} />}
       <Listbox
         ref={listRef}
         id={listId}
@@ -242,7 +271,7 @@ export function Autocomplete({
         isSelected={(v) => v === value}
         onSelect={choose}
         onActivate={setActiveIndex}
-        emptyMessage={emptyMessage}
+        emptyMessage={loading ? loadingMessage : emptyMessage}
         highlight={query}
         labelledBy={props['aria-labelledby'] ?? labelId}
         label={props['aria-label']}

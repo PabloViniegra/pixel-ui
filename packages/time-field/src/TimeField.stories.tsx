@@ -1,5 +1,6 @@
 import { Field } from '@pablo-v/field';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor, within } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { TimeField } from './TimeField.js';
 import { TimePicker } from './TimePicker.js';
@@ -40,4 +41,18 @@ export const Picker: Story = {
       <TimePicker {...args} aria-label={undefined} min="08:00" max="18:00" interval={15} />
     </Field>
   ),
+};
+
+/** Keyboard only: Tab reaches the picker button and Enter opens the list of times. Left open so the open state is audited. */
+export const KeyboardOpen: Story = {
+  ...Picker,
+  tags: ['!autodocs'],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole('button', { name: 'Choose time' });
+    for (let i = 0; i < 12 && document.activeElement !== trigger; i++) await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(page.getByRole('listbox', { name: 'Choose time' })).toBeVisible());
+  },
 };

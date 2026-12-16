@@ -18,6 +18,8 @@ export interface ColorValueProps {
   /** Initial colour as hex when uncontrolled. */
   defaultValue?: string;
   /** Receives lowercase hex; `#rrggbbaa` only when the alpha is below 1. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated Renamed to `onValueChange`; removed in 1.0. */
   onChange?: (value: string) => void;
 }
 
@@ -26,7 +28,12 @@ export interface ColorValueProps {
  * passes through greys, where hex alone would lose them. Inside a
  * `ColorPicker` without its own value, a control shares the picker's colour.
  */
-export function useColor({ value, defaultValue, onChange }: ColorValueProps): ColorState {
+export function useColor({
+  value,
+  defaultValue,
+  onValueChange,
+  onChange,
+}: ColorValueProps): ColorState {
   const shared = use(ColorContext);
   const useShared = shared != null && value === undefined && defaultValue === undefined;
   const [internal, setInternal] = useState<Hsva>(
@@ -41,7 +48,7 @@ export function useColor({ value, defaultValue, onChange }: ColorValueProps): Co
     color: source.color,
     setColor: (next) => {
       source.setColor(next);
-      if (toHex(next) !== toHex(source.color)) onChange?.(toHex(next));
+      if (toHex(next) !== toHex(source.color)) (onValueChange ?? onChange)?.(toHex(next));
     },
   };
 }

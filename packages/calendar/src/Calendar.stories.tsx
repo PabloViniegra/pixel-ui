@@ -27,6 +27,7 @@ const meta = {
     min: { control: false },
     max: { control: false },
     isDateDisabled: { control: false },
+    onValueChange: { control: false },
     onChange: { control: false },
     onMonthChange: { control: false },
   },
@@ -43,7 +44,7 @@ export const Default: Story = {
         {...(args as CalendarSingleProps)}
         mode="single"
         value={value}
-        onChange={setValue}
+        onValueChange={setValue}
       />
     );
   },
@@ -56,7 +57,12 @@ export const Range: Story = {
       end: addDays(today, 6),
     });
     return (
-      <Calendar {...(args as CalendarRangeProps)} mode="range" value={value} onChange={setValue} />
+      <Calendar
+        {...(args as CalendarRangeProps)}
+        mode="range"
+        value={value}
+        onValueChange={setValue}
+      />
     );
   },
 };

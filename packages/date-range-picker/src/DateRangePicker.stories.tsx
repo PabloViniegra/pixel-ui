@@ -1,5 +1,6 @@
 import { Field } from '@pablo-v/field';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor, within } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { DateRangePicker } from './DateRangePicker.js';
 import '@pablo-v/calendar/style.css';
@@ -36,4 +37,17 @@ export const WithValue: Story = {
 
 export const Bounded: Story = {
   args: { min: new Date(2026, 10, 1), max: new Date(2026, 11, 31) },
+};
+
+/** Keyboard only: Tab reaches the trigger and {Enter} opens it. Left open so the open state is audited. */
+export const KeyboardOpen: Story = {
+  tags: ['!autodocs'],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole('button', { name: 'Choose dates' });
+    for (let i = 0; i < 12 && document.activeElement !== trigger; i++) await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(page.getByRole('dialog')).toBeVisible());
+  },
 };

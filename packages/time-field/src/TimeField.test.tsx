@@ -11,7 +11,7 @@ const segment = (name: string) => screen.getByRole('spinbutton', { name });
 describe('TimeField', () => {
   it('fills segments by typing and emits a 24-hour value', async () => {
     const onChange = vi.fn();
-    render(<TimeField aria-label="Start" hourCycle={24} onChange={onChange} />);
+    render(<TimeField aria-label="Start" hourCycle={24} onValueChange={onChange} />);
     expect(screen.getByRole('group', { name: 'Start' })).toBeInTheDocument();
     await userEvent.click(segment('Hour'));
     await userEvent.keyboard('9');
@@ -23,7 +23,7 @@ describe('TimeField', () => {
   it('keeps midnight and steps with wrapping arrows', async () => {
     const onChange = vi.fn();
     render(
-      <TimeField aria-label="Start" hourCycle={24} defaultValue="00:59" onChange={onChange} />,
+      <TimeField aria-label="Start" hourCycle={24} defaultValue="00:59" onValueChange={onChange} />,
     );
     expect(segment('Hour')).toHaveValue('00');
     await userEvent.click(segment('Minute'));
@@ -42,7 +42,7 @@ describe('TimeField', () => {
         hourCycle={12}
         locale="en-US"
         defaultValue="14:30"
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     );
     expect(segment('Hour')).toHaveValue('02');
@@ -55,6 +55,25 @@ describe('TimeField', () => {
     expect(onChange).toHaveBeenLastCalledWith('00:30');
   });
 
+  it('picks the period with the first letter of localized labels', async () => {
+    const onChange = vi.fn();
+    render(
+      <TimeField
+        aria-label="Start"
+        hourCycle={12}
+        locale="ar"
+        defaultValue="09:00"
+        onValueChange={onChange}
+      />,
+    );
+    await userEvent.click(segment('AM/PM'));
+    await userEvent.keyboard('م');
+    expect(onChange).toHaveBeenLastCalledWith('21:00');
+    await userEvent.click(segment('AM/PM'));
+    await userEvent.keyboard('a');
+    expect(onChange).toHaveBeenLastCalledWith('09:00');
+  });
+
   it('clears with Backspace and flags times out of range', async () => {
     const onChange = vi.fn();
     render(
@@ -63,7 +82,7 @@ describe('TimeField', () => {
         hourCycle={24}
         defaultValue="07:00"
         min="08:00"
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     );
     expect(segment('Hour')).toHaveAttribute('aria-invalid', 'true');
@@ -119,7 +138,7 @@ describe('TimePicker', () => {
         min="09:00"
         max="10:00"
         interval={30}
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     );
     const trigger = screen.getByRole('button', { name: 'Choose time' });
@@ -160,5 +179,22 @@ describe('TimePicker', () => {
   it('disables the trigger when min is after max', () => {
     render(<TimePicker aria-label="Start" hourCycle={24} min="18:00" max="09:00" />);
     expect(screen.getByRole('button', { name: 'Choose time' })).toBeDisabled();
+  });
+});
+
+describe('TimeField in forms', () => {
+  it('returns to defaultValue when its form resets', async () => {
+    render(
+      <form>
+        <TimeField aria-label="Start" hourCycle={24} defaultValue="09:30" />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    await userEvent.click(segment('Hour'));
+    await userEvent.keyboard('14');
+    expect(segment('Hour')).toHaveValue('14');
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(segment('Hour')).toHaveValue('09');
+    expect(segment('Minute')).toHaveValue('30');
   });
 });

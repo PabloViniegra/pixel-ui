@@ -5,3 +5,4 @@ Use as the top navigation of a site or marketing-style app: brand, a few links, 
 - `NavbarMenu` groups related links behind a disclosure; keep top-level items to about five.
 - It collapses behind a menu button below 640px on its own; do not build a separate mobile menu.
 - Put buttons in `actions`, not among the links.
+- Links navigate client-side inside a `RouterProvider` (see the setup guide).

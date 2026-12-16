@@ -32,7 +32,8 @@
     "clean": "rm -rf dist *.tsbuildinfo"
   },
   "dependencies": {
-    "@pablo-v/core": "workspace:^"
+    "@pablo-v/core": "workspace:^",
+    "@pablo-v/field": "workspace:^"
   },
   "peerDependencies": {
     "@pablo-v/tokens": "workspace:^",

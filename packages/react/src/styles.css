@@ -73,3 +73,10 @@
 @import "@pablo-v/empty-state/style.css";
 @import "@pablo-v/copy-button/style.css";
 @import "@pablo-v/marquee/style.css";
+@import "@pablo-v/status-indicator/style.css";
+@import "@pablo-v/code-block/style.css";
+@import "@pablo-v/tree-view/style.css";
+@import "@pablo-v/diff-viewer/style.css";
+@import "@pablo-v/virtual-list/style.css";
+@import "@pablo-v/carousel/style.css";
+@import "@pablo-v/kanban/style.css";

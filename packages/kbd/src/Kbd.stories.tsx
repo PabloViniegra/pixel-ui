@@ -8,7 +8,7 @@ const meta = {
   component: Kbd,
   tags: ['autodocs'],
   parameters: { pixelui: { name: pkg.name, version: pkg.version } },
-  args: { keys: ['⌘', 'K'] },
+  args: { keys: ['Mod', 'K'] },
   argTypes: { size: { control: 'inline-radio', options: ['sm', 'md'] } },
 } satisfies Meta<typeof Kbd>;
 
@@ -20,7 +20,7 @@ export const Combination: Story = {};
 export const InText: Story = {
   render: () => (
     <p style={{ margin: 0, color: 'var(--pxl-fg-muted)', fontSize: 'var(--pxl-text-sm)' }}>
-      Press <Kbd>Esc</Kbd> to close, or <Kbd keys={['⌘', '⏎']} /> to deploy.
+      Press <Kbd>Esc</Kbd> to close, or <Kbd keys={['Mod', '⏎']} /> to deploy.
     </p>
   ),
 };

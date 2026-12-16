@@ -47,6 +47,7 @@ function cellColor(color: Hsva, channel: ColorChannel, t: number): string {
 export function ColorSlider({
   value,
   defaultValue,
+  onValueChange,
   onChange,
   channel = 'hue',
   segments = 24,
@@ -55,7 +56,7 @@ export function ColorSlider({
   style,
   ...rest
 }: ColorSliderProps) {
-  const { color, setColor } = useColor({ value, defaultValue, onChange });
+  const { color, setColor } = useColor({ value, defaultValue, onValueChange, onChange });
   const props = useFieldControl(rest);
   const scale = channel === 'hue' ? 1 : 100;
   const current = Math.round(getChannel(color, channel) * scale);

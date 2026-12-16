@@ -40,6 +40,21 @@ export function Chip({
 }: ChipProps) {
   const toggle = selected !== undefined;
   const label = typeof children === 'string' ? children : undefined;
+
+  const remove = (chip: HTMLElement) => {
+    // The chip is about to unmount; hand focus to a neighbour instead of dropping it on <body>.
+    if (chip.contains(document.activeElement)) {
+      const sibling = (el: Element | null, next: boolean) => {
+        while (el && !el.classList.contains('pxl-chip'))
+          el = next ? el.nextElementSibling : el.previousElementSibling;
+        return el?.querySelector<HTMLElement>('button:not(:disabled)');
+      };
+      (
+        sibling(chip.nextElementSibling, true) ?? sibling(chip.previousElementSibling, false)
+      )?.focus();
+    }
+    onRemove?.();
+  };
   const content = (
     <>
       {icon != null && (
@@ -47,7 +62,9 @@ export function Chip({
           {icon}
         </span>
       )}
-      <span className="pxl-chip__label">{children}</span>
+      <span className="pxl-chip__label" title={label}>
+        {children}
+      </span>
     </>
   );
 
@@ -63,7 +80,7 @@ export function Chip({
         if (event.defaultPrevented || !onRemove || disabled) return;
         if (event.key === 'Backspace' || event.key === 'Delete') {
           event.preventDefault();
-          onRemove();
+          remove(event.currentTarget);
         }
       }}
       {...rest}
@@ -87,7 +104,7 @@ export function Chip({
           className="pxl-chip__remove"
           aria-label={removeLabel ?? (label ? `Remove ${label}` : 'Remove')}
           disabled={disabled}
-          onClick={onRemove}
+          onClick={(event) => remove(event.currentTarget.parentElement as HTMLElement)}
         >
           <CloseIcon size={12} />
         </button>

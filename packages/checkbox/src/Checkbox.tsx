@@ -1,6 +1,7 @@
 'use client';
 
 import { cx, useIsomorphicLayoutEffect, useMergedRefs } from '@pablo-v/core';
+import { useFieldControl } from '@pablo-v/field';
 import { createPixelIcon } from '@pablo-v/pixel-icons';
 import { type ComponentPropsWithRef, type ReactNode, useId, useRef } from 'react';
 
@@ -49,6 +50,8 @@ export interface CheckboxProps extends Omit<ComponentPropsWithRef<'input'>, 'typ
   description?: ReactNode;
   /** Mixed state, e.g. for a "select all" box. */
   indeterminate?: boolean;
+  /** Shows the error style. Inside a `Field` with `error` this is automatic. */
+  invalid?: boolean;
 }
 
 /** Native checkbox with a drawn pixel check mark. */
@@ -56,12 +59,12 @@ export function Checkbox({
   label,
   description,
   indeterminate = false,
+  invalid,
   className,
-  id,
-  disabled,
   ref,
   ...rest
 }: CheckboxProps) {
+  const { id, disabled, ...props } = useFieldControl(rest, invalid);
   const autoId = useId();
   const inputId = id ?? autoId;
   const descId = description != null ? `${inputId}-description` : undefined;
@@ -77,6 +80,7 @@ export function Checkbox({
       className={cx('pxl-checkbox', className)}
       data-indeterminate={indeterminate || undefined}
       data-disabled={disabled || undefined}
+      data-invalid={props['aria-invalid'] ? true : undefined}
     >
       <span className="pxl-checkbox__box">
         <input
@@ -85,8 +89,8 @@ export function Checkbox({
           id={inputId}
           disabled={disabled}
           className="pxl-checkbox__input"
-          {...rest}
-          aria-describedby={cx(descId, rest['aria-describedby']) || undefined}
+          {...props}
+          aria-describedby={cx(descId, props['aria-describedby']) || undefined}
         />
         <Mark className="pxl-checkbox__mark" />
         <Dash className="pxl-checkbox__dash" />

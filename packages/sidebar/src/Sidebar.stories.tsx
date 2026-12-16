@@ -15,7 +15,9 @@ import {
   SidebarGroup,
   SidebarHeader,
   SidebarItem,
+  SidebarProvider,
   SidebarToggle,
+  SidebarTrigger,
 } from './Sidebar.js';
 import '@pablo-v/pixel-icons/style.css';
 import './sidebar.css';
@@ -72,3 +74,16 @@ export const Default: Story = {
 };
 
 export const Collapsed: Story = { ...Default, args: { defaultCollapsed: true } };
+
+/** Below 768px the sidebar slides in from the side; resize the canvas to see both modes. */
+export const WithProvider: Story = {
+  render: (args) => (
+    <SidebarProvider>
+      {Default.render?.(args, {} as never)}
+      <main style={{ flex: 1, minWidth: 0, padding: 'var(--pxl-space-4)' }}>
+        <SidebarTrigger />
+        <p>Page content</p>
+      </main>
+    </SidebarProvider>
+  ),
+};

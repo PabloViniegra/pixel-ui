@@ -1,0 +1,70 @@
+.pxl-status-indicator {
+  --_tone: var(--pxl-fg-muted);
+
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pxl-space-2);
+  max-width: 100%;
+  font-family: var(--pxl-font-sans);
+  font-size: var(--pxl-text-sm);
+  line-height: 1.4;
+  color: var(--pxl-fg);
+}
+
+.pxl-status-indicator__shape {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background: var(--_tone);
+}
+
+.pxl-status-indicator__shape[data-pulse] {
+  animation: pxl-breathe var(--pxl-dur-loop-slow) var(--pxl-ease-in-out) infinite;
+}
+
+.pxl-status-indicator__label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Shapes, not just colours, tell the tones apart (WCAG 1.4.1). */
+.pxl-status-indicator[data-tone="neutral"] .pxl-status-indicator__shape {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--_tone);
+}
+.pxl-status-indicator[data-tone="accent"] {
+  --_tone: var(--pxl-accent);
+}
+.pxl-status-indicator[data-tone="success"] {
+  --_tone: var(--pxl-success);
+}
+.pxl-status-indicator[data-tone="success"] .pxl-status-indicator__shape {
+  border-radius: var(--pxl-radius-full);
+}
+.pxl-status-indicator[data-tone="warning"] {
+  --_tone: var(--pxl-warning);
+}
+.pxl-status-indicator[data-tone="warning"] .pxl-status-indicator__shape {
+  width: 10px;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+.pxl-status-indicator[data-tone="danger"] {
+  --_tone: var(--pxl-danger);
+}
+.pxl-status-indicator[data-tone="danger"] .pxl-status-indicator__shape {
+  width: 10px;
+  height: 10px;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+/* Forced colours drop backgrounds; keep the shape visible in the text colour. */
+@media (forced-colors: active) {
+  .pxl-status-indicator__shape {
+    background: CanvasText;
+    forced-color-adjust: none;
+  }
+  .pxl-status-indicator[data-tone="neutral"] .pxl-status-indicator__shape {
+    background: transparent;
+    box-shadow: inset 0 0 0 2px CanvasText;
+  }
+}

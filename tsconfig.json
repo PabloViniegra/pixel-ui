@@ -227,6 +227,27 @@
       "path": "packages/pixel-qr"
     },
     {
+      "path": "packages/status-indicator"
+    },
+    {
+      "path": "packages/code-block"
+    },
+    {
+      "path": "packages/tree-view"
+    },
+    {
+      "path": "packages/diff-viewer"
+    },
+    {
+      "path": "packages/virtual-list"
+    },
+    {
+      "path": "packages/carousel"
+    },
+    {
+      "path": "packages/kanban"
+    },
+    {
       "path": "packages/react"
     },
     {

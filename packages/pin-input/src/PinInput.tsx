@@ -1,6 +1,13 @@
 'use client';
 
-import { cx, type PixelSize, useControllableState, useIsomorphicLayoutEffect } from '@pablo-v/core';
+import {
+  cx,
+  type PixelSize,
+  useControllableState,
+  useFormReset,
+  useIsomorphicLayoutEffect,
+  useMergedRefs,
+} from '@pablo-v/core';
 import { useFieldControl, useFieldLabelId } from '@pablo-v/field';
 import {
   type ClipboardEvent,
@@ -19,6 +26,8 @@ export interface PinInputProps
   /** Initial characters when uncontrolled. */
   defaultValue?: string;
   /** Called with all entered characters after each change. */
+  onValueChange?: (value: string) => void;
+  /** @deprecated Renamed to `onValueChange`; removed in 1.0. */
   onChange?: (value: string) => void;
   /** Fires once every cell is filled. */
   onComplete?: (value: string) => void;
@@ -38,6 +47,11 @@ export interface PinInputProps
   id?: string;
   /** Name of a hidden input that submits the joined value. */
   name?: string;
+  /**
+   * Autofill hint of the first cell. Keep `one-time-code` for SMS and email codes; pass `off` for a
+   * PIN the user remembers, so password managers don't offer saved passwords. @default 'one-time-code'
+   */
+  autoComplete?: string;
   /** Focuses the first empty cell on mount. */
   autoFocus?: boolean;
   /** Accessible name of each cell. @default (i, n) => `Character ${i} of ${n}` */
@@ -54,6 +68,7 @@ export function PinInput({
   length = 6,
   value: valueProp,
   defaultValue = '',
+  onValueChange,
   onChange,
   onComplete,
   type = 'numeric',
@@ -64,17 +79,19 @@ export function PinInput({
   required,
   id,
   name,
+  autoComplete = 'one-time-code',
   autoFocus,
   cellLabel = (i, n) => `Character ${i} of ${n}`,
   className,
   'aria-describedby': describedBy,
   'aria-labelledby': labelledBy,
+  ref,
   ...rest
 }: PinInputProps) {
-  const [value, setValue] = useControllableState({
+  const [value, setValue, resetValue] = useControllableState({
     value: valueProp,
     defaultValue,
-    onChange,
+    onChange: onValueChange ?? onChange,
   });
   const control = useFieldControl(
     {
@@ -88,6 +105,7 @@ export function PinInput({
   );
   const fieldLabelId = useFieldLabelId();
   const inputs = useRef<(HTMLInputElement | null)[]>([]);
+  const mergedRef = useMergedRefs(ref, useFormReset(resetValue));
   const [draftCells, setDraftCells] = useState<string[] | null>(null);
   const cells = draftCells?.join('') === value ? draftCells : null;
   const chars = Array.from({ length }, (_, i) => cells?.[i] ?? value[i] ?? '');
@@ -173,6 +191,7 @@ export function PinInput({
 
   return (
     <div
+      ref={mergedRef}
       role="group"
       aria-labelledby={labelledBy ?? fieldLabelId}
       className={cx('pxl-pin-input', className)}
@@ -193,7 +212,7 @@ export function PinInput({
           className="pxl-pin-input__cell"
           type={mask ? 'password' : 'text'}
           inputMode={type === 'numeric' ? 'numeric' : 'text'}
-          autoComplete={i === 0 ? 'one-time-code' : 'off'}
+          autoComplete={i === 0 ? autoComplete : 'off'}
           autoCapitalize="characters"
           spellCheck={false}
           autoFocus={autoFocus && i === 0}
@@ -215,7 +234,9 @@ export function PinInput({
             else event.currentTarget.select();
           }}
           onChange={(event) => {
-            const typed = event.target.value.replace(char, '') || event.target.value;
+            const text = event.target.value;
+            // A full code (autofill) replaces the cell; otherwise drop the character already there.
+            const typed = text.length >= length ? text : text.replace(char, '') || text;
             fill(i, typed);
           }}
           onKeyDown={(event) => handleKeyDown(i, event)}

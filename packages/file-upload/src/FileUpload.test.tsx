@@ -1,3 +1,4 @@
+import { Field } from '@pablo-v/field';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -9,7 +10,7 @@ const file = (name: string, type: string, size = 10) =>
 describe('FileUpload', () => {
   it('adds picked files to the list and removes them', async () => {
     const onChange = vi.fn();
-    const { container } = render(<FileUpload multiple onChange={onChange} />);
+    const { container } = render(<FileUpload multiple onValueChange={onChange} />);
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
 
     await userEvent.upload(input, [file('a.png', 'image/png'), file('b.pdf', 'application/pdf')]);
@@ -25,7 +26,7 @@ describe('FileUpload', () => {
 
   it('ignores a file that is already in the list', async () => {
     const onChange = vi.fn();
-    const { container } = render(<FileUpload multiple onChange={onChange} />);
+    const { container } = render(<FileUpload multiple onValueChange={onChange} />);
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     const same = file('a.png', 'image/png');
     await userEvent.upload(input, same);
@@ -46,7 +47,7 @@ describe('FileUpload', () => {
         accept="image/*,.pdf"
         maxSize={100}
         maxFiles={1}
-        onChange={onChange}
+        onValueChange={onChange}
         onReject={onReject}
       />,
     );
@@ -100,7 +101,7 @@ describe('FileUpload', () => {
 
   it('replaces the file in single mode', async () => {
     const onChange = vi.fn();
-    const { container } = render(<FileUpload onChange={onChange} />);
+    const { container } = render(<FileUpload onValueChange={onChange} />);
     const input = container.querySelector('input[type="file"]') as HTMLInputElement;
     await userEvent.upload(input, file('a.png', 'image/png'));
     await userEvent.upload(input, file('b.png', 'image/png'));
@@ -128,5 +129,27 @@ describe('FileUpload', () => {
     await userEvent.upload(input, file('a.png', 'image/png'));
     expect(screen.getByRole('list', { name: 'Archivos seleccionados' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Quitar a.png' })).toBeInTheDocument();
+  });
+});
+
+describe('FileUpload in forms', () => {
+  it('is named by a Field, carries its error and clears on reset', async () => {
+    render(
+      <form>
+        <Field label="Invoice" error="Attach the invoice">
+          <FileUpload name="invoice" required />
+        </Field>
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const input = screen.getByLabelText(/Invoice/);
+    expect(input).toHaveAttribute('name', 'invoice');
+    expect(input).toBeRequired();
+    expect(input).toBeInvalid();
+    expect(input).toHaveAccessibleDescription('Attach the invoice');
+    await userEvent.upload(input, new File(['%PDF'], 'march.pdf', { type: 'application/pdf' }));
+    expect(screen.getByText('march.pdf')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.queryByText('march.pdf')).not.toBeInTheDocument();
   });
 });

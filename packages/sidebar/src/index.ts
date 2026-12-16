@@ -8,6 +8,10 @@ export {
   SidebarItem,
   type SidebarItemProps,
   type SidebarProps,
+  SidebarProvider,
+  type SidebarProviderProps,
   SidebarToggle,
   type SidebarToggleProps,
+  SidebarTrigger,
+  type SidebarTriggerProps,
 } from './Sidebar.js';

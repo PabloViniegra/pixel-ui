@@ -5,6 +5,10 @@ body {
   transition: background-color var(--pxl-dur-base) linear;
 }
 
+.sb-main-centered #storybook-root {
+  min-inline-size: 0;
+}
+
 /* Faint pixel grid behind every story */
 .sb-show-main {
   background-image:
@@ -39,4 +43,13 @@ body {
 .sb-pxl-version__tag {
   background: var(--pxl-fg);
   color: var(--pxl-bg);
+}
+
+/* Test runs: a flat background so contrast is measurable, and no theme cross-fade. */
+[data-sb-test] .sb-show-main {
+  background-image: none;
+}
+
+[data-sb-test] body {
+  transition: none;
 }

@@ -44,3 +44,21 @@ describe('RadioGroup', () => {
     expect(screen.getByRole('radio', { name: 'Hobby' })).toBeDisabled();
   });
 });
+
+describe('RadioGroup in forms', () => {
+  it('returns to defaultValue when its form resets', async () => {
+    render(
+      <form>
+        <RadioGroup label="Plan" defaultValue="free">
+          <Radio value="free" label="Free" />
+          <Radio value="pro" label="Pro" />
+        </RadioGroup>
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    await userEvent.click(screen.getByRole('radio', { name: 'Pro' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getByRole('radio', { name: 'Free' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Pro' })).not.toBeChecked();
+  });
+});

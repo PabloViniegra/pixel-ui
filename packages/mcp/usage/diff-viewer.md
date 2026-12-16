@@ -1,0 +1,9 @@
+Use to show what changed between two versions of a text: config files, generated code, document revisions, audit logs.
+
+- Just one version: use `CodeBlock`. A list of changed fields in a form or record: use a `Table` with before and after columns.
+- Pass the full texts as `oldValue` and `newValue`; the component computes a line diff (`diffLines` is exported for summaries elsewhere). It suits files up to a few thousand lines; diff larger inputs on the server.
+- Set `oldLabel`/`newLabel` to the file names or versions being compared.
+- `context` keeps that many unchanged lines around each change (default 3); longer unchanged runs collapse behind a button. Use `Infinity` for short texts where all of it matters.
+- Changes are marked with `+`/`−`, a tint and a hidden "Added"/"Removed" prefix; translate them with `addedLabel`, `removedLabel` and `expandLabel`.
+- A changed line at the end of a file without a final newline carries the `noNewlineLabel`.
+- Unified view only; there is no side-by-side mode.

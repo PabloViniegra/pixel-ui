@@ -50,6 +50,35 @@ describe('CopyButton', () => {
     expect(button).not.toHaveAttribute('data-copied');
   });
 
+  it('changes the announcement on a repeat copy so it is read again', async () => {
+    const user = userEvent.setup();
+    render(<CopyButton value="x" />);
+    const button = screen.getByRole('button', { name: 'Copy' });
+    await user.click(button);
+    const first = screen.getByRole('status').textContent;
+    await user.click(button);
+    expect(screen.getByRole('status').textContent).not.toBe(first);
+    expect(screen.getByRole('status')).toHaveTextContent('Copied');
+  });
+
+  it('falls back to the copy command without the Clipboard API', async () => {
+    const user = userEvent.setup();
+    const { clipboard } = navigator;
+    Object.defineProperty(navigator, 'clipboard', { value: undefined, configurable: true });
+    const execCommand = vi.fn(() => true);
+    Object.defineProperty(document, 'execCommand', { value: execCommand, configurable: true });
+    try {
+      render(<CopyButton value="x" />);
+      const button = screen.getByRole('button', { name: 'Copy' });
+      await user.click(button);
+      expect(execCommand).toHaveBeenCalledWith('copy');
+      expect(button).toHaveAttribute('data-copied');
+      expect(button).toHaveFocus();
+    } finally {
+      Object.defineProperty(navigator, 'clipboard', { value: clipboard, configurable: true });
+    }
+  });
+
   it('shows and announces a refused clipboard write', async () => {
     const user = userEvent.setup();
     const error = new Error('denied');

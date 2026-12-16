@@ -12,6 +12,7 @@ import {
 } from '@pablo-v/pixel-icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect, waitFor, within } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { type CommandItem, CommandMenu } from './CommandMenu.js';
 import '@pablo-v/button/style.css';
@@ -95,3 +96,17 @@ export const Default: Story = {
 };
 
 export const Open: Story = { args: { defaultOpen: true, hotkey: false } };
+
+/** A search with no matches announces it and leaves no empty listbox behind. */
+export const NoResults: Story = {
+  tags: ['!autodocs'],
+  args: { defaultOpen: true, hotkey: false },
+  play: async ({ canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const input = await page.findByRole('combobox');
+    await userEvent.type(input, 'zzz');
+    await waitFor(() => expect(page.getByRole('status')).toHaveTextContent(/\S/));
+    await expect(page.queryByRole('listbox')).not.toBeInTheDocument();
+    await expect(input).toHaveAttribute('aria-expanded', 'false');
+  },
+};

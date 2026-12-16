@@ -32,3 +32,16 @@ export const InField: Story = {
     </Field>
   ),
 };
+
+export const Regional: Story = {
+  args: {
+    defaultValue: 1234.5,
+    min: 0,
+    max: 100000,
+    step: 0.01,
+    locale: 'de-DE',
+    formatOptions: { style: 'currency', currency: 'EUR' },
+    'aria-label': 'Monthly budget',
+    style: { width: 200 },
+  },
+};

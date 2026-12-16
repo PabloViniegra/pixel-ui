@@ -1,0 +1,151 @@
+.pxl-kanban {
+  display: grid;
+  grid-auto-columns: minmax(15rem, 1fr);
+  grid-auto-flow: column;
+  gap: var(--pxl-space-3);
+  align-items: start;
+  overflow-x: auto;
+  font-family: var(--pxl-font-sans);
+  font-size: var(--pxl-text-sm);
+  color: var(--pxl-fg);
+}
+
+.pxl-kanban__column {
+  display: grid;
+  gap: var(--pxl-space-2);
+  padding: var(--pxl-space-2);
+  background: var(--pxl-bg-subtle);
+  box-shadow: inset 0 0 0 1px var(--pxl-border);
+}
+
+.pxl-kanban__column[data-drop-target] {
+  box-shadow: inset 0 0 0 2px var(--pxl-accent);
+}
+
+.pxl-kanban__header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--pxl-space-2);
+  padding-inline: var(--pxl-space-1);
+}
+
+.pxl-kanban__title {
+  font-weight: 600;
+}
+
+.pxl-kanban__count {
+  font-family: var(--pxl-font-mono);
+  color: var(--pxl-fg-muted);
+}
+
+.pxl-kanban__list {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: var(--pxl-space-2);
+  min-block-size: 4rem;
+  margin: 0;
+  padding: 0 0 var(--pxl-space-2);
+  list-style: none;
+}
+
+.pxl-kanban__card {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pxl-space-1);
+  padding: var(--pxl-space-2);
+  padding-inline-start: var(--pxl-space-1);
+  background: var(--pxl-bg);
+  box-shadow: inset 0 0 0 1px var(--pxl-border);
+  cursor: grab;
+}
+
+.pxl-kanban__card[data-dragging] {
+  opacity: 0.5;
+}
+
+.pxl-kanban__card[data-grabbed] {
+  background: var(--pxl-accent-subtle);
+  box-shadow: inset 0 0 0 2px var(--pxl-accent);
+}
+
+/* Drop markers sit in the gap, so showing them never moves a card. */
+.pxl-kanban__card[data-drop-before]::before,
+.pxl-kanban__list[data-drop-end]::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  block-size: 2px;
+  background: var(--pxl-accent);
+}
+
+.pxl-kanban__card[data-drop-before]::before {
+  inset-block-start: calc(var(--pxl-space-2) / -2 - 1px);
+}
+
+.pxl-kanban__list[data-drop-end]::after {
+  inset-block-end: calc(var(--pxl-space-2) / 2 - 1px);
+}
+
+.pxl-kanban__handle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 1.5rem;
+  block-size: 1.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pxl-fg-muted);
+  cursor: grab;
+}
+
+.pxl-kanban__handle:hover {
+  background: var(--pxl-gray-100);
+  color: var(--pxl-fg);
+}
+
+.pxl-kanban__handle:focus-visible {
+  outline: 2px solid var(--pxl-accent);
+  outline-offset: -2px;
+}
+
+/* Six 2px dots drawn from one: a 6×10 grip. */
+.pxl-kanban__grip {
+  inline-size: 2px;
+  block-size: 2px;
+  background: currentColor;
+  box-shadow:
+    4px 0 currentColor,
+    0 4px currentColor,
+    4px 4px currentColor,
+    0 8px currentColor,
+    4px 8px currentColor;
+  translate: -2px -4px;
+  forced-color-adjust: none;
+}
+
+.pxl-kanban__content {
+  flex: 1;
+  min-width: 0;
+  padding-block-start: 2px;
+}
+
+@media (forced-colors: active) {
+  .pxl-kanban__column,
+  .pxl-kanban__card {
+    border: 1px solid CanvasText;
+  }
+
+  .pxl-kanban__card[data-grabbed],
+  .pxl-kanban__column[data-drop-target] {
+    outline: 2px solid Highlight;
+  }
+
+  .pxl-kanban__card[data-drop-before]::before,
+  .pxl-kanban__list[data-drop-end]::after {
+    background: Highlight;
+  }
+}

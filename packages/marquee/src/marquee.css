@@ -2,12 +2,20 @@
   --_gap: var(--pxl-space-6);
 
   display: flex;
-  overflow: hidden;
+  align-items: center;
+  gap: var(--pxl-space-2);
   color: var(--pxl-fg);
   font-family: var(--pxl-font-sans);
 }
 
-.pxl-marquee[data-fade] {
+.pxl-marquee__viewport {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.pxl-marquee[data-fade] .pxl-marquee__viewport {
   mask-image: linear-gradient(
     90deg,
     transparent,
@@ -45,18 +53,43 @@
   }
 }
 
-.pxl-marquee:is([data-paused], :focus-within) .pxl-marquee__track {
+.pxl-marquee[data-paused] .pxl-marquee__track,
+.pxl-marquee__viewport:focus-within .pxl-marquee__track {
   animation-play-state: paused;
 }
 
-.pxl-marquee:focus-visible {
+.pxl-marquee__viewport:focus-visible {
   outline: 2px solid var(--pxl-accent);
   outline-offset: 2px;
 }
 
 /* The mask would clip the outline too. */
-.pxl-marquee[data-fade]:focus-visible {
+.pxl-marquee[data-fade] .pxl-marquee__viewport:focus-visible {
   mask-image: none;
+}
+
+.pxl-marquee__control {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--pxl-size-sm);
+  height: var(--pxl-size-sm);
+  padding: 0;
+  border: 1px solid var(--pxl-border);
+  border-radius: var(--pxl-radius-full);
+  background: var(--pxl-bg);
+  color: var(--pxl-fg-muted);
+  cursor: pointer;
+}
+
+.pxl-marquee__control:hover {
+  color: var(--pxl-fg);
+  background: var(--pxl-gray-100);
+}
+
+.pxl-marquee__control:focus-visible {
+  outline: 2px solid var(--pxl-accent);
+  outline-offset: 2px;
 }
 
 /* The track holds two copies, so shifting by half (plus half a gap) lands on an identical frame. */
@@ -68,8 +101,12 @@
 
 /* Moving content stops entirely and the strip becomes scrollable instead. */
 @media (prefers-reduced-motion: reduce) {
-  .pxl-marquee {
+  .pxl-marquee__viewport {
     overflow-x: auto;
+  }
+
+  .pxl-marquee__control {
+    display: none;
   }
 
   .pxl-marquee__track {

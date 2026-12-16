@@ -64,7 +64,7 @@
   background: transparent;
   color: inherit;
   font: inherit;
-  text-align: left;
+  text-align: start;
   cursor: pointer;
   user-select: none;
 }
@@ -113,7 +113,7 @@
 
 .pxl-menu__shortcut {
   flex: none;
-  margin-left: var(--pxl-space-4);
+  margin-inline-start: var(--pxl-space-4);
   color: var(--pxl-fg-muted);
   font-family: var(--pxl-font-mono);
   font-size: var(--pxl-text-xs);

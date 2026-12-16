@@ -27,7 +27,7 @@ export const Tones: Story = {
   render: (args) => (
     <div style={{ display: 'grid', gap: 12 }}>
       {(['subtle', 'solid'] as const).map((appearance) => (
-        <div key={appearance} style={{ display: 'flex', gap: 8 }}>
+        <div key={appearance} style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
           {tones.map((tone) => (
             <Badge key={tone} {...args} tone={tone} appearance={appearance}>
               {tone}

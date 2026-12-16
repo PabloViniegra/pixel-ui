@@ -1,7 +1,21 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Chip } from './Chip.js';
+
+function Tags() {
+  const [tags, setTags] = useState(['react', 'vue', 'svelte']);
+  return (
+    <div>
+      {tags.map((tag) => (
+        <Chip key={tag} onRemove={() => setTags((t) => t.filter((x) => x !== tag))}>
+          {tag}
+        </Chip>
+      ))}
+    </div>
+  );
+}
 
 describe('Chip', () => {
   it('toggles when selectable', async () => {
@@ -24,6 +38,14 @@ describe('Chip', () => {
     remove.focus();
     await userEvent.keyboard('{Backspace}');
     expect(onRemove).toHaveBeenCalledTimes(2);
+  });
+
+  it('moves focus to the next chip, or the previous one, when removed', async () => {
+    render(<Tags />);
+    await userEvent.click(screen.getByRole('button', { name: 'Remove vue' }));
+    expect(screen.getByRole('button', { name: 'Remove svelte' })).toHaveFocus();
+    await userEvent.keyboard('{Backspace}');
+    expect(screen.getByRole('button', { name: 'Remove react' })).toHaveFocus();
   });
 
   it('is removed by Delete on a selectable chip', async () => {

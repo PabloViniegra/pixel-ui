@@ -1,5 +1,6 @@
 import { Button } from '@pablo-v/button';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor, within } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { Tooltip } from './Tooltip.js';
 import '@pablo-v/button/style.css';
@@ -40,4 +41,22 @@ export const Sides: Story = {
       ))}
     </div>
   ),
+};
+
+/** Keyboard only: focus shows the tooltip, Escape hides it without moving focus (WCAG 1.4.13). Left shown so the open state is audited. */
+export const KeyboardOpen: Story = {
+  tags: ['!autodocs'],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole('button', { name: 'Redeploy' });
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await waitFor(() => expect(page.getByRole('tooltip')).toBeVisible());
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(page.queryByRole('tooltip')).not.toBeInTheDocument());
+    await expect(trigger).toHaveFocus();
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
+    await waitFor(() => expect(page.getByRole('tooltip')).toBeVisible());
+  },
 };

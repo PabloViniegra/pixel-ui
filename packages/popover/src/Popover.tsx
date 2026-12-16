@@ -34,7 +34,8 @@ export interface PopoverProps extends Omit<ComponentPropsWithRef<'div'>, 'title'
 
 /**
  * Non-modal panel anchored to its trigger. It renders right after the trigger
- * in the DOM, so Tab flows from the trigger into the panel without a focus trap.
+ * in the DOM, so Tab flows from the trigger into the panel without a focus trap,
+ * and closes once focus moves past it.
  */
 export function Popover({
   trigger: triggerProp,
@@ -46,6 +47,7 @@ export function Popover({
   label,
   className,
   children,
+  onBlur,
   ref,
   ...rest
 }: PopoverProps) {
@@ -94,6 +96,13 @@ export function Popover({
           data-closing={!open || undefined}
           inert={!open || undefined}
           className={cx('pxl-popover', className)}
+          onBlur={(event) => {
+            onBlur?.(event);
+            // Tabbing past the last control leaves it open over content the user moved on to.
+            const to = event.relatedTarget as Node | null;
+            if (to && !event.currentTarget.contains(to) && !anchorRef.current?.contains(to))
+              setOpen(false);
+          }}
           {...rest}
         >
           {children}

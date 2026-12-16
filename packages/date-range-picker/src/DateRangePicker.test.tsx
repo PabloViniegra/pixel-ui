@@ -12,7 +12,7 @@ describe('DateRangePicker', () => {
         <DateRangePicker
           locale="en-US"
           calendarProps={{ defaultMonth: new Date(2026, 2, 1) }}
-          onChange={onChange}
+          onValueChange={onChange}
         />
       </Field>,
     );
@@ -39,7 +39,7 @@ describe('DateRangePicker', () => {
         startName="from"
         endName="to"
         defaultValue={{ start: new Date(2026, 2, 10), end: new Date(2026, 2, 20) }}
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     );
     expect(screen.getByRole('group', { name: 'Stay End date' })).toBeInTheDocument();

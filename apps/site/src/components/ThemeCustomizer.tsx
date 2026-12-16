@@ -202,7 +202,7 @@ export function ThemeCustomizer() {
               <ColorPicker
                 label={mode === 'light' ? 'Light accent' : 'Dark accent'}
                 value={colors[mode]}
-                onChange={setColor(mode)}
+                onValueChange={setColor(mode)}
               />
             </div>
           ))}

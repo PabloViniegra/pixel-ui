@@ -230,6 +230,27 @@
     },
     {
       "path": "../pixel-qr"
+    },
+    {
+      "path": "../status-indicator"
+    },
+    {
+      "path": "../code-block"
+    },
+    {
+      "path": "../tree-view"
+    },
+    {
+      "path": "../diff-viewer"
+    },
+    {
+      "path": "../virtual-list"
+    },
+    {
+      "path": "../carousel"
+    },
+    {
+      "path": "../kanban"
     }
   ]
 }

@@ -328,7 +328,8 @@ a.pxl-button {
     calc(100% - 2 * var(--gutter)) 1px no-repeat;
 }
 
-main > .section {
+/* Not the demo: the containment would pin its off-canvas sidebar to the section, not the viewport. */
+main > .section:not(#demo) {
   content-visibility: auto;
   contain-intrinsic-size: auto 1500px;
 }
@@ -666,6 +667,13 @@ main > .section {
   height: auto;
 }
 
+.demo__crumbs {
+  display: flex;
+  align-items: center;
+  gap: var(--pxl-space-2);
+  min-width: 0;
+}
+
 .demo__sidebar-footer {
   width: 100%;
 }
@@ -733,15 +741,7 @@ main > .section {
 }
 
 .demo__latency {
-  flex: 1;
-  min-width: 0;
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .demo__latency-toggle {
-    display: none;
-  }
 }
 
 .demo__split {
@@ -754,6 +754,7 @@ main > .section {
   display: flex;
   align-items: center;
   gap: var(--pxl-space-2);
+  white-space: nowrap;
 }
 
 .demo__preview {
@@ -762,11 +763,6 @@ main > .section {
   height: auto;
   border: 1px solid var(--pxl-border);
   border-radius: var(--pxl-radius-md);
-}
-
-.demo__activity-loading {
-  display: grid;
-  gap: var(--pxl-space-4);
 }
 
 .demo__filters {

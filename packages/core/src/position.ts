@@ -8,6 +8,8 @@ export interface PositionOptions {
   offset: number;
   /** Minimum distance kept from the viewport edges. */
   padding: number;
+  /** Right-to-left: `start` and `end` on the top and bottom sides follow the reading direction. */
+  rtl?: boolean;
 }
 
 interface Box {
@@ -55,8 +57,11 @@ export function computePosition(
   anchor: AnchorRect,
   floating: Box,
   viewport: Box,
-  { side, align, offset, padding }: PositionOptions,
+  { side, align: logical, offset, padding, rtl }: PositionOptions,
 ): { x: number; y: number; side: Side } {
+  const vertical = side === 'top' || side === 'bottom';
+  const align =
+    rtl && vertical && logical !== 'center' ? (logical === 'start' ? 'end' : 'start') : logical;
   let finalSide = side;
   let p = place(anchor, floating, side, align, offset);
   const over = overflow(p, floating, viewport, padding, side);

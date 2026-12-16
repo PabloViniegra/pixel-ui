@@ -1,9 +1,11 @@
+import { Field } from '@pablo-v/field';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { fn } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { Switch } from './Switch.js';
 import './switch.css';
+import '@pablo-v/field/style.css';
 
 const meta = {
   title: 'Forms/Switch',
@@ -37,4 +39,12 @@ export const Controlled: Story = {
       </div>
     );
   },
+};
+
+export const Invalid: Story = {
+  render: (args) => (
+    <Field error="Turn on preview deployments to continue.">
+      <Switch {...args} />
+    </Field>
+  ),
 };

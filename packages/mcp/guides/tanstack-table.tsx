@@ -1,6 +1,7 @@
 import {
   Badge,
   Checkbox,
+  EmptyState,
   Pagination,
   SearchInput,
   Stack,
@@ -101,6 +102,7 @@ export function InvoiceTable({ data }: { data: Invoice[] }) {
 
   const { pagination, globalFilter, rowSelection } = table.state;
   const selected = Object.keys(rowSelection).length;
+  const rows = table.getRowModel().rows;
 
   return (
     <Stack gap={4}>
@@ -138,7 +140,18 @@ export function InvoiceTable({ data }: { data: Invoice[] }) {
           ))}
         </TableHead>
         <TableBody>
-          {table.getRowModel().rows.map((row) => (
+          {rows.length === 0 && (
+            <TableRow>
+              <TableCell colSpan={columns.length}>
+                <EmptyState
+                  title="No invoices match"
+                  description="Try another customer or invoice number."
+                  headingLevel={3}
+                />
+              </TableCell>
+            </TableRow>
+          )}
+          {rows.map((row) => (
             <TableRow key={row.id} selected={row.getIsSelected()}>
               {row.getAllCells().map((cell) => (
                 <TableCell

@@ -26,11 +26,12 @@
 
 .pxl-skeleton-text {
   display: grid;
-  gap: 0.6em;
 }
 
+/* Each bar sits in a full line box, so N lines are as tall as N lines of real text. */
 .pxl-skeleton-text > .pxl-skeleton {
   height: 0.75em;
+  margin-block: calc((1lh - 0.75em) / 2);
 }
 
 .pxl-skeleton-text > .pxl-skeleton:last-child:not(:only-child) {

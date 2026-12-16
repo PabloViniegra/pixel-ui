@@ -1,4 +1,6 @@
-import { cx } from '@pablo-v/core';
+'use client';
+
+import { cx, useLinkClick } from '@pablo-v/core';
 import type { ComponentPropsWithRef } from 'react';
 
 export interface CardProps extends ComponentPropsWithRef<'div'> {
@@ -29,19 +31,26 @@ export function CardHeader({ className, ...rest }: ComponentPropsWithRef<'div'>)
 }
 
 export interface CardTitleProps extends ComponentPropsWithRef<'h3'> {
+  /** Heading element, `h2`–`h6`, to fit the page outline; the look stays the same. @default 3 */
+  level?: 2 | 3 | 4 | 5 | 6;
   /** Sets the title in Geist Pixel. Keep it for a single featured card per view. */
   pixel?: boolean;
 }
 
-export function CardTitle({ pixel = false, className, ...rest }: CardTitleProps) {
+export function CardTitle({ level = 3, pixel = false, className, ...rest }: CardTitleProps) {
+  const Tag = `h${level}` as const;
   return (
-    <h3 className={cx('pxl-card__title', className)} data-pixel={pixel || undefined} {...rest} />
+    <Tag className={cx('pxl-card__title', className)} data-pixel={pixel || undefined} {...rest} />
   );
 }
 
-/** Makes the whole card clickable. For router links, add the `pxl-card__link` class to yours. */
-export function CardLink({ className, ...rest }: ComponentPropsWithRef<'a'>) {
-  return <a className={cx('pxl-card__link', className)} {...rest} />;
+/**
+ * Makes the whole card clickable. Navigates client-side inside a `RouterProvider`; for a
+ * framework link component, add the `pxl-card__link` class to it instead.
+ */
+export function CardLink({ className, onClick, ...rest }: ComponentPropsWithRef<'a'>) {
+  const handleClick = useLinkClick(onClick);
+  return <a className={cx('pxl-card__link', className)} onClick={handleClick} {...rest} />;
 }
 
 export function CardDescription({ className, ...rest }: ComponentPropsWithRef<'p'>) {

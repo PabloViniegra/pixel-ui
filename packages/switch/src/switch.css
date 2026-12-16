@@ -31,6 +31,10 @@
   inset: min(0px, calc((var(--_h) - var(--pxl-size-xs)) / 2)) 0;
 }
 
+.pxl-switch[data-invalid] {
+  box-shadow: 0 0 0 2px var(--pxl-danger);
+}
+
 /* Track fill: crossfades in when the switch turns on. */
 .pxl-switch__fill {
   position: absolute;
@@ -46,7 +50,7 @@
 .pxl-switch__thumb {
   position: absolute;
   top: var(--_pad);
-  left: var(--_pad);
+  inset-inline-start: var(--_pad);
   width: var(--_thumb);
   height: var(--_thumb);
   border-radius: var(--pxl-radius-full);
@@ -71,6 +75,18 @@
 
 .pxl-switch[data-state="on"]:hover:not(:disabled) .pxl-switch__fill {
   background: color-mix(in srgb, var(--pxl-accent) 85%, var(--pxl-fg));
+}
+
+.pxl-switch:dir(rtl) {
+  --_travel: calc(var(--_thumb) + var(--_pad) * 2 - var(--_w));
+}
+
+.pxl-switch:dir(rtl) .pxl-switch__thumb {
+  transform-origin: right center;
+}
+
+.pxl-switch[data-state="on"]:dir(rtl) .pxl-switch__thumb {
+  transform-origin: left center;
 }
 
 /* Squash while pressed: the thumb stretches toward its destination. */

@@ -1,8 +1,10 @@
+import { Field } from '@pablo-v/field';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import pkg from '../package.json' with { type: 'json' };
 import { FileUpload } from './FileUpload.js';
 import '@pablo-v/pixel-icons/style.css';
 import './file-upload.css';
+import '@pablo-v/field/style.css';
 
 const meta = {
   title: 'Forms/FileUpload',
@@ -12,6 +14,7 @@ const meta = {
   argTypes: {
     value: { control: false },
     defaultValue: { control: false },
+    onValueChange: { control: false },
     onChange: { control: false },
     onReject: { control: false },
     rejectionMessage: { control: false },
@@ -20,7 +23,7 @@ const meta = {
   },
   args: {
     multiple: true,
-    accept: 'image/*,.pdf',
+    accept: 'image/png,image/jpeg,application/pdf',
     maxSize: 5 * 1024 * 1024,
     maxFiles: 4,
     hint: 'PNG, JPG or PDF, up to 5 MB each',
@@ -43,3 +46,11 @@ export const WithFiles: Story = {
 };
 
 export const Disabled: Story = { args: { disabled: true } };
+
+export const Invalid: Story = {
+  render: (args) => (
+    <Field label="Invoice" error="Attach the invoice." required>
+      <FileUpload {...args} name="invoice" required />
+    </Field>
+  ),
+};

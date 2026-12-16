@@ -1,1 +1,1 @@
-export { Kbd, type KbdProps } from './Kbd.js';
+export { Kbd, type KbdPlatform, type KbdProps, useKbdPlatform } from './Kbd.js';

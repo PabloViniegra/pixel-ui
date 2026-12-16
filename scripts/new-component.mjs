@@ -227,4 +227,5 @@ if (existsSync(umbrella) && name !== 'react') {
 console.log(`\n✔ ${pkgName} created. Next:
   pnpm install
   pnpm storybook
+  pnpm catalog     # list it in the root README once its story title is set
   pnpm changeset   # describe the first release (minor → 0.1.0)`);

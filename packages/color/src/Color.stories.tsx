@@ -1,6 +1,7 @@
 import { Field } from '@pablo-v/field';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
+import { expect, waitFor, within } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { ColorArea } from './ColorArea.js';
 import { ColorField } from './ColorField.js';
@@ -38,8 +39,8 @@ export const Area: Story = {
     const [color, setColor] = useState('#3291ff');
     return (
       <div style={{ display: 'grid', gap: 12, width: 240 }}>
-        <ColorArea value={color} onChange={setColor} />
-        <ColorSlider value={color} onChange={setColor} />
+        <ColorArea value={color} onValueChange={setColor} />
+        <ColorSlider value={color} onValueChange={setColor} />
         <code style={{ fontSize: 13 }}>{color}</code>
       </div>
     );
@@ -64,7 +65,7 @@ export const Sliders: Story = {
             key={channel}
             channel={channel}
             value={color}
-            onChange={setColor}
+            onValueChange={setColor}
             showValue
           />
         ))}
@@ -98,4 +99,18 @@ export const SwatchPicker: Story = {
   render: () => (
     <ColorSwatchPicker aria-label="Label color" colors={PRESETS} defaultValue="#0070f3" />
   ),
+};
+
+/** Keyboard only: Tab reaches the picker and Enter opens its panel. Left open so the open state is audited. */
+export const KeyboardOpen: Story = {
+  args: { alpha: true, swatches: PRESETS },
+  tags: ['!autodocs'],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole('button', { name: /Brand color/ });
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await waitFor(() => expect(page.getByRole('dialog', { name: 'Brand color' })).toBeVisible());
+  },
 };

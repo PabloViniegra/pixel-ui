@@ -106,7 +106,14 @@
     "@pablo-v/copy-button": "workspace:^",
     "@pablo-v/marquee": "workspace:^",
     "@pablo-v/pixel-matrix": "workspace:^",
-    "@pablo-v/pixel-qr": "workspace:^"
+    "@pablo-v/pixel-qr": "workspace:^",
+    "@pablo-v/status-indicator": "workspace:^",
+    "@pablo-v/code-block": "workspace:^",
+    "@pablo-v/tree-view": "workspace:^",
+    "@pablo-v/diff-viewer": "workspace:^",
+    "@pablo-v/virtual-list": "workspace:^",
+    "@pablo-v/carousel": "workspace:^",
+    "@pablo-v/kanban": "workspace:^"
   },
   "peerDependencies": {
     "react": "^19.0.0"

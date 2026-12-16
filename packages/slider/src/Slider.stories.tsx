@@ -16,7 +16,7 @@ const meta = {
   },
   args: { defaultValue: 60, showValue: true, segments: 20 },
   render: (args) => (
-    <div style={{ width: 320 }}>
+    <div style={{ width: 320, maxWidth: '100%' }}>
       <Field label="Concurrency" description="Builds that can run at the same time.">
         <Slider {...args} />
       </Field>
@@ -37,4 +37,12 @@ export const Disabled: Story = {
   args: { disabled: true },
   // WCAG 1.4.3 exempts inactive components from contrast, but axe cannot tell this one is disabled.
   parameters: { a11y: { config: { rules: [{ id: 'color-contrast', enabled: false }] } } },
+};
+
+export const Invalid: Story = {
+  render: (args) => (
+    <Field label="Concurrency" error="Your plan allows up to 40.">
+      <Slider {...args} defaultValue={70} />
+    </Field>
+  ),
 };

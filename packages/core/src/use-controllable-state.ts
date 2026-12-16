@@ -9,12 +9,13 @@ interface Options<T> {
 /**
  * State that can be either controlled (`value` provided) or uncontrolled
  * (`defaultValue`), with a single setter that always notifies `onChange`.
+ * The third item puts an uncontrolled value back to `defaultValue`, for a form's `reset`.
  */
 export function useControllableState<T>({
   value,
   defaultValue,
   onChange,
-}: Options<T>): [T, (next: T) => void] {
+}: Options<T>): [T, (next: T) => void, () => void] {
   const [internal, setInternal] = useState(defaultValue);
   const isControlled = value !== undefined;
   const current = isControlled ? value : internal;
@@ -30,5 +31,9 @@ export function useControllableState<T>({
     [isControlled],
   );
 
-  return [current, setValue];
+  const reset = () => {
+    if (!isControlled) setValue(defaultValue);
+  };
+
+  return [current, setValue, reset];
 }

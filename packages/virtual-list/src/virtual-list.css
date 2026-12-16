@@ -1,0 +1,24 @@
+.pxl-virtual-list {
+  position: relative;
+  max-block-size: 24rem;
+  overflow: auto;
+  overscroll-behavior: contain;
+  font-family: var(--pxl-font-sans);
+  font-size: var(--pxl-text-sm);
+  color: var(--pxl-fg);
+}
+
+.pxl-virtual-list:focus-visible {
+  outline: 2px solid var(--pxl-accent);
+  outline-offset: -2px;
+}
+
+.pxl-virtual-list__content {
+  position: relative;
+}
+
+.pxl-virtual-list__item {
+  position: absolute;
+  inset-inline: 0;
+  box-sizing: border-box;
+}

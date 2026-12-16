@@ -118,7 +118,7 @@ export function Login({ signIn, verifyCode, onSignedIn }: LoginProps) {
                 <PinInput
                   length={6}
                   value={code}
-                  onChange={setCode}
+                  onValueChange={setCode}
                   onComplete={submitCode}
                   disabled={pending}
                   autoFocus

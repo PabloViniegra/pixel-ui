@@ -41,17 +41,18 @@ export function useModalDialog(
     // A cancelled keydown stops the close request before `cancel` fires.
     onKeyDown: (event) => {
       own.onKeyDown?.(event);
-      if (!dismissible && event.key === 'Escape') event.preventDefault();
+      if (!dismissible && event.key === 'Escape' && isOwn(event)) event.preventDefault();
     },
     onCancel: (event) => {
       own.onCancel?.(event);
+      if (!isOwn(event)) return;
       event.preventDefault();
       if (dismissible) setOpen(false);
     },
     // Chrome skips the cancelable `cancel` on a repeated Escape and closes directly.
     onClose: (event) => {
       own.onClose?.(event);
-      if (!open) return;
+      if (!open || !isOwn(event)) return;
       if (dismissible) setOpen(false);
       else ref.current?.showModal();
     },
@@ -68,4 +69,10 @@ export function useModalDialog(
       pressedBackdrop.current = false;
     },
   };
+}
+
+// React propagates `cancel` and `close` through the component tree, so a nested
+// dialog's Escape would also reach (and close) every dialog around it.
+function isOwn(event: SyntheticEvent<HTMLDialogElement>) {
+  return (event.target as Element).closest('dialog') === event.currentTarget;
 }

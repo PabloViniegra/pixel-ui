@@ -1,3 +1,4 @@
+import { Field } from '@pablo-v/field';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
@@ -19,5 +20,19 @@ describe('Checkbox', () => {
   it('exposes the mixed state', () => {
     render(<Checkbox label="All" indeterminate />);
     expect(screen.getByRole('checkbox', { name: 'All' })).toBePartiallyChecked();
+  });
+});
+
+describe('Checkbox in forms', () => {
+  it('takes its label, error and invalid state from a Field', () => {
+    render(
+      <Field label="Terms" error="Accept the terms" required>
+        <Checkbox />
+      </Field>,
+    );
+    const box = screen.getByRole('checkbox', { name: /Terms/ });
+    expect(box).toBeInvalid();
+    expect(box).toBeRequired();
+    expect(box).toHaveAccessibleDescription('Accept the terms');
   });
 });

@@ -20,16 +20,16 @@ DOM event:
 | `Switch`                    | `boolean`                  | `onCheckedChange` |
 | `RadioGroup`                | `string`                   | `onValueChange`   |
 | `Slider`                    | `number`                   | `onValueChange`   |
-| `NumberField`               | `number \| null`           | `onChange`        |
-| `Rating`                    | `number`                   | `onChange`        |
-| `PinInput`                  | `string`                   | `onChange`        |
-| `Autocomplete`              | `string \| null`           | `onChange`        |
-| `MultiSelect`               | `string[]`                 | `onChange`        |
-| `DateField`, `DatePicker`   | `Date \| null`             | `onChange`        |
-| `DateRangePicker`           | `DateRange \| null`        | `onChange`        |
-| `TimeField`, `TimePicker`   | `string \| null` (`HH:mm`) | `onChange`        |
-| `ColorField`, `ColorPicker` | hex `string`               | `onChange`        |
-| `FileUpload`                | `File[]`                   | `onChange`        |
+| `NumberField`               | `number \| null`           | `onValueChange`   |
+| `Rating`                    | `number`                   | `onValueChange`   |
+| `PinInput`                  | `string`                   | `onValueChange`   |
+| `Autocomplete`              | `string \| null`           | `onValueChange`   |
+| `MultiSelect`               | `string[]`                 | `onValueChange`   |
+| `DateField`, `DatePicker`   | `Date \| null`             | `onValueChange`   |
+| `DateRangePicker`           | `DateRange \| null`        | `onValueChange`   |
+| `TimeField`, `TimePicker`   | `string \| null` (`HH:mm`) | `onValueChange`   |
+| `ColorField`, `ColorPicker` | hex `string`               | `onValueChange`   |
+| `FileUpload`                | `File[]`                   | `onValueChange`   |
 
 Pass `value={field.value}` and the callback as `field.onChange`; react-hook-form reads only the
 first argument, so the extra option argument of `Autocomplete` and `MultiSelect` is ignored.
@@ -45,8 +45,8 @@ Also pass `field.onBlur` and `field.ref` where the component accepts them (anyth
   to `error`. `Field` sets `aria-invalid` and `aria-describedby` on PixelUI controls; never set
   `invalid` yourself as well.
 - `RadioGroup` has its own `label` and `error`; do not wrap it in `Field`.
-- `Checkbox` and `Switch` carry their own label and have no error slot. Render the message in a
-  `Text tone="danger"` and point the control's `aria-describedby` at it.
+- `Checkbox` and `Switch` carry their own label: wrap them in a `Field` with only `error` to get
+  the message and `aria-invalid` without a second label.
 - Use `noValidate` on the `<form>` so the schema, not the browser, reports errors.
 
 ## Empty values in the schema

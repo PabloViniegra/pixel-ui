@@ -6,6 +6,7 @@ import './scroll-area.css';
 const tags = Array.from({ length: 40 }, (_, i) => `v1.${40 - i}.0`);
 
 const box = {
+  boxSizing: 'border-box',
   border: '1px solid var(--pxl-border)',
   borderRadius: 'var(--pxl-radius-lg)',
   fontFamily: 'var(--pxl-font-mono)',
@@ -42,7 +43,7 @@ export const Default: Story = {
 export const Horizontal: Story = {
   args: { orientation: 'horizontal', 'aria-label': 'Swatches' },
   render: (args) => (
-    <ScrollArea {...args} style={{ ...box, width: 360 }}>
+    <ScrollArea {...args} style={{ ...box, width: 360, maxWidth: '100%' }}>
       <div style={{ display: 'flex', gap: 8, padding: 12, width: 'max-content' }}>
         {Array.from({ length: 24 }, (_, i) => (
           <div

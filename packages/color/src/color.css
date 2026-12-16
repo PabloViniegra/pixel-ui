@@ -209,7 +209,7 @@
   font-family: var(--pxl-font-mono);
   font-size: var(--pxl-text-xs);
   font-variant-numeric: tabular-nums;
-  text-align: right;
+  text-align: end;
 }
 
 .pxl-color-slider[data-disabled] {

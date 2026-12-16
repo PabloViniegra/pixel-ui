@@ -1,6 +1,6 @@
 'use client';
 
-import { clamp, cx, type PixelSize, useControllableState } from '@pablo-v/core';
+import { clamp, cx, type PixelSize, useControllableState, useLinkClick } from '@pablo-v/core';
 import { ChevronLeftIcon, ChevronRightIcon } from '@pablo-v/pixel-icons';
 import type { ComponentPropsWithRef, MouseEvent, ReactNode } from 'react';
 
@@ -96,6 +96,7 @@ export function Pagination({
     onChange: onPageChange,
   });
   const page = clamp(pageState, 1, total);
+  const routeClick = useLinkClick();
 
   const control = (
     target: number,
@@ -119,7 +120,14 @@ export function Pagination({
           {children}
         </a>
       ) : (
-        <a {...common} href={getHref(target)} onClick={go}>
+        <a
+          {...common}
+          href={getHref(target)}
+          onClick={(event) => {
+            go(event);
+            routeClick(event);
+          }}
+        >
           {children}
         </a>
       );

@@ -1,5 +1,6 @@
 import { Button } from '@pablo-v/button';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor, within } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { Popover } from './Popover.js';
 import '@pablo-v/button/style.css';
@@ -42,3 +43,21 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {};
 
 export const AlignStart: Story = { args: { align: 'start' } };
+
+/** Keyboard only: Enter opens, Escape closes and returns focus to the trigger. Left open so the open state is audited. */
+export const KeyboardOpen: Story = {
+  tags: ['!autodocs'],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole('button', { name: 'Protection' });
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    await page.findByRole('dialog', { name: 'Deployment protection' });
+    await userEvent.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
+    await waitFor(() => expect(page.queryByRole('dialog')).not.toBeInTheDocument());
+    await userEvent.keyboard('{Enter}');
+    await page.findByRole('dialog', { name: 'Deployment protection' });
+  },
+};

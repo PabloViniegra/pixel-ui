@@ -1,5 +1,6 @@
 import { Button } from '@pablo-v/button';
 import type { Meta, StoryObj } from '@storybook/react-vite';
+import { expect, waitFor, within } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { Dialog, DialogClose } from './Dialog.js';
 import '@pablo-v/button/style.css';
@@ -66,5 +67,19 @@ export const WithBody: Story = {
         with.
       </p>
     ),
+  },
+};
+
+/** Keyboard only: Enter opens and focus moves inside. Left open so the open state is audited; Escape and focus return need real key presses and live in apps/docs/src/keyboard. */
+export const KeyboardOpen: Story = {
+  tags: ['!autodocs'],
+  play: async ({ canvas, canvasElement, userEvent }) => {
+    const page = within(canvasElement.ownerDocument.body);
+    const trigger = canvas.getByRole('button', { name: 'View deployment' });
+    await userEvent.tab();
+    await expect(trigger).toHaveFocus();
+    await userEvent.keyboard('{Enter}');
+    const dialog = await page.findByRole('dialog', { name: 'Deployment details' });
+    await waitFor(() => expect(dialog).toContainElement(document.activeElement as HTMLElement));
   },
 };

@@ -65,6 +65,8 @@ export interface CalendarSingleProps extends CalendarBaseProps {
   /** Initial selected day when uncontrolled. */
   defaultValue?: Date | null;
   /** Called with the picked day. */
+  onValueChange?: (date: Date) => void;
+  /** @deprecated Renamed to `onValueChange`; removed in 1.0. */
   onChange?: (date: Date) => void;
 }
 
@@ -76,6 +78,8 @@ export interface CalendarRangeProps extends CalendarBaseProps {
   /** Initial range when uncontrolled. */
   defaultValue?: DateRange | null;
   /** Called once both ends are picked; `start` is never after `end`. */
+  onValueChange?: (range: DateRange) => void;
+  /** @deprecated Renamed to `onValueChange`; removed in 1.0. */
   onChange?: (range: DateRange) => void;
 }
 
@@ -97,6 +101,7 @@ export function Calendar(props: CalendarProps) {
     mode = 'single',
     value: valueProp,
     defaultValue = null,
+    onValueChange,
     onChange,
     month: monthProp,
     defaultMonth,
@@ -116,7 +121,7 @@ export function Calendar(props: CalendarProps) {
   const [value, setValue] = useControllableState<Date | DateRange | null>({
     value: valueProp,
     defaultValue,
-    onChange: onChange as ((v: Date | DateRange | null) => void) | undefined,
+    onChange: (onValueChange ?? onChange) as ((v: Date | DateRange | null) => void) | undefined,
   });
   const selectedDate = mode === 'single' ? (value as Date | null) : null;
   const selectedRange = mode === 'range' ? (value as DateRange | null) : null;
@@ -165,8 +170,14 @@ export function Calendar(props: CalendarProps) {
   const resolvedWeekStart = weekStartsOn ?? weekStartOf(locale);
   const formats = useMemo(
     () => ({
-      title: new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' }),
+      // The grid is Gregorian, so names follow it even where the locale's own calendar differs (fa-IR, th-TH).
+      title: new Intl.DateTimeFormat(locale, {
+        month: 'long',
+        year: 'numeric',
+        calendar: 'gregory',
+      }),
       day: new Intl.DateTimeFormat(locale, {
+        calendar: 'gregory',
         weekday: 'long',
         year: 'numeric',
         month: 'long',

@@ -3,7 +3,7 @@ import { create } from 'storybook/theming';
 export const pixelTheme = create({
   base: 'dark',
   brandTitle: 'PixelUI',
-  brandUrl: 'https://github.com/OWNER/pixel-ui',
+  brandUrl: 'https://github.com/PabloViniegra/pixel-ui',
   brandTarget: '_blank',
 
   fontBase: '"Geist", system-ui, sans-serif',

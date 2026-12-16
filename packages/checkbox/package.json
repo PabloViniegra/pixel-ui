@@ -33,6 +33,7 @@
   },
   "dependencies": {
     "@pablo-v/core": "workspace:^",
+    "@pablo-v/field": "workspace:^",
     "@pablo-v/pixel-icons": "workspace:^"
   },
   "peerDependencies": {

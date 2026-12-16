@@ -1,6 +1,7 @@
 import { Field } from '@pablo-v/field';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { MultiSelect } from './MultiSelect.js';
 
@@ -11,7 +12,12 @@ function setup(defaultValue: string[] = []) {
   render(
     <form aria-label="env">
       <Field label="Environments">
-        <MultiSelect options={options} defaultValue={defaultValue} onChange={onChange} name="env" />
+        <MultiSelect
+          options={options}
+          defaultValue={defaultValue}
+          onValueChange={onChange}
+          name="env"
+        />
       </Field>
     </form>,
   );
@@ -131,5 +137,74 @@ describe('MultiSelect', () => {
     await userEvent.keyboard('{Backspace}');
     expect(status.textContent).not.toBe(before);
     expect(status).toHaveTextContent('Preview removed');
+  });
+});
+
+describe('MultiSelect in forms', () => {
+  it('returns to defaultValue when its form resets', async () => {
+    render(
+      <form aria-label="Filters">
+        <MultiSelect
+          aria-label="Regions"
+          name="region"
+          options={options}
+          defaultValue={['Production']}
+        />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const form = screen.getByRole('form') as HTMLFormElement;
+    await userEvent.click(screen.getByRole('combobox'));
+    await userEvent.keyboard('{ArrowDown}');
+    await userEvent.click(screen.getByRole('option', { name: 'Preview' }));
+    expect(new FormData(form).getAll('region')).toEqual(['Production', 'Preview']);
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(new FormData(form).getAll('region')).toEqual(['Production']);
+  });
+});
+
+const CITIES = [
+  { value: 'fra1', label: 'Frankfurt' },
+  { value: 'gru1', label: 'São Paulo' },
+  { value: 'sfo1', label: 'San Francisco' },
+];
+
+// Stands in for a server search: only the matches come back as options.
+const search = (text: string) =>
+  CITIES.filter((c) => c.label.toLowerCase().includes(text.toLowerCase()));
+
+function AsyncCities({ onValueChange }: { onValueChange: (v: string[]) => void }) {
+  const [results, setResults] = useState(CITIES);
+  return (
+    <MultiSelect
+      aria-label="Cities"
+      options={results}
+      filter={() => true}
+      onInputChange={(text) => setResults(search(text))}
+      onValueChange={onValueChange}
+    />
+  );
+}
+
+describe('MultiSelect with async options', () => {
+  it('keeps chips for picks the new results no longer include', async () => {
+    const onValueChange = vi.fn();
+    render(<AsyncCities onValueChange={onValueChange} />);
+    const input = screen.getByRole('combobox', { name: 'Cities' });
+    await userEvent.type(input, 'fra');
+    await userEvent.click(screen.getByRole('option', { name: 'Frankfurt' }));
+    await userEvent.type(input, 'são');
+    await userEvent.click(screen.getByRole('option', { name: 'São Paulo' }));
+
+    expect(onValueChange).toHaveBeenLastCalledWith(['fra1', 'gru1'], [CITIES[0], CITIES[1]]);
+    expect(screen.getByRole('button', { name: 'Remove Frankfurt' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Remove São Paulo' })).toBeInTheDocument();
+  });
+
+  it('shows the loading message instead of the empty one while fetching', async () => {
+    render(<MultiSelect aria-label="Tags" options={[]} loading loadingMessage="Searching…" />);
+    await userEvent.type(screen.getByRole('combobox', { name: 'Tags' }), 'fr');
+    expect(screen.getAllByText('Searching…').length).toBeGreaterThan(0);
+    expect(screen.queryByText('No results')).not.toBeInTheDocument();
   });
 });

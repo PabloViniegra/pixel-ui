@@ -1,0 +1,90 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+import './docs.css';
+
+<Meta title="Accessibility" />
+
+# Accessibility
+
+PixelUI targets **WCAG 2.2 AA**. Every story is a test: `pnpm test:stories` renders each one in
+headless Chromium and fails CI on any of the checks below. Manual screen reader passes cover
+what automation cannot.
+
+## Automated checks
+
+| Check                                            | WCAG                    | Where it runs                                    |
+| ------------------------------------------------ | ----------------------- | ------------------------------------------------ |
+| axe rules for WCAG 2.0, 2.1 and 2.2 A/AA         | Most A/AA, incl. 2.5.8  | Every story, dark and light themes               |
+| Text contrast measured on the rendered pixels    | 1.4.3                   | Every story, dark and light themes               |
+| Open states (menus, dialogs, pickers, tooltips)  | All of the above        | `KeyboardOpen` stories leave the overlay open    |
+| Keyboard-only operation                          | 2.1.1, 2.4.3, 2.4.7     | Play functions that only use Tab, Enter, arrows  |
+| Escape, focus return, nested modals, Shift+F10   | 2.1.1, 2.1.2, 2.4.3     | `*.browser.test.tsx` with Playwright's keyboard  |
+| No horizontal scroll at 320×256 (400% zoom)      | 1.4.10                  | Every story, `storybook-strict` project          |
+| Nothing animates under `prefers-reduced-motion`  | 2.3.3                   | Every story, `storybook-strict` project          |
+
+axe's own contrast rule gives up on text over translucent layers, `color-mix()` or sibling
+surfaces. The contrast check composites the real stack under each text node instead, so it
+catches what axe reports as "incomplete". Text over images or gradients is skipped.
+
+### Opting a story out
+
+Only for content that is exempt under WCAG, with a comment saying why:
+
+```tsx
+parameters: {
+  contrast: false, // Logo text, exempt under 1.4.3
+  reflow: false,   // Data table: two-dimensional scrolling is allowed by 1.4.10
+  motion: false,   // The animation is the content (essential under 2.3.3)
+}
+```
+
+### Writing keyboard stories
+
+Drive the story with the keyboard only, from the top of the page, and leave the interesting
+state open so axe and the contrast check audit it:
+
+```tsx
+export const KeyboardOpen: Story = {
+  tags: ['!autodocs'],
+  play: async ({ canvas, userEvent }) => {
+    const trigger = canvas.getByRole('button', { name: 'Deployment actions' });
+    for (let i = 0; i < 12 && document.activeElement !== trigger; i++) await userEvent.tab();
+    await userEvent.keyboard('{Enter}');
+    await expect(canvas.getByRole('menuitem', { name: 'Visit' })).toHaveFocus();
+  },
+};
+```
+
+Storybook's `userEvent` dispatches synthetic events, which the browser ignores for built-in
+behaviour: Escape on a native `<dialog>` and Shift+F10 opening a context menu. Test those in
+`packages/<name>/src/<Name>.browser.test.tsx`, using `userEvent` from `vitest/browser`.
+
+## Manual checks
+
+Run these before releasing a new component, or a change to its keyboard model or semantics.
+
+**Keyboard only.** Unplug the mouse. Every action is reachable with Tab, Shift+Tab, Enter,
+Space, Escape and arrows; focus is always visible and never lands behind an overlay; closing an
+overlay returns focus to whatever opened it.
+
+**Screen readers.** At minimum NVDA with Firefox or Chrome on Windows, and VoiceOver with
+Safari on macOS and iOS. Check that:
+
+- the role, name and state are announced on focus (`expanded`, `selected`, `checked`, `invalid`);
+- errors and hints are read with their field;
+- live updates (toasts, copy confirmations, result counts) are announced once, not repeated;
+- dialogs announce their title and trap the virtual cursor.
+
+**Zoom.** 200% browser zoom and 200% text-only zoom: no clipped or overlapping text.
+
+**Touch.** On a phone, every control is easy to hit (2.5.8 asks for 24×24 CSS px), tooltips have
+another way in, and nothing needs a hover.
+
+**Forced colours.** Windows High Contrast: borders, focus rings and selected states stay
+visible.
+
+## Known gaps
+
+- Animations driven by `requestAnimationFrame` or timers (ScrambleText, PixelMatrix) are invisible
+  to the motion check. They use `usePrefersReducedMotion`; verify them by hand.
+- Non-text contrast (1.4.11) for borders and icons is not measured.
+- Screen reader output is not automated.

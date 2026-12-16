@@ -11,7 +11,7 @@ describe('DateField', () => {
     const onChange = vi.fn();
     render(
       <Field label="Start date">
-        <DateField locale="en-US" onChange={onChange} name="start" />
+        <DateField locale="en-US" onValueChange={onChange} name="start" />
       </Field>,
     );
     const group = screen.getByRole('group', { name: 'Start date' });
@@ -40,7 +40,7 @@ describe('DateField', () => {
         locale="en-GB"
         aria-label="Due"
         defaultValue={new Date(2026, 0, 31)}
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     );
     const day = screen.getByRole('spinbutton', { name: 'Day' });
@@ -61,7 +61,7 @@ describe('DateField', () => {
         locale="en-GB"
         aria-label="Due"
         value={new Date(2026, 0, 31)}
-        onChange={onChange}
+        onValueChange={onChange}
       />,
     );
     const day = screen.getByRole('spinbutton', { name: 'Day' });
@@ -105,5 +105,22 @@ describe('DateField', () => {
       language.mockRestore();
       errors.mockRestore();
     }
+  });
+});
+
+describe('DateField in forms', () => {
+  it('drops a partly typed date when its form resets', async () => {
+    render(
+      <form>
+        <DateField aria-label="Start" locale="en-US" />
+        <button type="reset">Reset</button>
+      </form>,
+    );
+    const [month] = screen.getAllByRole('spinbutton');
+    await userEvent.click(month as HTMLElement);
+    await userEvent.keyboard('3');
+    expect(month).toHaveValue('03');
+    await userEvent.click(screen.getByRole('button', { name: 'Reset' }));
+    expect(screen.getAllByRole('spinbutton')[0]).toHaveValue('');
   });
 });

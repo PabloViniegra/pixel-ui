@@ -13,7 +13,6 @@ import {
   Select,
   Slider,
   Stack,
-  Text,
   Textarea,
 } from '@pablo-v/react';
 import { Controller, useForm } from 'react-hook-form';
@@ -113,7 +112,7 @@ export function NewProjectForm({ create }: { create: (values: FormOutput) => Pro
                 ref={field.ref}
                 name={field.name}
                 value={field.value}
-                onChange={field.onChange}
+                onValueChange={field.onChange}
                 onBlur={field.onBlur}
                 min={1}
                 max={50}
@@ -127,7 +126,7 @@ export function NewProjectForm({ create }: { create: (values: FormOutput) => Pro
           name="launch"
           render={({ field, fieldState }) => (
             <Field label="Launch date" required error={fieldState.error?.message}>
-              <DatePicker name={field.name} value={field.value} onChange={field.onChange} />
+              <DatePicker name={field.name} value={field.value} onValueChange={field.onChange} />
             </Field>
           )}
         />
@@ -142,7 +141,7 @@ export function NewProjectForm({ create }: { create: (values: FormOutput) => Pro
                 name={field.name}
                 options={['api', 'web', 'worker', 'cron', 'edge', 'internal']}
                 value={field.value}
-                onChange={field.onChange}
+                onValueChange={field.onChange}
                 onBlur={field.onBlur}
               />
             </Field>
@@ -172,19 +171,9 @@ export function NewProjectForm({ create }: { create: (values: FormOutput) => Pro
 
         <Checkbox {...register('public')} label="Public project" />
 
-        <Stack gap={1}>
-          <Checkbox
-            {...register('terms')}
-            label="I accept the terms of service"
-            aria-invalid={errors.terms ? true : undefined}
-            aria-describedby={errors.terms ? 'terms-error' : undefined}
-          />
-          {errors.terms && (
-            <Text id="terms-error" size="sm" tone="danger">
-              {errors.terms.message}
-            </Text>
-          )}
-        </Stack>
+        <Field error={errors.terms?.message}>
+          <Checkbox {...register('terms')} label="I accept the terms of service" />
+        </Field>
 
         <Button type="submit" loading={isSubmitting}>
           Create project
