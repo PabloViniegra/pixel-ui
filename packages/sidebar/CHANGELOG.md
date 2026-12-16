@@ -1,5 +1,22 @@
 # @pablo-v/sidebar
 
+## 0.2.0
+
+### Minor Changes
+
+- 0ae4d1d: Add `SidebarProvider` and `SidebarTrigger`: inside the provider, the sidebar becomes an off-canvas panel below 768px, opened by the trigger and closed by Escape, an outside press, leaving it with Tab or choosing an item. CSS picks the mode, so server-rendered markup does not shift. Without the provider nothing changes.
+
+### Patch Changes
+
+- 0ae4d1d: Right-to-left support: floating `align="start"`/`"end"` follows the reading direction, the Switch thumb slides from the right, and close buttons, the sidebar border, current-item markers, menu shortcuts, navbar panels and numeric values use logical properties.
+- 0ae4d1d: Add `RouterProvider`: wrap the app once with your router's `navigate` (Next.js `router.push`, React Router `useNavigate()`) and plain clicks on `Link`, `CardLink`, `BreadcrumbItem`, `NavbarLink`, `NavbarMenuLink`, `SidebarItem` and `Pagination` links navigate client-side. Modified clicks, other origins, new-tab targets and downloads stay with the browser.
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+  - @pablo-v/pixel-icons@1.3.4
+
 ## 0.1.2
 
 ### Patch Changes

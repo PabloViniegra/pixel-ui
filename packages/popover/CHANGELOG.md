@@ -1,5 +1,16 @@
 # @pablo-v/popover
 
+## 1.0.5
+
+### Patch Changes
+
+- 0ae4d1d: Popover closes when keyboard focus moves past it, so a non-modal panel no longer stays open over content the user tabbed to.
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+
 ## 1.0.4
 
 ### Patch Changes

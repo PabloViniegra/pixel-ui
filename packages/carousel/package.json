@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/carousel",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Slideshow with previous/next controls, slide picker, swipe and optional auto-rotation.",
   "license": "MIT",
   "type": "module",

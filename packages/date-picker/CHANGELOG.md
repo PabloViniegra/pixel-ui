@@ -1,5 +1,28 @@
 # @pablo-v/date-picker
 
+## 0.2.0
+
+### Minor Changes
+
+- 0ae4d1d: Add `onValueChange` to every component that reported its value through `onChange(value)`, so
+  `onChange` is always the native event. `onChange(value)` still works as a deprecated alias until
+  1.0; `onValueChange` wins when both are passed.
+
+### Patch Changes
+
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+  - @pablo-v/date-field@0.2.0
+  - @pablo-v/calendar@0.2.0
+  - @pablo-v/field@1.1.5
+  - @pablo-v/input@1.0.5
+  - @pablo-v/pixel-icons@1.3.4
+
 ## 0.1.4
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/context-menu",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "description": "Right-click menu built on the menu primitives",
   "license": "MIT",
   "repository": {

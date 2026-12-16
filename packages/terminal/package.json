@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/terminal",
-  "version": "1.1.2",
+  "version": "1.1.3",
   "description": "Streaming log viewer with autoscroll, level colours and a block cursor",
   "license": "MIT",
   "repository": {

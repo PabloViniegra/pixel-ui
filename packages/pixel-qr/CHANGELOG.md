@@ -1,5 +1,16 @@
 # @pablo-v/pixel-qr
 
+## 0.1.1
+
+### Patch Changes
+
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+  - @pablo-v/pixel-icons@1.3.4
+
 ## 0.1.0
 
 ### Minor Changes

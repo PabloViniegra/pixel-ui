@@ -1,5 +1,16 @@
 # @pablo-v/input
 
+## 1.0.5
+
+### Patch Changes
+
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+  - @pablo-v/field@1.1.5
+
 ## 1.0.4
 
 ### Patch Changes

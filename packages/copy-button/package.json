@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/copy-button",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Button that copies text to the clipboard and confirms it",
   "license": "MIT",
   "repository": {
