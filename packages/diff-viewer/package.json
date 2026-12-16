@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Unified line diff with line numbers, collapsible unchanged runs and accessible change markers",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PabloViniegra/pixel-ui.git",
+    "directory": "packages/diff-viewer"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"

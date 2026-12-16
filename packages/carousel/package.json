@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Slideshow with previous/next controls, slide picker, swipe and optional auto-rotation.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PabloViniegra/pixel-ui.git",
+    "directory": "packages/carousel"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"

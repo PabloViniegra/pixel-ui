@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Read-only code block with copy button, line numbers and line highlighting",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PabloViniegra/pixel-ui.git",
+    "directory": "packages/code-block"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"

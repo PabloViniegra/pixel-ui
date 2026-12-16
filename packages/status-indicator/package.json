@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Status dot with a visible label and a distinct pixel shape per status",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PabloViniegra/pixel-ui.git",
+    "directory": "packages/status-indicator"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"

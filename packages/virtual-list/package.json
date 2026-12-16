@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Windowed list that renders only the rows in view, for thousands of items.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PabloViniegra/pixel-ui.git",
+    "directory": "packages/virtual-list"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"

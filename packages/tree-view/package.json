@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Hierarchical list with keyboard navigation, expandable branches and single selection",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PabloViniegra/pixel-ui.git",
+    "directory": "packages/tree-view"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"

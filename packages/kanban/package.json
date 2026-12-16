@@ -3,6 +3,11 @@
   "version": "0.1.0",
   "description": "Board of columns with cards that move by drag and drop or keyboard.",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PabloViniegra/pixel-ui.git",
+    "directory": "packages/kanban"
+  },
   "type": "module",
   "sideEffects": [
     "*.css"
