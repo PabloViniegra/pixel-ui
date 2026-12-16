@@ -1,5 +1,121 @@
 # @pablo-v/react
 
+## 0.9.0
+
+### Minor Changes
+
+- 0ae4d1d: Add `Carousel`: scroll-snap slideshow with previous/next buttons, a slide picker, native swipe and keyboard scrolling, optional loop, and optional auto-rotation with a pause control that pauses on hover and focus and respects reduced motion.
+- 0ae4d1d: Add `DiffViewer`: a unified line diff with old/new line numbers, collapsible runs of unchanged lines, final-newline changes and +/− markers announced to screen readers. The `diffLines` helper is exported for custom renderers and uses linear memory when the edit trace exceeds its budget.
+- 0ae4d1d: Add `Kanban`: a board of columns whose cards move by drag and drop or from the keyboard (pick up, arrows, drop, cancel), with screen reader announcements, drop markers that never shift the layout, and translatable messages.
+- 0ae4d1d: Add `RouterProvider`: wrap the app once with your router's `navigate` (Next.js `router.push`, React Router `useNavigate()`) and plain clicks on `Link`, `CardLink`, `BreadcrumbItem`, `NavbarLink`, `NavbarMenuLink`, `SidebarItem` and `Pagination` links navigate client-side. Modified clicks, other origins, new-tab targets and downloads stay with the browser.
+- 0ae4d1d: New components. `StatusIndicator`: a status shape plus a visible label, with a distinct shape per tone so state does not rely on colour, optional `pulse` and `live` announcements. `CodeBlock`: read-only code with a copy button, optional title and language, line numbers, `startLine`, highlighted lines and opt-in wrapping.
+- 0ae4d1d: New `TreeView`: hierarchical list following the WAI-ARIA tree pattern, with single selection (`value`/`onValueChange`), controllable `expanded` branches, arrow, Home/End and type-ahead navigation, RTL and disabled items. New MCP pattern `data-grid`: a server-driven TanStack Table grid with bulk selection, column visibility, row actions, skeleton loading and retry.
+- 0ae4d1d: Add `VirtualList`: renders only the rows in view for lists of thousands of items, with fixed or per-item row heights, positions announced in the whole list, and focus kept when the focused row scrolls away.
+
+### Patch Changes
+
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+  - @pablo-v/tokens@0.2.7
+  - @pablo-v/autocomplete@0.3.0
+  - @pablo-v/card@1.2.0
+  - @pablo-v/chip@0.1.5
+  - @pablo-v/copy-button@0.1.2
+  - @pablo-v/toggle@0.2.0
+  - @pablo-v/multi-select@0.3.0
+  - @pablo-v/command-menu@1.1.2
+  - @pablo-v/carousel@0.1.0
+  - @pablo-v/avatar@0.1.5
+  - @pablo-v/kbd@1.1.0
+  - @pablo-v/marquee@0.2.0
+  - @pablo-v/timeline@0.1.4
+  - @pablo-v/typography@0.1.2
+  - @pablo-v/diff-viewer@0.1.0
+  - @pablo-v/checkbox@1.1.0
+  - @pablo-v/switch@1.1.0
+  - @pablo-v/slider@1.1.0
+  - @pablo-v/rating@0.2.0
+  - @pablo-v/file-upload@0.4.0
+  - @pablo-v/radio@1.0.5
+  - @pablo-v/pin-input@0.2.0
+  - @pablo-v/number-field@0.3.0
+  - @pablo-v/time-field@0.2.0
+  - @pablo-v/date-field@0.2.0
+  - @pablo-v/date-range-picker@0.2.0
+  - @pablo-v/color@0.3.0
+  - @pablo-v/dialog@1.1.2
+  - @pablo-v/drawer@0.2.2
+  - @pablo-v/flip-clock@1.0.4
+  - @pablo-v/calendar@0.2.0
+  - @pablo-v/kanban@0.1.0
+  - @pablo-v/menu@1.0.6
+  - @pablo-v/navbar@0.1.6
+  - @pablo-v/sidebar@0.2.0
+  - @pablo-v/pixel-image@1.1.1
+  - @pablo-v/progress@1.1.2
+  - @pablo-v/date-picker@0.2.0
+  - @pablo-v/popover@1.0.5
+  - @pablo-v/link@0.1.4
+  - @pablo-v/breadcrumb@1.0.3
+  - @pablo-v/pagination@0.1.4
+  - @pablo-v/skeleton@1.0.4
+  - @pablo-v/status-indicator@0.1.0
+  - @pablo-v/code-block@0.1.0
+  - @pablo-v/tree-view@0.1.0
+  - @pablo-v/virtual-list@0.1.0
+  - @pablo-v/accordion@1.0.4
+  - @pablo-v/alert@0.1.5
+  - @pablo-v/alert-dialog@0.1.3
+  - @pablo-v/badge@1.0.4
+  - @pablo-v/button@1.1.2
+  - @pablo-v/collapsible@0.1.3
+  - @pablo-v/context-menu@0.2.4
+  - @pablo-v/empty-state@0.1.2
+  - @pablo-v/field@1.1.5
+  - @pablo-v/hover-card@0.1.3
+  - @pablo-v/input@1.0.5
+  - @pablo-v/layout@0.1.2
+  - @pablo-v/loader@1.0.2
+  - @pablo-v/mini-chart@1.1.2
+  - @pablo-v/password-input@0.1.2
+  - @pablo-v/pixel-avatar@1.0.2
+  - @pablo-v/pixel-icons@1.3.4
+  - @pablo-v/pixel-matrix@0.1.1
+  - @pablo-v/pixel-qr@0.1.1
+  - @pablo-v/pixel-transition@1.0.2
+  - @pablo-v/resizable@0.2.2
+  - @pablo-v/scramble-text@1.0.2
+  - @pablo-v/scroll-area@0.1.2
+  - @pablo-v/search-input@0.1.2
+  - @pablo-v/select@1.0.6
+  - @pablo-v/separator@1.0.3
+  - @pablo-v/stepper@0.2.5
+  - @pablo-v/table@1.1.2
+  - @pablo-v/tabs@1.0.5
+  - @pablo-v/terminal@1.1.3
+  - @pablo-v/textarea@1.0.3
+  - @pablo-v/toast@1.2.2
+  - @pablo-v/toolbar@0.1.3
+  - @pablo-v/tooltip@1.0.4
+
 ## 0.8.0
 
 ### Minor Changes

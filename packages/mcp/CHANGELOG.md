@@ -1,5 +1,83 @@
 # @pablo-v/mcp
 
+## 0.5.0
+
+### Minor Changes
+
+- 0ae4d1d: Add `Carousel`: scroll-snap slideshow with previous/next buttons, a slide picker, native swipe and keyboard scrolling, optional loop, and optional auto-rotation with a pause control that pauses on hover and focus and respects reduced motion.
+- 0ae4d1d: Add `DiffViewer`: a unified line diff with old/new line numbers, collapsible runs of unchanged lines, final-newline changes and +/− markers announced to screen readers. The `diffLines` helper is exported for custom renderers and uses linear memory when the edit trace exceeds its budget.
+- 0ae4d1d: Add `Kanban`: a board of columns whose cards move by drag and drop or from the keyboard (pick up, arrows, drop, cancel), with screen reader announcements, drop markers that never shift the layout, and translatable messages.
+- 0ae4d1d: New components. `StatusIndicator`: a status shape plus a visible label, with a distinct shape per tone so state does not rely on colour, optional `pulse` and `live` announcements. `CodeBlock`: read-only code with a copy button, optional title and language, line numbers, `startLine`, highlighted lines and opt-in wrapping.
+- 0ae4d1d: New `TreeView`: hierarchical list following the WAI-ARIA tree pattern, with single selection (`value`/`onValueChange`), controllable `expanded` branches, arrow, Home/End and type-ahead navigation, RTL and disabled items. New MCP pattern `data-grid`: a server-driven TanStack Table grid with bulk selection, column visibility, row actions, skeleton loading and retry.
+- 0ae4d1d: Add `VirtualList`: renders only the rows in view for lists of thousands of items, with fixed or per-item row heights, positions announced in the whole list, and focus kept when the focused row scrolls away.
+
+### Patch Changes
+
+- 0ae4d1d: Accessibility fixes found by the new WCAG 2.2 test pipeline:
+
+  - Escape in a nested Dialog, AlertDialog or Drawer now closes only the innermost one. React propagated the `cancel` event to every dialog around it, so the whole stack closed at once.
+  - `prefers-reduced-motion` now also stops the fade on dialog backdrops.
+  - The Autocomplete and MultiSelect popup now scrolls the listbox itself, so axe recognises it as a combobox popup when it overflows on short screens.
+  - Card uses `box-sizing: border-box`, so `width: 100%` or `max-width: 100%` no longer overflows its container by the padding.
+
+- 0ae4d1d: Actions fixes:
+
+  - Removing a chip moves focus to the next chip, or the previous one, instead of dropping it on the page. Truncated labels show the full text on hover.
+  - CopyButton falls back to the browser's copy command where the Clipboard API is missing (plain-HTTP pages), and announces repeat copies again.
+  - `ToggleGroup disabled` disables every item.
+
+- 0ae4d1d: Autocomplete and MultiSelect: `loading` and `loadingMessage` props for server-side search. While no option is listed, the list shows the loading message instead of `emptyMessage`.
+- 0ae4d1d: CommandMenu no longer renders an empty listbox when a search has no results, which axe flagged under `aria-required-children`; the search input reports `aria-expanded="false"` in that state. The FileUpload usage guide now documents how `accept` rules match, why `image/*` admits WEBP and GIF, and each rejection reason.
+- 0ae4d1d: Data display fixes:
+
+  - Avatar initials take whole characters (accents, combining marks, emoji), skip leading quotes and brackets, and use a single character for Chinese, Japanese and Korean names.
+  - Kbd: write `Mod`, `Ctrl`, `Alt`, `Shift` and `Meta` in `keys` to show the viewer's platform keys (`Mod` is ⌘ on Apple, Ctrl elsewhere). Symbol keys such as ⌘, ⌥ and ⌫ get a spoken name. New `useKbdPlatform` hook.
+  - Marquee shows a pause/play button by default (WCAG 2.2.2), with `defaultPaused`, `onPausedChange`, `pauseLabel`, `playLabel` and `controls={false}` for a custom control. Focus now pauses only while it is on the strip, so the button can resume it. The strip, its focus outline and the edge fade moved to an inner `pxl-marquee__viewport` element.
+  - `CardTitle level` sets the heading element (`h2`–`h6`, default `h3`).
+  - Timeline wraps long URLs and hashes instead of overflowing narrow screens.
+  - `Text truncate` now works on inline elements such as `as="span"`.
+
+- 0ae4d1d: Form controls follow one contract for `Field`, native forms and reset.
+
+  - Checkbox, Switch, Slider, Rating, SegmentedControl and FileUpload take the label, error,
+    `required` and `disabled` from a surrounding `Field`, and accept `invalid`.
+  - Switch submits `value` (default `'on'`) under `name` while on. SegmentedControl submits its
+    value under `name`. FileUpload accepts `name` and `required` and keeps the native input in sync
+    with the kept files, so `FormData` and Server Actions receive them.
+  - Rating accepts `required`.
+  - Uncontrolled custom controls return to `defaultValue` when their form is reset, dropping any
+    partly typed value. They respect cancelled resets and the owning form, including controls
+    associated through `form`.
+  - Core: `useFormReset`; `useControllableState` also returns a `reset`; `mergeRefs` runs React 19
+    ref cleanups.
+  - SegmentedControl no longer loses its sliding indicator when given a `ref`.
+  - Dialog, Drawer, FlipClock and ColorSwatch type `size` as `PixelSize` (same values).
+
+- 0ae4d1d: Regional formats, autofill and server search for form controls.
+
+  - NumberField accepts `locale` and `formatOptions`: it shows and reads the locale's separators
+    (`1.234,5` in `de-DE`), currency and units. Rounding to the step no longer drifts (2.55 with
+    step 0.1 gives 2.6) and steps written as `1e-7` work.
+  - PinInput accepts `autoComplete` (`off` for a PIN the user remembers). An autofilled code over a
+    filled first cell no longer loses its first character.
+  - MultiSelect accepts `inputValue` and `onInputChange` for server search. MultiSelect chips and the
+    Autocomplete label survive results that no longer include the chosen options, and both report
+    `aria-expanded="false"` while no option is listed.
+  - TimeField takes the period from the first letter of the locale's labels too.
+  - ColorField no longer truncates pasted text into a different colour; Escape restores the last
+    valid one.
+  - Calendar and DateField stay Gregorian in locales with another default calendar (`fa-IR`,
+    `th-TH`).
+
+- 0ae4d1d: Right-to-left support: floating `align="start"`/`"end"` follows the reading direction, the Switch thumb slides from the right, and close buttons, the sidebar border, current-item markers, menu shortcuts, navbar panels and numeric values use logical properties.
+- 0ae4d1d: Add `onValueChange` to every component that reported its value through `onChange(value)`, so
+  `onChange` is always the native event. `onChange(value)` still works as a deprecated alias until
+  1.0; `onValueChange` wins when both are passed.
+- 0ae4d1d: Popover closes when keyboard focus moves past it, so a non-modal panel no longer stays open over content the user tabbed to.
+- 0ae4d1d: Add `RouterProvider`: wrap the app once with your router's `navigate` (Next.js `router.push`, React Router `useNavigate()`) and plain clicks on `Link`, `CardLink`, `BreadcrumbItem`, `NavbarLink`, `NavbarMenuLink`, `SidebarItem` and `Pagination` links navigate client-side. Modified clicks, other origins, new-tab targets and downloads stay with the browser.
+- 0ae4d1d: Add `SidebarProvider` and `SidebarTrigger`: inside the provider, the sidebar becomes an off-canvas panel below 768px, opened by the trigger and closed by Escape, an outside press, leaving it with Tab or choosing an item. CSS picks the mode, so server-rendered markup does not shift. Without the provider nothing changes.
+- 0ae4d1d: Skeleton: each of the `lines` now takes one full line-height, so a text placeholder is as tall as the text it stands for and no longer shifts the layout when the content arrives.
+
 ## 0.4.1
 
 ### Patch Changes

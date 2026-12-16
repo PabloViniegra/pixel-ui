@@ -1,5 +1,22 @@
 # @pablo-v/chip
 
+## 0.1.5
+
+### Patch Changes
+
+- 0ae4d1d: Actions fixes:
+
+  - Removing a chip moves focus to the next chip, or the previous one, instead of dropping it on the page. Truncated labels show the full text on hover.
+  - CopyButton falls back to the browser's copy command where the Clipboard API is missing (plain-HTTP pages), and announces repeat copies again.
+  - `ToggleGroup disabled` disables every item.
+
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+  - @pablo-v/pixel-icons@1.3.4
+
 ## 0.1.4
 
 ### Patch Changes

@@ -1,5 +1,38 @@
 # @pablo-v/core
 
+## 0.4.0
+
+### Minor Changes
+
+- 0ae4d1d: Form controls follow one contract for `Field`, native forms and reset.
+
+  - Checkbox, Switch, Slider, Rating, SegmentedControl and FileUpload take the label, error,
+    `required` and `disabled` from a surrounding `Field`, and accept `invalid`.
+  - Switch submits `value` (default `'on'`) under `name` while on. SegmentedControl submits its
+    value under `name`. FileUpload accepts `name` and `required` and keeps the native input in sync
+    with the kept files, so `FormData` and Server Actions receive them.
+  - Rating accepts `required`.
+  - Uncontrolled custom controls return to `defaultValue` when their form is reset, dropping any
+    partly typed value. They respect cancelled resets and the owning form, including controls
+    associated through `form`.
+  - Core: `useFormReset`; `useControllableState` also returns a `reset`; `mergeRefs` runs React 19
+    ref cleanups.
+  - SegmentedControl no longer loses its sliding indicator when given a `ref`.
+  - Dialog, Drawer, FlipClock and ColorSwatch type `size` as `PixelSize` (same values).
+
+- 0ae4d1d: Add `RouterProvider`: wrap the app once with your router's `navigate` (Next.js `router.push`, React Router `useNavigate()`) and plain clicks on `Link`, `CardLink`, `BreadcrumbItem`, `NavbarLink`, `NavbarMenuLink`, `SidebarItem` and `Pagination` links navigate client-side. Modified clicks, other origins, new-tab targets and downloads stay with the browser.
+
+### Patch Changes
+
+- 0ae4d1d: Accessibility fixes found by the new WCAG 2.2 test pipeline:
+
+  - Escape in a nested Dialog, AlertDialog or Drawer now closes only the innermost one. React propagated the `cancel` event to every dialog around it, so the whole stack closed at once.
+  - `prefers-reduced-motion` now also stops the fade on dialog backdrops.
+  - The Autocomplete and MultiSelect popup now scrolls the listbox itself, so axe recognises it as a combobox popup when it overflows on short screens.
+  - Card uses `box-sizing: border-box`, so `width: 100%` or `max-width: 100%` no longer overflows its container by the padding.
+
+- 0ae4d1d: Right-to-left support: floating `align="start"`/`"end"` follows the reading direction, the Switch thumb slides from the right, and close buttons, the sidebar border, current-item markers, menu shortcuts, navbar panels and numeric values use logical properties.
+
 ## 0.3.0
 
 ### Minor Changes

@@ -1,5 +1,16 @@
 # @pablo-v/stepper
 
+## 0.2.5
+
+### Patch Changes
+
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+  - @pablo-v/pixel-icons@1.3.4
+
 ## 0.2.4
 
 ### Patch Changes

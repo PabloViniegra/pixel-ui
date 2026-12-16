@@ -1,5 +1,16 @@
 # @pablo-v/context-menu
 
+## 0.2.4
+
+### Patch Changes
+
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+  - @pablo-v/menu@1.0.6
+
 ## 0.2.3
 
 ### Patch Changes

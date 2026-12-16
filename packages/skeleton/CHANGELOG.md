@@ -1,5 +1,16 @@
 # @pablo-v/skeleton
 
+## 1.0.4
+
+### Patch Changes
+
+- 0ae4d1d: Skeleton: each of the `lines` now takes one full line-height, so a text placeholder is as tall as the text it stands for and no longer shifts the layout when the content arrives.
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+
 ## 1.0.3
 
 ### Patch Changes

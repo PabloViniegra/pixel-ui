@@ -1,5 +1,35 @@
 # @pablo-v/checkbox
 
+## 1.1.0
+
+### Minor Changes
+
+- 0ae4d1d: Form controls follow one contract for `Field`, native forms and reset.
+
+  - Checkbox, Switch, Slider, Rating, SegmentedControl and FileUpload take the label, error,
+    `required` and `disabled` from a surrounding `Field`, and accept `invalid`.
+  - Switch submits `value` (default `'on'`) under `name` while on. SegmentedControl submits its
+    value under `name`. FileUpload accepts `name` and `required` and keeps the native input in sync
+    with the kept files, so `FormData` and Server Actions receive them.
+  - Rating accepts `required`.
+  - Uncontrolled custom controls return to `defaultValue` when their form is reset, dropping any
+    partly typed value. They respect cancelled resets and the owning form, including controls
+    associated through `form`.
+  - Core: `useFormReset`; `useControllableState` also returns a `reset`; `mergeRefs` runs React 19
+    ref cleanups.
+  - SegmentedControl no longer loses its sliding indicator when given a `ref`.
+  - Dialog, Drawer, FlipClock and ColorSwatch type `size` as `PixelSize` (same values).
+
+### Patch Changes
+
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+  - @pablo-v/field@1.1.5
+  - @pablo-v/pixel-icons@1.3.4
+
 ## 1.0.4
 
 ### Patch Changes

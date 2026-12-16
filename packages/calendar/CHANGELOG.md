@@ -1,5 +1,38 @@
 # @pablo-v/calendar
 
+## 0.2.0
+
+### Minor Changes
+
+- 0ae4d1d: Add `onValueChange` to every component that reported its value through `onChange(value)`, so
+  `onChange` is always the native event. `onChange(value)` still works as a deprecated alias until
+  1.0; `onValueChange` wins when both are passed.
+
+### Patch Changes
+
+- 0ae4d1d: Regional formats, autofill and server search for form controls.
+
+  - NumberField accepts `locale` and `formatOptions`: it shows and reads the locale's separators
+    (`1.234,5` in `de-DE`), currency and units. Rounding to the step no longer drifts (2.55 with
+    step 0.1 gives 2.6) and steps written as `1e-7` work.
+  - PinInput accepts `autoComplete` (`off` for a PIN the user remembers). An autofilled code over a
+    filled first cell no longer loses its first character.
+  - MultiSelect accepts `inputValue` and `onInputChange` for server search. MultiSelect chips and the
+    Autocomplete label survive results that no longer include the chosen options, and both report
+    `aria-expanded="false"` while no option is listed.
+  - TimeField takes the period from the first letter of the locale's labels too.
+  - ColorField no longer truncates pasted text into a different colour; Escape restores the last
+    valid one.
+  - Calendar and DateField stay Gregorian in locales with another default calendar (`fa-IR`,
+    `th-TH`).
+
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+  - @pablo-v/pixel-icons@1.3.4
+
 ## 0.1.4
 
 ### Patch Changes

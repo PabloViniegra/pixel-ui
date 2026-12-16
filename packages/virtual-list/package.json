@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/virtual-list",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Windowed list that renders only the rows in view, for thousands of items.",
   "license": "MIT",
   "type": "module",

@@ -1,5 +1,20 @@
 # @pablo-v/command-menu
 
+## 1.1.2
+
+### Patch Changes
+
+- 0ae4d1d: CommandMenu no longer renders an empty listbox when a search has no results, which axe flagged under `aria-required-children`; the search input reports `aria-expanded="false"` in that state. The FileUpload usage guide now documents how `accept` rules match, why `image/*` admits WEBP and GIF, and each rejection reason.
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+- Updated dependencies [0ae4d1d]
+  - @pablo-v/core@0.4.0
+  - @pablo-v/kbd@1.1.0
+  - @pablo-v/pixel-icons@1.3.4
+  - @pablo-v/scramble-text@1.0.2
+
 ## 1.1.1
 
 ### Patch Changes

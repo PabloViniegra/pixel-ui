@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/tree-view",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "description": "Hierarchical list with keyboard navigation, expandable branches and single selection",
   "license": "MIT",
   "type": "module",
