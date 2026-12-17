@@ -1,5 +1,12 @@
 # @pablo-v/diff-viewer
 
+## 0.1.1
+
+### Patch Changes
+
+- ef8dafc: - DiffViewer: huge files no longer freeze the page. Past a few million line comparisons a region is first aligned on lines unique to both sides (patience diff); 30 000 lines with scattered edits go from seconds to milliseconds.
+  - Autocomplete and MultiSelect gain `unmatchedMessage`, and DateField `invalidDateMessage`, to translate the new validation messages.
+
 ## 0.1.0
 
 ### Minor Changes

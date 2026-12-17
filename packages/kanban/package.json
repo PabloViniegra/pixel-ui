@@ -1,6 +1,6 @@
 {
   "name": "@pablo-v/kanban",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Board of columns with cards that move by drag and drop or keyboard.",
   "license": "MIT",
   "repository": {
