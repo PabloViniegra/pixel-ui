@@ -1,5 +1,22 @@
 # @pablo-v/multi-select
 
+## 0.3.1
+
+### Patch Changes
+
+- ef8dafc: - DiffViewer: huge files no longer freeze the page. Past a few million line comparisons a region is first aligned on lines unique to both sides (patience diff); 30 000 lines with scattered edits go from seconds to milliseconds.
+  - Autocomplete and MultiSelect gain `unmatchedMessage`, and DateField `invalidDateMessage`, to translate the new validation messages.
+- ef8dafc: Form fixes from the second audit:
+
+  - Disabled Autocomplete, MultiSelect, DateField, DateRangePicker, TimeField, PinInput and SegmentedControl no longer submit their value: their hidden inputs are disabled too.
+  - `required` now blocks native submission. Autocomplete and MultiSelect check the selection, not leftover search text. DateField, TimeField and PinInput mark their segments or cells as required, and DateField also rejects an impossible date such as 31/02.
+  - Autocomplete and MultiSelect keep the label of options selected through `value` or `defaultValue` once a new async search drops them.
+  - SegmentedControl gains `disabled` and follows a disabled `Field`.
+
+- Updated dependencies [ef8dafc]
+- Updated dependencies [ef8dafc]
+  - @pablo-v/autocomplete@0.3.1
+
 ## 0.3.0
 
 ### Minor Changes

@@ -1,5 +1,25 @@
 # @pablo-v/mcp
 
+## 0.5.1
+
+### Patch Changes
+
+- ef8dafc: Fixes from the second audit:
+
+  - Kanban: a keyboard move now applies to the latest `value`, so cards that arrive meanwhile (WebSockets, Realtime, refetches) are no longer lost. Each card gets a menu to move it up, down or to another column without dragging (WCAG 2.5.7); import `@pablo-v/menu/style.css`. Cards moved by pointer or menu briefly highlight where they land.
+  - VirtualList: the focused row kept mounted off-screen stays in reading order and follows its item by key when the data is reordered.
+  - TreeView: closing a branch that holds focus from outside moves focus to its nearest visible ancestor instead of the page.
+  - Carousel: focus inside stops auto-rotation until the user presses play, as WAI-ARIA asks, instead of resuming on blur. Pressing play while focused now resumes it.
+
+- ef8dafc: - DiffViewer: huge files no longer freeze the page. Past a few million line comparisons a region is first aligned on lines unique to both sides (patience diff); 30 000 lines with scattered edits go from seconds to milliseconds.
+  - Autocomplete and MultiSelect gain `unmatchedMessage`, and DateField `invalidDateMessage`, to translate the new validation messages.
+- ef8dafc: Form fixes from the second audit:
+
+  - Disabled Autocomplete, MultiSelect, DateField, DateRangePicker, TimeField, PinInput and SegmentedControl no longer submit their value: their hidden inputs are disabled too.
+  - `required` now blocks native submission. Autocomplete and MultiSelect check the selection, not leftover search text. DateField, TimeField and PinInput mark their segments or cells as required, and DateField also rejects an impossible date such as 31/02.
+  - Autocomplete and MultiSelect keep the label of options selected through `value` or `defaultValue` once a new async search drops them.
+  - SegmentedControl gains `disabled` and follows a disabled `Field`.
+
 ## 0.5.0
 
 ### Minor Changes

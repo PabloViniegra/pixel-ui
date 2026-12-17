@@ -1,5 +1,16 @@
 # @pablo-v/toggle
 
+## 0.3.0
+
+### Minor Changes
+
+- ef8dafc: Form fixes from the second audit:
+
+  - Disabled Autocomplete, MultiSelect, DateField, DateRangePicker, TimeField, PinInput and SegmentedControl no longer submit their value: their hidden inputs are disabled too.
+  - `required` now blocks native submission. Autocomplete and MultiSelect check the selection, not leftover search text. DateField, TimeField and PinInput mark their segments or cells as required, and DateField also rejects an impossible date such as 31/02.
+  - Autocomplete and MultiSelect keep the label of options selected through `value` or `defaultValue` once a new async search drops them.
+  - SegmentedControl gains `disabled` and follows a disabled `Field`.
+
 ## 0.2.0
 
 ### Minor Changes
