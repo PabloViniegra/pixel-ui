@@ -43,6 +43,8 @@ export interface SegmentedControlProps
   fullWidth?: boolean;
   /** Submits the selected value under this name. */
   name?: string;
+  /** Blocks every segment and leaves the value out of the form. Inside a disabled `Field` this is automatic. */
+  disabled?: boolean;
 }
 
 /**
@@ -57,6 +59,7 @@ export function SegmentedControl({
   size = 'md',
   fullWidth = false,
   name,
+  disabled: disabledProp,
   className,
   onKeyDown,
   ref,
@@ -72,7 +75,12 @@ export function SegmentedControl({
   const listRef = useRef<HTMLDivElement>(null);
   const mergedRef = useMergedRefs(listRef, ref);
   const resetRef = useFormReset(reset);
-  const field = useFieldControl({ 'aria-describedby': describedBy });
+  const field = useFieldControl({
+    'aria-describedby': describedBy,
+    'aria-invalid': undefined as boolean | undefined,
+    disabled: disabledProp,
+  });
+  const disabled = field.disabled ?? false;
   const fieldLabelId = useFieldLabelId();
   const [indicator, setIndicator] = useState<CSSProperties>();
   const selected = options.findIndex((o) => o.value === value);
@@ -101,10 +109,11 @@ export function SegmentedControl({
   const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     onKeyDown?.(event);
     if (event.defaultPrevented) return;
-    const disabled = options.map((o) => !!o.disabled);
+    if (disabled) return;
+    const blocked = options.map((o) => !!o.disabled);
     const next =
-      nextIndex(event.key, tabStop, disabled, 'horizontal', isRtl(event.currentTarget)) ??
-      nextIndex(event.key, tabStop, disabled, 'vertical');
+      nextIndex(event.key, tabStop, blocked, 'horizontal', isRtl(event.currentTarget)) ??
+      nextIndex(event.key, tabStop, blocked, 'vertical');
     const option = next == null ? undefined : options[next];
     if (next == null || !option) return;
     event.preventDefault();
@@ -118,6 +127,8 @@ export function SegmentedControl({
       role="radiogroup"
       aria-labelledby={labelledBy ?? fieldLabelId}
       aria-describedby={field['aria-describedby']}
+      aria-invalid={field['aria-invalid']}
+      data-disabled={disabled || undefined}
       className={cx('pxl-segmented', className)}
       data-size={size}
       data-full-width={fullWidth || undefined}
@@ -134,7 +145,7 @@ export function SegmentedControl({
           role="radio"
           aria-checked={option.value === value}
           tabIndex={i === tabStop ? 0 : -1}
-          disabled={option.disabled}
+          disabled={disabled || option.disabled}
           className="pxl-segmented__option"
           onClick={() => setValue(option.value)}
         >
@@ -142,7 +153,7 @@ export function SegmentedControl({
           <span className="pxl-segmented__label">{option.label}</span>
         </button>
       ))}
-      <input ref={resetRef} type="hidden" name={name} value={value} />
+      <input ref={resetRef} type="hidden" name={name} value={value} disabled={disabled} />
     </div>
   );
 }

@@ -198,3 +198,30 @@ describe('TimeField in forms', () => {
     expect(segment('Minute')).toHaveValue('30');
   });
 });
+
+const formOf = (el: Element) => el.closest('form') as HTMLFormElement;
+
+describe('TimeField in a form', () => {
+  it('leaves a disabled value out of the form data', () => {
+    render(
+      <form>
+        <TimeField aria-label="Start" name="start" defaultValue="11:30" disabled />
+      </form>,
+    );
+    expect([...new FormData(formOf(screen.getAllByRole('group')[0] as Element)).keys()]).toEqual(
+      [],
+    );
+  });
+
+  it('blocks submission while a required time is incomplete', async () => {
+    render(
+      <form>
+        <TimeField aria-label="Start" name="start" hourCycle={24} required />
+      </form>,
+    );
+    const hour = screen.getByRole('spinbutton', { name: 'Hour' });
+    expect(formOf(hour).checkValidity()).toBe(false);
+    await userEvent.type(hour, '1130');
+    expect(formOf(hour).checkValidity()).toBe(true);
+  });
+});

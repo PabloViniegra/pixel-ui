@@ -114,4 +114,125 @@ describe('Kanban', () => {
     fireEvent.drop(doing, { dataTransfer });
     expect(onValueChange).not.toHaveBeenCalled();
   });
+
+  it('applies a keyboard move to cards that arrived while it was in progress', () => {
+    const onValueChange = vi.fn();
+    const view = (value: KanbanColumn<Task>[]) => (
+      <Kanban
+        aria-label="Sprint"
+        value={value}
+        onValueChange={onValueChange}
+        getItemLabel={(task) => task.title}
+      >
+        {(task) => task.title}
+      </Kanban>
+    );
+    const { rerender } = render(view(board));
+    const handle = screen.getByRole('button', { name: 'Move Write docs' });
+    fireEvent.keyDown(handle, { key: ' ' });
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    const [todo, doing, done] = board as [
+      KanbanColumn<Task>,
+      KanbanColumn<Task>,
+      KanbanColumn<Task>,
+    ];
+    const live = [
+      todo,
+      { ...doing, items: [...doing.items, { id: 't4', title: 'Realtime card' }] },
+      done,
+    ];
+    rerender(view(live));
+    expect(titles('Doing')).toEqual(['Write docs', 'Ship v2', 'Realtime card']);
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Move Write docs' }), { key: ' ' });
+    const [next] = onValueChange.mock.lastCall ?? [];
+    expect(next[1].items.map((t: Task) => t.id)).toEqual(['t1', 't3', 't4']);
+    expect(next[0].items.map((t: Task) => t.id)).toEqual(['t2']);
+  });
+
+  it('cancels a keyboard move whose card was removed meanwhile', () => {
+    const onValueChange = vi.fn();
+    const view = (value: KanbanColumn<Task>[]) => (
+      <Kanban
+        aria-label="Sprint"
+        value={value}
+        onValueChange={onValueChange}
+        getItemLabel={(task) => task.title}
+      >
+        {(task) => task.title}
+      </Kanban>
+    );
+    const { rerender } = render(view(board));
+    const handle = screen.getByRole('button', { name: 'Move Write docs' });
+    fireEvent.keyDown(handle, { key: ' ' });
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    rerender(view(board.map((c) => ({ ...c, items: c.items.filter((t) => t.id !== 't1') }))));
+    expect(screen.queryByRole('button', { name: 'Move Write docs' })).not.toBeInTheDocument();
+    expect(onValueChange).not.toHaveBeenCalled();
+  });
+
+  it('moves a card from its menu without dragging', () => {
+    const onValueChange = renderBoard();
+    const menu = () => screen.getByRole('button', { name: 'Move options for Write docs' });
+    fireEvent.click(menu());
+    expect(screen.getByRole('menuitem', { name: 'Move up' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move down' }));
+    expect(titles('To do')).toEqual(['Fix login', 'Write docs']);
+    expect(menu()).toHaveFocus();
+
+    fireEvent.click(menu());
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Done' }));
+    expect(titles('Done')).toEqual(['Write docs']);
+    expect(onValueChange.mock.lastCall?.[1]).toEqual({
+      item: { id: 't1', title: 'Write docs' },
+      from: { columnId: 'todo', index: 1 },
+      to: { columnId: 'done', index: 0 },
+    });
+    expect(menu()).toHaveFocus();
+  });
+
+  it('neither highlights nor refocuses a menu move the controlled parent rejected', () => {
+    const view = (value: KanbanColumn<Task>[]) => (
+      <Kanban aria-label="Sprint" value={value} getItemLabel={(task) => task.title}>
+        {(task) => task.title}
+      </Kanban>
+    );
+    const { rerender } = render(view(board));
+    fireEvent.click(screen.getByRole('button', { name: 'Move options for Write docs' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Done' }));
+    const elsewhere = screen.getByRole('button', { name: 'Move Ship v2' });
+    elsewhere.focus();
+    const [todo, doing, done] = board as [
+      KanbanColumn<Task>,
+      KanbanColumn<Task>,
+      KanbanColumn<Task>,
+    ];
+    rerender(view([todo, doing, { ...done, items: [{ id: 't9', title: 'Realtime card' }] }]));
+    expect(elsewhere).toHaveFocus();
+    expect(document.querySelector('[data-landed]')).toBeNull();
+  });
+
+  it('highlights a late-confirmed menu move without pulling focus back', () => {
+    const view = (value: KanbanColumn<Task>[]) => (
+      <Kanban aria-label="Sprint" value={value} getItemLabel={(task) => task.title}>
+        {(task) => task.title}
+      </Kanban>
+    );
+    const { rerender } = render(view(board));
+    fireEvent.click(screen.getByRole('button', { name: 'Move options for Write docs' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Move to Done' }));
+    const elsewhere = screen.getByRole('button', { name: 'Move Ship v2' });
+    elsewhere.focus();
+    const [todo, doing, done] = board as [
+      KanbanColumn<Task>,
+      KanbanColumn<Task>,
+      KanbanColumn<Task>,
+    ];
+    const [docs, ...rest] = todo.items as [Task, ...Task[]];
+    rerender(view([{ ...todo, items: rest }, doing, { ...done, items: [docs] }]));
+    expect(elsewhere).toHaveFocus();
+    expect(screen.getByText('Write docs').closest('[data-landed]')).not.toBeNull();
+  });
 });

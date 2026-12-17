@@ -104,4 +104,15 @@ describe('TreeView', () => {
     expect(screen.queryByRole('treeitem', { name: 'App.tsx' })).toBeNull();
     expect(item('src')).toHaveAttribute('aria-selected', 'true');
   });
+
+  it('moves focus to the nearest visible ancestor when a branch closes from outside', () => {
+    const view = (expanded: string[]) => (
+      <TreeView aria-label="Files" items={items} expanded={expanded} />
+    );
+    const { rerender } = render(view(['src', 'lib']));
+    item('utils.ts').focus();
+    rerender(view([]));
+    expect(item('src')).toHaveFocus();
+    expect(item('src')).toHaveAttribute('tabindex', '0');
+  });
 });

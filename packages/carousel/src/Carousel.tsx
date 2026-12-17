@@ -24,7 +24,10 @@ export interface CarouselProps extends Omit<ComponentPropsWithRef<'section'>, 'd
   onValueChange?: (value: number) => void;
   /** Wrap from the last slide to the first and back. @default false */
   loop?: boolean;
-  /** Rotate slides every this many ms. Pauses on hover and focus, and starts paused under reduced motion. */
+  /**
+   * Rotate slides every this many ms. Pauses while hovered; focus inside stops it until the user
+   * presses play. Starts paused under reduced motion.
+   */
   autoplay?: number;
   /** Show the slide picker. @default true */
   indicators?: boolean;
@@ -70,6 +73,7 @@ export function Carousel({
   });
   const current = Math.min(Math.max(value, 0), Math.max(total - 1, 0));
   const track = useRef<HTMLDivElement>(null);
+  const rotationButton = useRef<HTMLButtonElement>(null);
   const settle = useRef<ReturnType<typeof setTimeout>>(undefined);
   const scrolled = useRef(false);
   const [scrollRequest, setScrollRequest] = useState(0);
@@ -79,8 +83,7 @@ export function Carousel({
   const [pausedByUser, setPausedByUser] = useState<boolean | null>(null);
   const paused = pausedByUser ?? reducedMotion;
   const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
-  const rotating = autoplay !== undefined && total > 1 && !paused && !hovered && !focused;
+  const rotating = autoplay !== undefined && total > 1 && !paused && !hovered;
 
   const go = (index: number) => {
     if (total === 0) return;
@@ -147,14 +150,16 @@ export function Carousel({
         setHovered(false);
         onPointerLeave?.(event);
       }}
-      onFocus={(event) => {
-        setFocused(true);
+      onFocus={(event: FocusEvent<HTMLElement>) => {
+        // Rotation stays stopped after focus leaves (WAI-ARIA carousel); only play restarts it.
+        const entering = !event.currentTarget.contains(event.relatedTarget);
+        // A mouse press focuses the rotation button before its click, which then decides alone.
+        const onRotationButton = event.target === rotationButton.current;
+        if (entering && !onRotationButton && autoplay !== undefined && !paused)
+          setPausedByUser(true);
         onFocus?.(event);
       }}
-      onBlur={(event: FocusEvent<HTMLElement>) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false);
-        onBlur?.(event);
-      }}
+      onBlur={onBlur}
       {...rest}
     >
       <div
@@ -184,6 +189,7 @@ export function Carousel({
         <div className="pxl-carousel__controls">
           {autoplay !== undefined && (
             <Button
+              ref={rotationButton}
               variant="ghost"
               size="sm"
               aria-label={paused ? playLabel : pauseLabel}

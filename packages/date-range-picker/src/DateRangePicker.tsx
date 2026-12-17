@@ -228,8 +228,10 @@ export function DateRangePicker({
           value={end}
           onValueChange={(date) => commit(start, date)}
         />
-        {reversed && startName && <input type="hidden" name={startName} value="" />}
-        {reversed && endName && <input type="hidden" name={endName} value="" />}
+        {reversed && startName && (
+          <input type="hidden" name={startName} value="" disabled={disabled} />
+        )}
+        {reversed && endName && <input type="hidden" name={endName} value="" disabled={disabled} />}
         <span className="pxl-input__affix">
           <DatePickerTrigger
             ref={triggerRef}

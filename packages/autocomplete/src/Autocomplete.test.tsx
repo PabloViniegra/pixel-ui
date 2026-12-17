@@ -229,3 +229,38 @@ describe('Autocomplete with async options', () => {
     expect(screen.getByRole('status')).toHaveTextContent('No results');
   });
 });
+
+const formOf = (el: Element) => el.closest('form') as HTMLFormElement;
+
+describe('Autocomplete in a form', () => {
+  it('leaves a disabled value out of the form data', () => {
+    render(
+      <form>
+        <Autocomplete aria-label="City" name="city" options={['a']} defaultValue="a" disabled />
+      </form>,
+    );
+    expect([...new FormData(formOf(screen.getByRole('combobox'))).keys()]).toEqual([]);
+  });
+
+  it('does not let typed text without a pick satisfy required', async () => {
+    render(
+      <form>
+        <Autocomplete aria-label="City" name="city" options={['Madrid']} required />
+      </form>,
+    );
+    const input = screen.getByRole<HTMLInputElement>('combobox');
+    await userEvent.type(input, 'zzz');
+    expect(formOf(input).checkValidity()).toBe(false);
+    expect(input.validationMessage).toBe('Select an option from the list.');
+  });
+
+  it('keeps the label of a value given before its option loads', () => {
+    const view = (options: string[]) => (
+      <Autocomplete aria-label="City" value="Madrid" options={options} />
+    );
+    const { rerender } = render(view([]));
+    rerender(view(['Madrid']));
+    rerender(view([]));
+    expect(screen.getByRole('combobox')).toHaveValue('Madrid');
+  });
+});

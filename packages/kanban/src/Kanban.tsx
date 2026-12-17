@@ -1,6 +1,8 @@
 'use client';
 
 import { cx, isRtl, useControllableState } from '@pablo-v/core';
+import { Dropdown, MenuItem, MenuSeparator } from '@pablo-v/menu';
+import { MoreIcon } from '@pablo-v/pixel-icons';
 import {
   type ComponentPropsWithRef,
   type DragEvent,
@@ -44,6 +46,10 @@ export interface KanbanMessages {
   moved: (label: string, place: KanbanPlace) => string;
   dropped: (label: string, place: KanbanPlace) => string;
   cancelled: (label: string, place: KanbanPlace) => string;
+  menuLabel: (label: string) => string;
+  moveUp: string;
+  moveDown: string;
+  moveTo: (column: string) => string;
 }
 
 const where = ({ column, position, total }: KanbanPlace) =>
@@ -56,6 +62,10 @@ const defaultMessages: KanbanMessages = {
   moved: (label, place) => `${label}: ${where(place)}.`,
   dropped: (label, place) => `Dropped ${label} in ${where(place)}.`,
   cancelled: (label, place) => `Move cancelled. ${label} is back in ${where(place)}.`,
+  menuLabel: (label) => `Move options for ${label}`,
+  moveUp: 'Move up',
+  moveDown: 'Move down',
+  moveTo: (column) => `Move to ${column}`,
 };
 
 export interface KanbanProps<T extends { id: string }>
@@ -74,10 +84,10 @@ export interface KanbanProps<T extends { id: string }>
   messages?: Partial<KanbanMessages>;
 }
 
-interface Grab<T> {
+/** A keyboard move in progress. Only the target is kept, so updates to `value` meanwhile are not lost. */
+interface Grab {
   id: string;
-  origin: KanbanColumn<T>[];
-  preview: KanbanColumn<T>[];
+  to: KanbanPosition | null;
 }
 
 export function Kanban<T extends { id: string }>({
@@ -96,15 +106,19 @@ export function Kanban<T extends { id: string }>({
     defaultValue,
     onChange: undefined,
   });
-  const [grab, setGrab] = useState<Grab<T> | null>(null);
+  const [grab, setGrab] = useState<Grab | null>(null);
   const [drag, setDrag] = useState<string | null>(null);
   const [over, setOver] = useState<KanbanPosition | null>(null);
   const [announcement, setAnnouncement] = useState('');
+  const [landed, setLanded] = useState<string | null>(null);
   const handles = useRef(new Map<string, HTMLButtonElement>());
+  const menus = useRef(new Map<string, HTMLButtonElement>());
   const focusOnRelease = useRef<string>(undefined);
+  const menuMove = useRef<{ id: string; to: KanbanPosition }>(undefined);
   const uid = useId();
   const instructionsId = `${uid}-instructions`;
-  const columns = grab?.preview ?? value;
+  const target = grab && resolve(value, grab);
+  const columns = grab && target ? move(value, grab.id, target) : value;
 
   // Moving a card to another column remounts its handle; keep focus on it.
   useEffect(() => {
@@ -112,6 +126,19 @@ export function Kanban<T extends { id: string }>({
     focusOnRelease.current = undefined;
     if (id !== undefined) handles.current.get(id)?.focus();
   }, [grab]);
+
+  // A card moved to another column from its menu remounts, taking the focused trigger with it.
+  // A controlled parent may reject the move or confirm it late, so act only once the card is there,
+  // and only take focus back if it was lost, never from wherever the user went meanwhile.
+  useEffect(() => {
+    const pending = menuMove.current;
+    menuMove.current = undefined;
+    const at = pending && locate(value, pending.id);
+    if (!pending || at?.columnId !== pending.to.columnId || at.index !== pending.to.index) return;
+    setLanded(pending.id);
+    const active = document.activeElement;
+    if (!active || active === document.body) menus.current.get(pending.id)?.focus();
+  }, [value]);
 
   const commit = (next: KanbanColumn<T>[], from: KanbanPosition, to: KanbanPosition) => {
     const item = itemAt(next, to);
@@ -138,36 +165,45 @@ export function Kanban<T extends { id: string }>({
   };
 
   const pickUp = (item: T) => {
-    setGrab({ id: item.id, origin: value, preview: value });
+    setGrab({ id: item.id, to: null });
     say(messages.pickedUp, value, item);
   };
 
+  // Applied to the latest `value`: cards added or moved by someone else during the move survive.
   const drop = (item: T) => {
     if (!grab) return;
-    const from = locate(grab.origin, grab.id);
-    const to = locate(grab.preview, grab.id);
+    const from = locate(value, grab.id);
     focusOnRelease.current = grab.id;
     setGrab(null);
-    if (from && to) commit(grab.preview, from, to);
-    say(messages.dropped, grab.preview, item);
+    if (from && target) commit(columns, from, target);
+    say(messages.dropped, columns, item);
   };
 
   const cancel = (item: T) => {
     if (!grab) return;
     focusOnRelease.current = grab.id;
     setGrab(null);
-    say(messages.cancelled, grab.origin, item);
+    say(messages.cancelled, value, item);
+  };
+
+  const moveFromMenu = (item: T, to: KanbanPosition) => {
+    const from = locate(value, item.id);
+    if (!from) return;
+    const next = move(value, item.id, to);
+    menuMove.current = { id: item.id, to };
+    commit(next, from, to);
+    say(messages.moved, next, item);
   };
 
   const step = (event: KeyboardEvent<HTMLButtonElement>, item: T) => {
     if (!grab) return;
-    const at = locate(grab.preview, grab.id);
+    const at = locate(columns, grab.id);
     if (!at) return;
-    const columnIndex = grab.preview.findIndex((c) => c.id === at.columnId);
-    const length = grab.preview[columnIndex]?.items.length ?? 0;
+    const columnIndex = columns.findIndex((c) => c.id === at.columnId);
+    const length = columns[columnIndex]?.items.length ?? 0;
     const rtl = isRtl(event.currentTarget);
     const sideways = (delta: number) => {
-      const target = grab.preview[columnIndex + (rtl ? -delta : delta)];
+      const target = columns[columnIndex + (rtl ? -delta : delta)];
       return target && { columnId: target.id, index: Math.min(at.index, target.items.length) };
     };
     const to: KanbanPosition | undefined = {
@@ -179,9 +215,8 @@ export function Kanban<T extends { id: string }>({
     if (!to) return;
     event.preventDefault();
     if (to.columnId === at.columnId && to.index === at.index) return;
-    const preview = move(grab.preview, grab.id, to);
-    setGrab({ ...grab, preview });
-    say(messages.moved, preview, item);
+    setGrab({ ...grab, to });
+    say(messages.moved, move(columns, grab.id, to), item);
   };
 
   const onHandleKeyDown = (event: KeyboardEvent<HTMLButtonElement>, item: T) => {
@@ -221,6 +256,7 @@ export function Kanban<T extends { id: string }>({
       columnId,
       index: from.columnId === columnId && index > from.index ? index - 1 : index,
     };
+    if (to.columnId !== from.columnId || to.index !== from.index) setLanded(drag);
     commit(move(value, drag, to), from, to);
   };
 
@@ -273,6 +309,8 @@ export function Kanban<T extends { id: string }>({
             >
               {column.items.map((item, index) => {
                 const grabbed = grab?.id === item.id;
+                const label = getItemLabel(item);
+                const last = column.items.length - 1;
                 return (
                   <li
                     key={item.id}
@@ -281,10 +319,14 @@ export function Kanban<T extends { id: string }>({
                     data-grabbed={grabbed || undefined}
                     data-dragging={drag === item.id || undefined}
                     data-drop-before={showMarker(column.id, index) || undefined}
+                    data-landed={landed === item.id || undefined}
+                    onAnimationEnd={(event) => {
+                      if (event.target === event.currentTarget) setLanded(null);
+                    }}
                     draggable={!grab}
                     onDragStart={(event) => {
                       event.dataTransfer.effectAllowed = 'move';
-                      event.dataTransfer.setData('text/plain', getItemLabel(item));
+                      event.dataTransfer.setData('text/plain', label);
                       setDrag(item.id);
                     }}
                     onDragEnd={() => {
@@ -301,7 +343,7 @@ export function Kanban<T extends { id: string }>({
                       }}
                       type="button"
                       className="pxl-kanban__handle"
-                      aria-label={messages.handleLabel(getItemLabel(item))}
+                      aria-label={messages.handleLabel(label)}
                       aria-describedby={instructionsId}
                       aria-pressed={grabbed}
                       onKeyDown={(event) => onHandleKeyDown(event, item)}
@@ -310,6 +352,56 @@ export function Kanban<T extends { id: string }>({
                       <span className="pxl-kanban__grip" aria-hidden="true" />
                     </button>
                     <div className="pxl-kanban__content">{children(item)}</div>
+                    {/* Drag-free alternative for touch and pointer users (WCAG 2.5.7). */}
+                    <Dropdown
+                      align="end"
+                      trigger={
+                        <button
+                          ref={(el) => {
+                            if (el) menus.current.set(item.id, el);
+                            return () => {
+                              menus.current.delete(item.id);
+                            };
+                          }}
+                          type="button"
+                          className="pxl-kanban__menu"
+                          aria-label={messages.menuLabel(label)}
+                          disabled={!!grab}
+                        >
+                          <MoreIcon aria-hidden="true" />
+                        </button>
+                      }
+                    >
+                      <MenuItem
+                        disabled={index === 0}
+                        onSelect={() =>
+                          moveFromMenu(item, { columnId: column.id, index: index - 1 })
+                        }
+                      >
+                        {messages.moveUp}
+                      </MenuItem>
+                      <MenuItem
+                        disabled={index === last}
+                        onSelect={() =>
+                          moveFromMenu(item, { columnId: column.id, index: index + 1 })
+                        }
+                      >
+                        {messages.moveDown}
+                      </MenuItem>
+                      {columns.length > 1 && <MenuSeparator />}
+                      {columns
+                        .filter((c) => c.id !== column.id)
+                        .map((c) => (
+                          <MenuItem
+                            key={c.id}
+                            onSelect={() =>
+                              moveFromMenu(item, { columnId: c.id, index: c.items.length })
+                            }
+                          >
+                            {messages.moveTo(c.title)}
+                          </MenuItem>
+                        ))}
+                    </Dropdown>
                   </li>
                 );
               })}
@@ -336,6 +428,18 @@ function locate<T extends { id: string }>(
     if (index !== -1) return { columnId: column.id, index };
   }
   return null;
+}
+
+/** Where a keyboard move would put the card in `columns`, or `null` if it or its target is gone. */
+function resolve<T extends { id: string }>(
+  columns: KanbanColumn<T>[],
+  grab: Grab,
+): KanbanPosition | null {
+  const from = grab.to && locate(columns, grab.id);
+  const column = grab.to && columns.find((c) => c.id === grab.to?.columnId);
+  if (!grab.to || !from || !column) return null;
+  const room = column.items.length - (column.id === from.columnId ? 1 : 0);
+  return { columnId: column.id, index: Math.min(grab.to.index, room) };
 }
 
 function itemAt<T>(columns: KanbanColumn<T>[], at: KanbanPosition): T | undefined {

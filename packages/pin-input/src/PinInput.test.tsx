@@ -195,3 +195,30 @@ describe('PinInput autofill', () => {
     expect(document.querySelector('input')).toHaveAttribute('autocomplete', 'off');
   });
 });
+
+const formOf = (el: Element) => el.closest('form') as HTMLFormElement;
+
+describe('PinInput in a form', () => {
+  it('leaves a disabled value out of the form data', () => {
+    render(
+      <form>
+        <PinInput aria-label="Code" name="pin" defaultValue="123456" disabled />
+      </form>,
+    );
+    expect([...new FormData(formOf(screen.getByRole('group'))).keys()]).toEqual([]);
+  });
+
+  it('blocks submission until a required code is complete', async () => {
+    render(
+      <form>
+        <PinInput aria-label="Code" name="pin" length={4} required />
+      </form>,
+    );
+    const form = formOf(screen.getByRole('group'));
+    expect(form.checkValidity()).toBe(false);
+    await userEvent.type(screen.getByRole('textbox', { name: 'Character 1 of 4' }), '123');
+    expect(form.checkValidity()).toBe(false);
+    await userEvent.type(screen.getByRole('textbox', { name: 'Character 4 of 4' }), '4');
+    expect(form.checkValidity()).toBe(true);
+  });
+});

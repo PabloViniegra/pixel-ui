@@ -112,7 +112,7 @@ export interface TimeFieldProps
   disabled?: boolean;
   /** Keeps the value focusable but not editable. */
   readOnly?: boolean;
-  /** Marks the segments as required for assistive technology. */
+  /** Blocks form submission until every segment is filled. */
   required?: boolean;
   /** Shows the error style. Inside a `Field` with `error` this is automatic. */
   invalid?: boolean;
@@ -357,7 +357,7 @@ export function TimeField({
                   aria-valuetext={current == null ? 'Empty' : display}
                   aria-describedby={control['aria-describedby']}
                   aria-invalid={isInvalid || undefined}
-                  aria-required={control.required || undefined}
+                  required={control.required}
                   aria-readonly={readOnly || undefined}
                   disabled={isDisabled}
                   placeholder={isPeriod ? periods.AM : '––'}
@@ -383,7 +383,7 @@ export function TimeField({
         })}
       </span>
       {suffix != null && <span className="pxl-input__affix">{suffix}</span>}
-      {name && <input type="hidden" name={name} value={composed ?? ''} />}
+      {name && <input type="hidden" name={name} value={composed ?? ''} disabled={isDisabled} />}
     </span>
   );
 }

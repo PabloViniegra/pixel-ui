@@ -44,4 +44,16 @@ describe('CodeBlock layout', () => {
     const { pre } = await mount(<CodeBlock code={long} wrap lineNumbers />);
     expect(pre.scrollWidth).toBeLessThanOrEqual(pre.clientWidth);
   });
+
+  it('scrolls a long listing under a capped height while the header stays visible', async () => {
+    const code = Array.from({ length: 60 }, (_, i) => `line ${i + 1}`).join('\n');
+    const { box, pre } = await mount(
+      <CodeBlock code={code} title="a.ts" style={{ maxHeight: 200 }} />,
+    );
+    const block = box.firstElementChild as HTMLElement;
+    expect(block.getBoundingClientRect().height).toBeLessThanOrEqual(200);
+    expect(pre.scrollHeight).toBeGreaterThan(pre.clientHeight);
+    pre.scrollTop = pre.scrollHeight;
+    await expect.element(page.getByRole('button', { name: 'Copy code' })).toBeInViewport();
+  });
 });

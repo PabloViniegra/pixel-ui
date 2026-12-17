@@ -208,3 +208,37 @@ describe('MultiSelect with async options', () => {
     expect(screen.queryByText('No results')).not.toBeInTheDocument();
   });
 });
+
+const formOf = (el: Element) => el.closest('form') as HTMLFormElement;
+
+describe('MultiSelect in a form', () => {
+  it('leaves disabled values out of the form data', () => {
+    render(
+      <form>
+        <MultiSelect aria-label="Tags" name="tags" options={['a']} defaultValue={['a']} disabled />
+      </form>,
+    );
+    expect([...new FormData(formOf(screen.getByRole('combobox'))).keys()]).toEqual([]);
+  });
+
+  it('does not let typed text without a pick satisfy required', async () => {
+    render(
+      <form>
+        <MultiSelect aria-label="Tags" name="tags" options={['Madrid']} required />
+      </form>,
+    );
+    const input = screen.getByRole('combobox');
+    await userEvent.type(input, 'zzz');
+    expect(formOf(input).checkValidity()).toBe(false);
+  });
+
+  it('keeps the chip of a value given before its option loads', () => {
+    const view = (options: { value: string; label: string }[]) => (
+      <MultiSelect aria-label="Cities" value={['1']} options={options} />
+    );
+    const { rerender } = render(view([]));
+    rerender(view([{ value: '1', label: 'Madrid' }]));
+    rerender(view([]));
+    expect(screen.getByText('Madrid')).toBeInTheDocument();
+  });
+});

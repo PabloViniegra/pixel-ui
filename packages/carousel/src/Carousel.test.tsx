@@ -53,7 +53,7 @@ describe('Carousel', () => {
     expect(onValueChange).toHaveBeenLastCalledWith(2);
   });
 
-  it('rotates, pauses while focused and stops for good with the pause button', () => {
+  it('rotates, and focus stops it until the user presses play', () => {
     vi.useFakeTimers();
     const onValueChange = vi.fn();
     render(
@@ -66,17 +66,35 @@ describe('Carousel', () => {
     act(() => vi.advanceTimersByTime(1000));
     expect(onValueChange).toHaveBeenLastCalledWith(1);
 
-    const pause = screen.getByRole('button', { name: 'Stop slide rotation' });
-    act(() => pause.focus());
-    act(() => vi.advanceTimersByTime(3000));
-    expect(onValueChange).toHaveBeenCalledTimes(1);
-
-    fireEvent.click(pause);
-    act(() => pause.blur());
+    act(() => screen.getByRole('button', { name: 'Next slide' }).focus());
+    act(() => (document.activeElement as HTMLElement).blur());
     act(() => vi.advanceTimersByTime(3000));
     expect(onValueChange).toHaveBeenCalledTimes(1);
     expect(track).toHaveAttribute('aria-live', 'polite');
-    expect(screen.getByRole('button', { name: 'Start slide rotation' })).toBeInTheDocument();
+
+    const play = screen.getByRole('button', { name: 'Start slide rotation' });
+    act(() => play.focus());
+    fireEvent.click(play);
+    act(() => vi.advanceTimersByTime(1000));
+    expect(onValueChange).toHaveBeenLastCalledWith(2);
+    expect(screen.getByRole('button', { name: 'Stop slide rotation' })).toHaveFocus();
+  });
+
+  it('stops for good when the pause button is clicked from outside', () => {
+    vi.useFakeTimers();
+    const onValueChange = vi.fn();
+    render(
+      <Carousel aria-label="Destinations" autoplay={1000} onValueChange={onValueChange}>
+        {slides}
+      </Carousel>,
+    );
+    const pause = screen.getByRole('button', { name: 'Stop slide rotation' });
+    // A mouse press focuses the button before the click lands.
+    act(() => pause.focus());
+    fireEvent.click(pause);
+    act(() => vi.advanceTimersByTime(3000));
+    expect(onValueChange).not.toHaveBeenCalled();
+    expect(pause).toHaveAccessibleName('Start slide rotation');
   });
 
   it('renders no controls for a single slide', () => {

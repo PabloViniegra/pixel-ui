@@ -54,6 +54,45 @@ export const LongLines: Story = {
   ),
 };
 
+const listing = Array.from(
+  { length: 60 },
+  (_, i) => `export const token${i + 1} = 'var(--pxl-space-${(i % 8) + 1})';`,
+).join('\n');
+
+export const LongListing: Story = {
+  args: { code: listing, title: 'tokens.ts', language: 'ts', lineNumbers: true },
+  render: (args) => <CodeBlock {...args} style={{ maxHeight: 320 }} />,
+};
+
+const snippets = [
+  { language: 'bash', title: undefined, code: 'pnpm add @pablo-v/react' },
+  {
+    language: 'json',
+    title: 'tsconfig.json',
+    code: '{\n  "compilerOptions": {\n    "jsx": "react-jsx"\n  }\n}',
+  },
+  {
+    language: 'css',
+    title: 'app.css',
+    code: '@import "@pablo-v/react/styles.css";\n\n.page {\n  padding: var(--pxl-space-4);\n}',
+  },
+  {
+    language: 'python',
+    title: 'client.py',
+    code: 'response = client.get("/v1/projects")\nprint(response.json())',
+  },
+];
+
+export const Languages: Story = {
+  render: () => (
+    <div style={{ display: 'grid', gap: 16 }}>
+      {snippets.map((snippet) => (
+        <CodeBlock key={snippet.language} {...snippet} />
+      ))}
+    </div>
+  ),
+};
+
 export const Bare: Story = {
   args: {
     code: 'pnpm add @pablo-v/code-block',

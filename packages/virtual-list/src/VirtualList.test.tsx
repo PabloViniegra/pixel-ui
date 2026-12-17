@@ -69,5 +69,29 @@ describe('VirtualList', () => {
     expect(button).toBeInTheDocument();
     expect(button).toHaveFocus();
     expect(screen.getByRole('button', { name: 'Row 251' })).toBeInTheDocument();
+    // The kept row stays in reading order, before the rows in view.
+    expect(screen.getAllByRole('listitem').map((row) => row.getAttribute('aria-posinset'))).toEqual(
+      ['1', '251'],
+    );
+  });
+
+  it('follows the focused row by key when the data is reordered', () => {
+    const view = (data: string[]) => (
+      <VirtualList
+        aria-label="Rows"
+        items={data}
+        itemSize={20}
+        overscan={0}
+        getKey={(item) => item}
+      >
+        {(item) => <button type="button">{item}</button>}
+      </VirtualList>
+    );
+    const { rerender } = render(view(items));
+    const button = screen.getByRole('button', { name: 'Row 1' });
+    button.focus();
+    rerender(view([...items.slice(1), 'Row 1']));
+    expect(button).toHaveFocus();
+    expect(button.parentElement).toHaveAttribute('aria-posinset', '1000');
   });
 });

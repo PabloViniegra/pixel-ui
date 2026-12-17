@@ -5,5 +5,5 @@ Use for a small set of peer items that share one slot and are browsed in sequenc
 - `value`/`onValueChange` is the slide index. Previous/next stop at the ends unless `loop` is set.
 - Swipes and keyboard scrolling are native (scroll snap); the carousel adopts the slide they land on.
 - Slides out of view are `inert`, so their links and buttons are skipped by Tab and screen readers.
-- `autoplay` (ms) adds a pause/play button, pauses on hover and focus, and starts paused under reduced motion. Avoid it unless the slides are secondary.
+- `autoplay` (ms) adds a pause/play button, pauses on hover, stops for good once focus enters (only the play button restarts it, as WAI-ARIA asks), and starts paused under reduced motion. Avoid it unless the slides are secondary.
 - Every slide takes the full width of the carousel; size slides through their content.

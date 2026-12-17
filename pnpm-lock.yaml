@@ -715,6 +715,12 @@ importers:
       '@pablo-v/core':
         specifier: workspace:^
         version: link:../core
+      '@pablo-v/menu':
+        specifier: workspace:^
+        version: link:../menu
+      '@pablo-v/pixel-icons':
+        specifier: workspace:^
+        version: link:../pixel-icons
       '@pablo-v/tokens':
         specifier: workspace:^
         version: link:../tokens

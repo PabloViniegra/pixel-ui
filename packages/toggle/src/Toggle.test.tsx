@@ -165,3 +165,29 @@ describe('SegmentedControl in forms', () => {
     expect(screen.getByRole('radio', { name: 'Grid' })).toHaveAttribute('aria-checked', 'true');
   });
 });
+
+describe('SegmentedControl in a disabled Field', () => {
+  it('blocks every segment and leaves the value out of the form', async () => {
+    const onValueChange = vi.fn();
+    render(
+      <form>
+        <Field label="Environment" disabled>
+          <SegmentedControl
+            name="env"
+            onValueChange={onValueChange}
+            options={[
+              { value: 'dev', label: 'Development' },
+              { value: 'pro', label: 'Production' },
+            ]}
+          />
+        </Field>
+      </form>,
+    );
+    const production = screen.getByRole('radio', { name: 'Production' });
+    expect(production).toBeDisabled();
+    await userEvent.click(production);
+    expect(onValueChange).not.toHaveBeenCalled();
+    const form = production.closest('form') as HTMLFormElement;
+    expect([...new FormData(form).keys()]).toEqual([]);
+  });
+});

@@ -220,7 +220,7 @@ export function PinInput({
           aria-label={cellLabel(i + 1, length)}
           aria-describedby={control['aria-describedby']}
           aria-invalid={control['aria-invalid']}
-          aria-required={control.required || undefined}
+          required={control.required}
           disabled={control.disabled}
           data-filled={char ? true : undefined}
           value={char}
@@ -243,7 +243,7 @@ export function PinInput({
           onPaste={(event) => handlePaste(i, event)}
         />
       ))}
-      {name && <input type="hidden" name={name} value={value} />}
+      {name && <input type="hidden" name={name} value={value} disabled={control.disabled} />}
     </div>
   );
 }

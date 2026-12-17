@@ -1,6 +1,6 @@
 'use client';
 
-import { cx, isRtl, useControllableState } from '@pablo-v/core';
+import { cx, isRtl, useControllableState, useIsomorphicLayoutEffect } from '@pablo-v/core';
 import { ChevronRightIcon } from '@pablo-v/pixel-icons';
 import {
   type ComponentPropsWithRef,
@@ -66,6 +66,16 @@ function flatten(
   return out;
 }
 
+/** Ids of the items above `id`, outermost first, or `null` if it is not in the tree. */
+function ancestorsOf(items: TreeViewItem[], id: string): string[] | null {
+  for (const item of items) {
+    if (item.id === id) return [];
+    const below = item.children && ancestorsOf(item.children, id);
+    if (below) return [item.id, ...below];
+  }
+  return null;
+}
+
 const text = (item: TreeViewItem) =>
   (item.textValue ?? (typeof item.label === 'string' ? item.label : '')).toLowerCase();
 
@@ -94,17 +104,46 @@ export function TreeView({
   });
   const [focused, setFocused] = useState<string | null>(null);
   const nodes = useRef(new Map<string, HTMLLIElement>());
+  const lostFocus = useRef(false);
 
   const open = new Set(expanded);
   const visible = flatten(items, open);
   const isVisible = (id: string | null) => id != null && visible.some((v) => v.item.id === id);
+  // A branch closed from outside hides the focused item; its nearest visible ancestor takes over.
+  const ancestor =
+    focused != null && !isVisible(focused)
+      ? ancestorsOf(items, focused)?.findLast((id) => isVisible(id))
+      : undefined;
   const tabStop = isVisible(focused)
     ? focused
-    : isVisible(value)
-      ? value
-      : (visible[0]?.item.id ?? null);
+    : (ancestor ?? (isVisible(value) ? value : (visible[0]?.item.id ?? null)));
 
   const focus = (id: string) => nodes.current.get(id)?.focus();
+
+  // One stable ref callback per item: a new one each render would run the cleanup every time.
+  const nodeRefs = useRef(new Map<string, (el: HTMLLIElement | null) => () => void>());
+  const nodeRef = (id: string) => {
+    let callback = nodeRefs.current.get(id);
+    if (!callback) {
+      callback = (el) => {
+        if (el) nodes.current.set(id, el);
+        return () => {
+          // Removing the focused item would drop focus to the body.
+          if (el === document.activeElement) lostFocus.current = true;
+          nodes.current.delete(id);
+          nodeRefs.current.delete(id);
+        };
+      };
+      nodeRefs.current.set(id, callback);
+    }
+    return callback;
+  };
+
+  useIsomorphicLayoutEffect(() => {
+    if (!lostFocus.current) return;
+    lostFocus.current = false;
+    if (tabStop != null) focus(tabStop);
+  });
   const select = (item: TreeViewItem) => {
     if (item.disabled) return;
     setValue(item.id);
@@ -174,10 +213,7 @@ export function TreeView({
         return (
           <li
             key={item.id}
-            ref={(el) => {
-              if (el) nodes.current.set(item.id, el);
-              else nodes.current.delete(item.id);
-            }}
+            ref={nodeRef(item.id)}
             role="treeitem"
             className="pxl-tree-view__item"
             style={{ '--_depth': depth - 1 } as CSSProperties}

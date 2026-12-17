@@ -76,6 +76,10 @@ function myers(a: string[], b: string[]): Operation[] | undefined {
   return ops.reverse();
 }
 
+// Exact alignment costs time proportional to rows × columns; past this (~0.1 s of work) a region is
+// first cut at lines unique to both sides so a huge file can't freeze the page.
+const MAX_SCORE_CELLS = 4_000_000;
+
 // Hirschberg's algorithm recovers the common subsequence using a single score row per pass.
 function linearSpaceDiff(a: string[], b: string[]): Operation[] {
   const ops: Operation[] = [];
@@ -104,7 +108,20 @@ function linearSpaceDiff(a: string[], b: string[]): Operation[] {
       tail++;
     }
     if (startX < endX && startY < endY) {
-      if (endX - startX === 1) {
+      const big = (endX - startX) * (endY - startY) > MAX_SCORE_CELLS;
+      // Without unique lines to cut at, a big region still takes the exact (slow) alignment.
+      const chain = big ? anchors(startX, endX, startY, endY) : [];
+      if (chain.length > 0) {
+        let x = startX;
+        let y = startY;
+        for (const [i, j] of chain) {
+          match(x, i, y, j);
+          equal(i, j);
+          x = i + 1;
+          y = j + 1;
+        }
+        match(x, endX, y, endY);
+      } else if (endX - startX === 1) {
         for (let j = startY; j < endY; j++) {
           if (a[startX] !== b[j]) continue;
           equal(startX, j);
@@ -118,6 +135,45 @@ function linearSpaceDiff(a: string[], b: string[]): Operation[] {
       }
     }
     for (let i = 0; i < tail; i++) equal(endX + i, endY + i);
+  }
+
+  // Lines that occur once on each side, longest run in the same order (patience diff).
+  function anchors(startX: number, endX: number, startY: number, endY: number) {
+    const counts = new Map<string, { a: number; b: number; j: number }>();
+    for (let j = startY; j < endY; j++) {
+      const line = b[j] ?? '';
+      const count = counts.get(line);
+      if (count) count.b++;
+      else counts.set(line, { a: 0, b: 1, j });
+    }
+    for (let i = startX; i < endX; i++) {
+      const count = counts.get(a[i] ?? '');
+      if (count) count.a++;
+    }
+    const pairs: [number, number][] = [];
+    for (let i = startX; i < endX; i++) {
+      const count = counts.get(a[i] ?? '');
+      if (count?.a === 1 && count.b === 1) pairs.push([i, count.j]);
+    }
+    const tails: number[] = [];
+    const previous = new Int32Array(pairs.length).fill(-1);
+    pairs.forEach(([, j], p) => {
+      let low = 0;
+      let high = tails.length;
+      while (low < high) {
+        const mid = (low + high) >> 1;
+        if ((pairs[tails[mid] ?? 0]?.[1] ?? 0) < j) low = mid + 1;
+        else high = mid;
+      }
+      if (low > 0) previous[p] = tails[low - 1] ?? -1;
+      tails[low] = p;
+    });
+    const chain: [number, number][] = [];
+    for (let p = tails.at(-1) ?? -1; p >= 0; p = previous[p] ?? -1) {
+      const pair = pairs[p];
+      if (pair) chain.push(pair);
+    }
+    return chain.reverse();
   }
 
   function splitAt(midX: number, startX: number, endX: number, startY: number, endY: number) {

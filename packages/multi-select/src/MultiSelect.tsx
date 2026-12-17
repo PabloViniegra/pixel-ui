@@ -25,6 +25,7 @@ import {
   type CSSProperties,
   type KeyboardEvent,
   type ReactNode,
+  useEffect,
   useId,
   useMemo,
   useRef,
@@ -58,6 +59,11 @@ export interface MultiSelectProps
   loading?: boolean;
   /** @default 'Loading…' */
   loadingMessage?: ReactNode;
+  /**
+   * Validation message when `required`, nothing is picked and search text is left over.
+   * @default 'Select at least one option.'
+   */
+  unmatchedMessage?: string;
   /** Accessible name of each chip's remove button. @default (label) => `Remove ${label}` */
   removeLabel?: (label: string) => string;
   /** Announced when a value is removed. @default (label) => `${label} removed` */
@@ -88,6 +94,7 @@ export function MultiSelect({
   emptyMessage = 'No results',
   loading = false,
   loadingMessage = 'Loading…',
+  unmatchedMessage = 'Select at least one option.',
   removeLabel = (label) => `Remove ${label}`,
   removedMessage = (label) => `${label} removed`,
   size = 'md',
@@ -146,6 +153,18 @@ export function MultiSelect({
     [options, filter, query],
   );
   const selected = value.flatMap((v) => find(v) ?? []);
+
+  // Options selected through `value` must keep their chip once a new search drops them too.
+  useEffect(() => {
+    for (const option of options)
+      if (value.includes(option.value)) picked.current.set(option.value, option);
+  }, [options, value]);
+
+  // Leftover search text is not a selection, so it must not satisfy `required`.
+  const unpicked = !!props.required && value.length === 0 && query.trim() !== '';
+  useEffect(() => {
+    inputRef.current?.setCustomValidity(unpicked ? unmatchedMessage : '');
+  }, [unpicked, unmatchedMessage]);
 
   useDismiss(open, () => setOpen(false), [boxRef, listRef]);
 
@@ -282,7 +301,9 @@ export function MultiSelect({
         {announcement}
       </span>
       {name &&
-        value.map((v) => <input key={v} type="hidden" form={rest.form} name={name} value={v} />)}
+        value.map((v) => (
+          <input key={v} type="hidden" form={rest.form} name={name} value={v} disabled={disabled} />
+        ))}
       <Listbox
         ref={listRef}
         id={listId}

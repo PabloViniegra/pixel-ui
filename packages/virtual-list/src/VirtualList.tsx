@@ -25,11 +25,13 @@ export interface VirtualListProps<T> extends Omit<ComponentPropsWithRef<'div'>, 
   overscan?: number;
 }
 
+const byIndex = (_: unknown, index: number): Key => index;
+
 export function VirtualList<T>({
   items,
   itemSize,
   children,
-  getKey = (_, index) => index,
+  getKey = byIndex,
   overscan = 4,
   className,
   ref,
@@ -42,7 +44,8 @@ export function VirtualList<T>({
   const mergedRef = useMergedRefs(own, ref);
   const [scrollTop, setScrollTop] = useState(0);
   const [viewport, setViewport] = useState(0);
-  const [focused, setFocused] = useState<number | null>(null);
+  // Tracked by key, so the focused row stays mounted when the data is reordered.
+  const [focusedKey, setFocusedKey] = useState<Key | null>(null);
 
   const offsets = useMemo(() => {
     const out = new Float64Array(items.length + 1);
@@ -66,14 +69,23 @@ export function VirtualList<T>({
     return () => observer.disconnect();
   }, []);
 
+  // Scrolling re-renders without new items, so the key lookup runs only when the data changes.
+  const focused = useMemo(
+    () =>
+      focusedKey === null
+        ? -1
+        : items.findIndex((item, index) => getKey(item, index) === focusedKey),
+    [items, focusedKey, getKey],
+  );
+
   const first = Math.max(0, findRow(offsets, scrollTop) - overscan);
   const last = Math.min(items.length - 1, findRow(offsets, scrollTop + viewport) + overscan);
   const rows: number[] = [];
   for (let index = first; index <= last; index++) rows.push(index);
-  // Keep the row holding focus mounted so scrolling it away does not drop focus to the body.
-  if (focused !== null && focused < items.length && (focused < first || focused > last)) {
-    rows.push(focused);
-  }
+  // Keep the row holding focus mounted so scrolling it away does not drop focus to the body,
+  // in its place in the DOM so assistive technology reads the rows in order.
+  if (focused >= 0 && focused < first) rows.unshift(focused);
+  else if (focused > last) rows.push(focused);
 
   return (
     <div
@@ -95,11 +107,12 @@ export function VirtualList<T>({
               node.parentElement?.parentElement === event.currentTarget &&
               node.classList.contains('pxl-virtual-list__item'),
           );
-        setFocused(row ? Number(row.dataset.index) : null);
+        const index = row ? Number(row.dataset.index) : -1;
+        setFocusedKey(index >= 0 && index < items.length ? getKey(items[index] as T, index) : null);
         onFocus?.(event);
       }}
       onBlur={(event: FocusEvent<HTMLDivElement>) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setFocused(null);
+        if (!event.currentTarget.contains(event.relatedTarget)) setFocusedKey(null);
         onBlur?.(event);
       }}
       {...rest}

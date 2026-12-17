@@ -61,6 +61,11 @@ export interface AutocompleteProps
   loading?: boolean;
   /** @default 'Loading…' */
   loadingMessage?: ReactNode;
+  /**
+   * Validation message when `required` and the typed text matches no option.
+   * @default 'Select an option from the list.'
+   */
+  unmatchedMessage?: string;
   /** @default 'md' */
   size?: PixelSize;
   /** Shows the error style. Inside a `Field` with `error` this is automatic. */
@@ -88,6 +93,7 @@ export function Autocomplete({
   emptyMessage = 'No results',
   loading = false,
   loadingMessage = 'Loading…',
+  unmatchedMessage = 'Select an option from the list.',
   size = 'md',
   invalid,
   prefix,
@@ -110,6 +116,10 @@ export function Autocomplete({
     onChange: (next) => (onValueChange ?? onChange)?.(next, find(next)),
   });
   const selected = find(value);
+  // An option selected through `value` must keep its label once a new search drops it too.
+  useEffect(() => {
+    if (selected) picked.current = selected;
+  }, [selected]);
   const [text, setText] = useControllableState({
     value: inputProp,
     defaultValue: selected?.label ?? '',
@@ -207,6 +217,12 @@ export function Autocomplete({
     }
   };
 
+  // Leftover search text is not a selection, so it must not satisfy `required`.
+  const unpicked = !!props.required && value == null && text.trim() !== '';
+  useEffect(() => {
+    inputRef.current?.setCustomValidity(unpicked ? unmatchedMessage : '');
+  }, [unpicked, unmatchedMessage]);
+
   const disabled = props.disabled;
   const active = open && activeIndex >= 0 && matches[activeIndex] ? activeIndex : -1;
 
@@ -260,7 +276,9 @@ export function Autocomplete({
           <ChevronDownIcon />
         </span>
       </span>
-      {name && <input type="hidden" form={rest.form} name={name} value={value ?? ''} />}
+      {name && (
+        <input type="hidden" form={rest.form} name={name} value={value ?? ''} disabled={disabled} />
+      )}
       <Listbox
         ref={listRef}
         id={listId}

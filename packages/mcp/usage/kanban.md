@@ -5,6 +5,7 @@ Use for work items that move through stages: task boards, hiring pipelines, supp
 - `getItemLabel` is required: it names each card's move handle ("Move Fix login") and the announcements.
 - `onValueChange(columns, { item, from, to })` fires once per completed move, never during a keyboard move in progress. Persist there; revert by passing the previous `value` if the save fails.
 - Pointer: drag the card. Keyboard: focus its handle, Space to pick up, arrows to move (sideways follows the reading direction), Space or Enter to drop, Escape to cancel. Each step is announced.
-- Touch drag depends on the browser's native drag and drop. For mobile-first boards also offer a "Move to" `Dropdown` inside the card that updates `value`.
-- Translate every visible and announced string through `messages`.
+- Touch and drag-free moves: every card has a menu button ("Move options for …") with Move up, Move down and Move to each other column, so no drag is needed (WCAG 2.5.7). It uses `Dropdown`, so import `@pablo-v/menu/style.css` too.
+- Keyboard and menu moves apply to the latest `value`: cards that arrive from a realtime feed during a keyboard move are kept. If the moved card or its target column disappears meanwhile, the move is dropped.
+- Translate every visible and announced string through `messages`, including `menuLabel`, `moveUp`, `moveDown` and `moveTo`.
 - Card content can include links and buttons; keep the handle as the only way to start a keyboard move.

@@ -45,6 +45,29 @@ describe('diffLines', () => {
     expect(result.filter((line) => line.type === 'remove')).toHaveLength(320);
     expect(result.filter((line) => line.type === 'add')).toHaveLength(320);
   });
+
+  it('diffs huge files with scattered edits without the quadratic alignment', () => {
+    const old = Array.from({ length: 30_000 }, (_, i) => `line ${i}`);
+    const next = old.map((line, i) => (i % 50 === 0 ? `changed ${i}` : line));
+    next.splice(1000, 0, ...lines(300, 'inserted').split('\n'));
+    const started = performance.now();
+    const result = diffLines(old.join('\n'), next.join('\n'));
+    expect(performance.now() - started).toBeLessThan(2000);
+    expect(result.filter((line) => line.type === 'equal')).toHaveLength(29_400);
+    expect(result.filter((line) => line.type === 'remove')).toHaveLength(600);
+    expect(result.filter((line) => line.type === 'add')).toHaveLength(900);
+  });
+
+  it('falls back to the exact alignment for huge regions without unique lines', () => {
+    const repeat = (n: number, text: string) => Array(n).fill(text).join('\n');
+    const result = diffLines(
+      `${repeat(200, 'q')}\n${repeat(2500, 'x')}\n`,
+      `${repeat(2500, 'x')}\n${repeat(200, 'r')}\n`,
+    );
+    expect(result.filter((line) => line.type === 'equal')).toHaveLength(2500);
+    expect(result.filter((line) => line.type === 'remove')).toHaveLength(200);
+    expect(result.filter((line) => line.type === 'add')).toHaveLength(200);
+  });
 });
 
 describe('DiffViewer', () => {

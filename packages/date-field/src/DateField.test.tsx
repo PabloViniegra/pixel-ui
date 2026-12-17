@@ -124,3 +124,58 @@ describe('DateField in forms', () => {
     expect(screen.getAllByRole('spinbutton')[0]).toHaveValue('');
   });
 });
+
+const formOf = (el: Element) => el.closest('form') as HTMLFormElement;
+
+describe('DateField in a form', () => {
+  it('leaves a disabled value out of the form data', () => {
+    render(
+      <form>
+        <DateField aria-label="Due" name="due" defaultValue={new Date(2026, 11, 17)} disabled />
+      </form>,
+    );
+    expect([...new FormData(formOf(screen.getByRole('group'))).keys()]).toEqual([]);
+  });
+
+  it('blocks submission while a required date is empty or impossible', async () => {
+    render(
+      <form>
+        <DateField aria-label="Due" name="due" locale="en-GB" required />
+      </form>,
+    );
+    const form = formOf(screen.getByRole('group'));
+    expect(form.checkValidity()).toBe(false);
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'Day' }), '310220');
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'Year' }), '26');
+    // 31/02 is not a date: every segment is filled, but the value is still empty.
+    expect(form.checkValidity()).toBe(false);
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'Day' }), '28');
+    expect(form.checkValidity()).toBe(true);
+  });
+
+  it('leaves an optional impossible date to the error style instead of blocking', async () => {
+    render(
+      <form>
+        <DateField
+          aria-label="Due"
+          name="due"
+          locale="en-GB"
+          invalidDateMessage="Fecha no válida"
+        />
+      </form>,
+    );
+    await userEvent.type(screen.getByRole('spinbutton', { name: 'Day' }), '31022026');
+    expect(formOf(screen.getByRole('group')).checkValidity()).toBe(true);
+  });
+
+  it('reports an impossible required date with invalidDateMessage', async () => {
+    render(
+      <form>
+        <DateField aria-label="Due" locale="en-GB" required invalidDateMessage="Fecha no válida" />
+      </form>,
+    );
+    const day = screen.getByRole<HTMLInputElement>('spinbutton', { name: 'Day' });
+    await userEvent.type(day, '31022026');
+    expect(day.validationMessage).toBe('Fecha no válida');
+  });
+});

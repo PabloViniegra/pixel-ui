@@ -84,7 +84,7 @@ export interface DateSegmentsProps
   disabled?: boolean;
   /** Keeps the value focusable but not editable. */
   readOnly?: boolean;
-  /** Marks the segments as required for assistive technology. */
+  /** Blocks form submission until a complete, valid date is entered. */
   required?: boolean;
   /** Shows the error style. Inside a `Field` with `error` this is automatic. */
   invalid?: boolean;
@@ -98,6 +98,8 @@ export interface DateSegmentsProps
   segmentLabels?: Partial<Record<DateSegmentType, string>>;
   /** Text shown in empty segments. @default { day: 'dd', month: 'mm', year: 'yyyy' } */
   placeholders?: Partial<Record<DateSegmentType, string>>;
+  /** Validation message for a required date that does not exist, like 31/02. @default 'Enter a valid date.' */
+  invalidDateMessage?: string;
 }
 
 /**
@@ -121,6 +123,7 @@ export function DateSegments({
   name,
   segmentLabels,
   placeholders,
+  invalidDateMessage = 'Enter a valid date.',
   className,
   ...rest
 }: DateSegmentsProps) {
@@ -241,6 +244,13 @@ export function DateSegments({
   const impossible = !yearPending && composed == null && order.every((t) => parts[t] != null);
   const isInvalid = invalid || outOfRange || impossible;
   const labels = { ...DEFAULT_LABELS, ...segmentLabels };
+
+  // Native `required` on the segments catches empty ones; a filled but impossible date (31/02) needs a message.
+  const badDate = required && impossible ? invalidDateMessage : '';
+  useEffect(() => {
+    for (const type of order)
+      inputs.current[type]?.setCustomValidity(type === firstType ? badDate : '');
+  });
   const holders = { ...DEFAULT_PLACEHOLDERS, ...placeholders };
 
   return (
@@ -288,7 +298,7 @@ export function DateSegments({
               aria-valuetext={current == null ? 'Empty' : String(current)}
               aria-describedby={describedBy}
               aria-invalid={isInvalid || undefined}
-              aria-required={required || undefined}
+              required={required}
               aria-readonly={readOnly || undefined}
               disabled={disabled}
               placeholder={holders[type]}
@@ -315,7 +325,14 @@ export function DateSegments({
           </span>
         );
       })}
-      {name && <input type="hidden" name={name} value={composed ? toISODate(composed) : ''} />}
+      {name && (
+        <input
+          type="hidden"
+          name={name}
+          value={composed ? toISODate(composed) : ''}
+          disabled={disabled}
+        />
+      )}
     </span>
   );
 }
