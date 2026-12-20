@@ -14,18 +14,17 @@ function frames(originX: number, originY: number) {
     for (let x = 0; x < cols; x++) {
       const distance = Math.hypot(x + 0.5 - ox, y + 0.5 - oy) / reach;
       const t = Math.min(0.999, distance * 0.7 + Math.random() * 0.3);
-      buckets[Math.floor(t * FRAMES)] += `M${x} ${y}h1v1h-1z`;
+      buckets[Math.floor(t * FRAMES)] += `M${x * CELL} ${y * CELL}h${CELL}v${CELL}h-${CELL}z`;
     }
   }
 
-  let path = '';
-  const masks = ['linear-gradient(transparent, transparent)'];
+  let path = 'M0 0z';
+  const clips = [`path("${path}")`];
   for (const bucket of buckets) {
     path += bucket;
-    const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 ${cols} ${rows}' shape-rendering='crispEdges'><path d='${path}'/></svg>`;
-    masks.push(`url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+    clips.push(`path("${path}")`);
   }
-  return { masks, size: `${cols * CELL}px ${rows * CELL}px` };
+  return clips;
 }
 
 export function pixelTransition(origin: HTMLElement, apply: () => void) {
@@ -38,13 +37,14 @@ export function pixelTransition(origin: HTMLElement, apply: () => void) {
   }
 
   const rect = origin.getBoundingClientRect();
-  const { masks, size } = frames(rect.left + rect.width / 2, rect.top + rect.height / 2);
+  const clips = frames(rect.left + rect.width / 2, rect.top + rect.height / 2);
   const transition = document.startViewTransition(apply);
 
   transition.ready
     .then(() => {
       document.documentElement.animate(
-        masks.map((maskImage) => ({ maskImage, maskSize: size, maskRepeat: 'no-repeat' })),
+        // Clip the snapshot directly so no frame depends on an image being ready to paint.
+        clips.map((clipPath) => ({ clipPath, easing: 'step-end' })),
         { duration: DURATION, pseudoElement: '::view-transition-new(root)', fill: 'both' },
       );
     })

@@ -36,14 +36,19 @@ describe('encodeQR', () => {
     expect(decode(modules)).toBe(value);
   });
 
-  it('round-trips short, long and full-capacity data at every level', () => {
-    const capacity = { L: 2953, M: 2331, Q: 1663, H: 1273 };
-    for (const level of ['L', 'M', 'Q', 'H'] as const) {
-      for (const length of [1, 40, 120, 400, 900, capacity[level]]) {
-        const value = 'pixel-ui '.repeat(400).slice(0, length);
-        expect(decode(encodeQR(value, level)), `${level} ${length}`).toBe(value);
-      }
-    }
+  const capacities: [QRErrorLevel, number][] = [
+    ['L', 2953],
+    ['M', 2331],
+    ['Q', 1663],
+    ['H', 1273],
+  ];
+  it.each(
+    capacities.flatMap(([level, capacity]) =>
+      [1, 40, 120, 400, 900, capacity].map((length) => ({ level, length })),
+    ),
+  )('round-trips $length bytes at level $level', ({ level, length }) => {
+    const value = 'pixel-ui '.repeat(400).slice(0, length);
+    expect(decode(encodeQR(value, level))).toBe(value);
   });
 
   it('writes both copies of the version information from version 7', () => {

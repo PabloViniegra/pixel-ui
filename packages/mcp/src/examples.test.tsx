@@ -10,6 +10,26 @@ import { Login } from '../patterns/login-2fa.js';
 import { Settings } from '../patterns/settings.js';
 import { TwoFactorSetup } from '../patterns/two-factor-setup.js';
 
+function renderMembersGrid() {
+  const members: Member[] = Array.from({ length: 25 }, (_, i) => ({
+    id: `m${i + 1}`,
+    name: `Member ${String(i + 1).padStart(2, '0')}`,
+    email: `member${i + 1}@example.com`,
+    role: 'Member',
+    status: i % 5 === 0 ? 'invited' : 'active',
+    lastActive: '2 days ago',
+  }));
+  const fetchMembers = vi.fn(async (query: MemberQuery) => {
+    const matches = members.filter((m) => m.name.toLowerCase().includes(query.search));
+    const start = query.pageIndex * query.pageSize;
+    return { rows: matches.slice(start, start + query.pageSize), total: matches.length };
+  });
+  const onRemove = vi.fn();
+  const user = userEvent.setup();
+  render(<MembersGrid fetchMembers={fetchMembers} onRemove={onRemove} onChangeRole={vi.fn()} />);
+  return { fetchMembers, onRemove, user };
+}
+
 describe('patterns', () => {
   it('login moves to the code step when the account needs one', async () => {
     const signIn = vi.fn().mockResolvedValue({ needsCode: true });
@@ -134,24 +154,9 @@ describe('patterns', () => {
     expect(screen.getByRole('button', { name: 'Turn on' })).toBeDisabled();
     expect(onEnabled).not.toHaveBeenCalled();
   });
-  it('data grid fetches server pages, sorts, searches and removes in bulk', async () => {
-    const members: Member[] = Array.from({ length: 25 }, (_, i) => ({
-      id: `m${i + 1}`,
-      name: `Member ${String(i + 1).padStart(2, '0')}`,
-      email: `member${i + 1}@example.com`,
-      role: 'Member',
-      status: i % 5 === 0 ? 'invited' : 'active',
-      lastActive: '2 days ago',
-    }));
-    const fetchMembers = vi.fn(async (query: MemberQuery) => {
-      const matches = members.filter((m) => m.name.toLowerCase().includes(query.search));
-      const start = query.pageIndex * query.pageSize;
-      return { rows: matches.slice(start, start + query.pageSize), total: matches.length };
-    });
-    const onRemove = vi.fn();
-    const user = userEvent.setup();
-    render(<MembersGrid fetchMembers={fetchMembers} onRemove={onRemove} onChangeRole={vi.fn()} />);
 
+  it('data grid fetches server pages and returns to the first page when sorted', async () => {
+    const { fetchMembers, user } = renderMembersGrid();
     expect(screen.getByText('Loading members…')).toBeInTheDocument();
     expect(await screen.findByText('Member 01')).toBeInTheDocument();
     expect(screen.getByText('25 members')).toBeInTheDocument();
@@ -168,12 +173,20 @@ describe('patterns', () => {
       expect.objectContaining({ pageIndex: 0, sorting: [{ id: 'name', desc: false }] }),
       expect.any(AbortSignal),
     );
+  });
 
+  it('data grid shows no matches for a search and restores rows when cleared', async () => {
+    const { user } = renderMembersGrid();
+    await screen.findByText('Member 01');
     await user.type(screen.getByRole('searchbox', { name: 'Search members' }), 'zzz');
     expect(await screen.findByText('No members match')).toBeInTheDocument();
     await user.clear(screen.getByRole('searchbox', { name: 'Search members' }));
     await screen.findByText('Member 01');
+  });
 
+  it('data grid removes selected members in bulk and lets users hide columns', async () => {
+    const { onRemove, user } = renderMembersGrid();
+    await screen.findByText('Member 01');
     await user.click(screen.getByRole('checkbox', { name: 'Select Member 01' }));
     await user.click(screen.getByRole('checkbox', { name: 'Select Member 02' }));
     await user.click(screen.getByRole('button', { name: 'Remove 2 selected' }));
