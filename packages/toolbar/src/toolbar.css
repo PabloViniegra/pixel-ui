@@ -26,6 +26,12 @@
   gap: var(--pxl-space-1);
 }
 
+/* Icon and labelled buttons share one width in a column. */
+.pxl-toolbar[data-orientation="vertical"],
+.pxl-toolbar[data-orientation="vertical"] .pxl-toolbar__group {
+  align-items: stretch;
+}
+
 .pxl-toolbar__separator {
   flex: none;
   align-self: stretch;

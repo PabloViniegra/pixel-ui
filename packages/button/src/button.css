@@ -52,15 +52,27 @@
 .pxl-button__surface::after {
   content: "";
   position: absolute;
-  inset: -2px auto -2px 0;
-  width: 35%;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in srgb, var(--_fg) 28%, transparent),
-    transparent
-  );
-  transform: translateX(-120%) skewX(-20deg);
+  inset-block: 0;
+  inset-inline-end: 0;
+  /* Only the padding, so the cells never sit behind the label. */
+  width: var(--_px);
+  background:
+    repeating-conic-gradient(
+      color-mix(in srgb, var(--_fg) 32%, transparent) 0 25%,
+      transparent 0 50%
+    )
+    100% 0 / 8px 8px;
+  mask: linear-gradient(var(--_edge, 90deg), transparent, #000);
+  opacity: 0;
+  transform: translateX(var(--_from, 8px));
+  transition:
+    opacity var(--pxl-dur-fast) linear,
+    transform var(--pxl-dur-base) var(--pxl-ease-out);
+}
+
+.pxl-button:dir(rtl) .pxl-button__surface::after {
+  --_edge: 270deg;
+  --_from: -8px;
 }
 
 .pxl-button__label,
@@ -92,7 +104,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .pxl-button:hover:not(:disabled, [data-loading]) .pxl-button__surface::after {
-    animation: pxl-sweep var(--pxl-dur-slow) var(--pxl-ease-out) 1;
+    opacity: 1;
+    transform: none;
   }
 }
 
@@ -131,12 +144,12 @@
 .pxl-button[data-variant="secondary"] {
   --_bg: var(--pxl-bg);
   --_fg: var(--pxl-fg);
-  --_ring: inset 0 0 0 1px var(--pxl-border);
+  --_ring: inset 0 0 0 1px var(--pxl-gray-500);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .pxl-button[data-variant="secondary"]:hover:not(:disabled, [data-loading]) {
-    --_ring: inset 0 0 0 1px var(--pxl-gray-500);
+    --_ring: inset 0 0 0 1px var(--pxl-gray-700);
   }
 }
 
@@ -182,7 +195,7 @@
 .pxl-button__dots i {
   width: 4px;
   height: 4px;
-  border-radius: var(--pxl-radius-full);
+  border-radius: var(--pxl-radius-xs);
   background: currentColor;
   animation: pxl-breathe var(--pxl-dur-loop-fast) var(--pxl-ease-in-out) infinite;
 }

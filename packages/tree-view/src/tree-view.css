@@ -8,6 +8,7 @@
 }
 
 .pxl-tree-view__item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--pxl-space-1);
@@ -15,12 +16,35 @@
   padding-block: var(--pxl-space-1);
   padding-inline: calc(var(--_depth, 0) * var(--pxl-space-4) + var(--pxl-space-1))
     var(--pxl-space-2);
+  border-radius: var(--pxl-radius-md);
   cursor: default;
   user-select: none;
+  transition: background-color var(--pxl-dur-fast) linear;
 }
 
-.pxl-tree-view__item:hover {
-  background: var(--pxl-gray-100);
+/* One hairline per level, under the chevron of the branch it belongs to. */
+.pxl-tree-view__item::before {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--pxl-space-1) + 0.5rem);
+  width: calc(var(--_depth, 0) * var(--pxl-space-4));
+  background: repeating-linear-gradient(
+    var(--_dir, 90deg),
+    var(--pxl-border) 0 1px,
+    transparent 1px var(--pxl-space-4)
+  );
+  content: "";
+  pointer-events: none;
+}
+
+.pxl-tree-view__item:dir(rtl)::before {
+  --_dir: 270deg;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pxl-tree-view__item:not([aria-disabled="true"], [aria-selected="true"]):hover {
+    background: var(--pxl-gray-100);
+  }
 }
 
 .pxl-tree-view__item:focus-visible {
@@ -29,9 +53,18 @@
 }
 
 .pxl-tree-view__item[aria-selected="true"] {
-  background: var(--pxl-accent-subtle);
-  color: var(--pxl-accent-text);
-  box-shadow: inset 3px 0 0 var(--pxl-accent);
+  background: var(--pxl-gray-100);
+  font-weight: 500;
+}
+
+/* The same accent cell that marks the current page in Navbar and Sidebar. */
+.pxl-tree-view__item[aria-selected="true"]::after {
+  flex: none;
+  width: 4px;
+  height: 4px;
+  margin-inline: auto var(--pxl-space-1);
+  background: var(--pxl-accent);
+  content: "";
 }
 
 .pxl-tree-view__item[aria-disabled="true"] {
@@ -46,6 +79,11 @@
   height: 1rem;
   align-items: center;
   justify-content: center;
+  color: var(--pxl-fg-muted);
+}
+
+.pxl-tree-view__item[aria-selected="true"] .pxl-tree-view__icon {
+  color: var(--pxl-fg);
 }
 
 .pxl-tree-view__toggle svg {
@@ -70,5 +108,13 @@
     background: Highlight;
     color: HighlightText;
     forced-color-adjust: none;
+  }
+
+  .pxl-tree-view__item[aria-selected="true"]::after {
+    background: HighlightText;
+  }
+
+  .pxl-tree-view__item[aria-selected="true"] :is(.pxl-tree-view__toggle, .pxl-tree-view__icon) {
+    color: inherit;
   }
 }

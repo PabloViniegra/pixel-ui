@@ -1,9 +1,9 @@
 import { Button } from '@pablo-v/button';
 import {
+  ChevronDownIcon,
   CodeIcon,
   CopyIcon,
   ExternalLinkIcon,
-  MoreIcon,
   SettingsIcon,
   TrashIcon,
 } from '@pablo-v/pixel-icons';
@@ -43,7 +43,9 @@ const meta = {
   parameters: { pixelui: { name: pkg.name, version: pkg.version } },
   args: {
     trigger: (
-      <Button variant="secondary" aria-label="Deployment actions" iconStart={<MoreIcon />} />
+      <Button variant="secondary" aria-label="Deployment actions" iconEnd={<ChevronDownIcon />}>
+        Actions
+      </Button>
     ),
     children: items,
   },

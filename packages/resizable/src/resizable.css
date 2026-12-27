@@ -83,9 +83,18 @@
     var(--pxl-bg);
 }
 
-.pxl-resizable__handle:hover,
-.pxl-resizable__handle:active {
+.pxl-resizable__handle:hover {
   background: var(--pxl-gray-600);
+}
+
+.pxl-resizable__handle:hover::after {
+  border-color: var(--pxl-gray-600);
+}
+
+.pxl-resizable__handle:active,
+.pxl-resizable__handle:active::after {
+  border-color: var(--pxl-accent);
+  background-color: var(--pxl-accent);
 }
 
 .pxl-resizable__handle:focus-visible {

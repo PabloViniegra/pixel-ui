@@ -3,6 +3,7 @@
   max-block-size: 24rem;
   overflow: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
   font-family: var(--pxl-font-sans);
   font-size: var(--pxl-text-sm);
   color: var(--pxl-fg);

@@ -1,7 +1,11 @@
+import { Button } from '@pablo-v/button';
+import { RefreshIcon } from '@pablo-v/pixel-icons';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import pkg from '../package.json' with { type: 'json' };
 import { PixelImage } from './PixelImage.js';
+import '@pablo-v/button/style.css';
+import '@pablo-v/pixel-icons/style.css';
 import './pixel-image.css';
 import deskSketches from '../assets/desk-sketches.webp';
 
@@ -25,9 +29,15 @@ const meta = {
     return (
       <div style={{ display: 'grid', gap: 12, maxWidth: 560 }}>
         <PixelImage key={key} {...args} />
-        <button type="button" onClick={() => setKey((k) => k + 1)} style={{ justifySelf: 'start' }}>
+        <Button
+          size="sm"
+          variant="secondary"
+          iconStart={<RefreshIcon />}
+          onClick={() => setKey((k) => k + 1)}
+          style={{ justifySelf: 'start' }}
+        >
           Replay
-        </button>
+        </Button>
       </div>
     );
   },

@@ -1,7 +1,11 @@
+import { Avatar } from '@pablo-v/avatar';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import pkg from '../package.json' with { type: 'json' };
 import { Kanban, type KanbanColumn } from './Kanban.js';
+import '@pablo-v/avatar/style.css';
+import '@pablo-v/menu/style.css';
+import '@pablo-v/pixel-icons/style.css';
 import './kanban.css';
 
 interface Task {
@@ -34,9 +38,18 @@ const board: KanbanColumn<Task>[] = [
 ];
 
 const card = (task: Task) => (
-  <div style={{ display: 'grid', gap: 2 }}>
-    <span>{task.title}</span>
-    <span style={{ color: 'var(--pxl-fg-muted)', fontSize: 'var(--pxl-text-xs)' }}>
+  <div style={{ display: 'grid', gap: 8, paddingBlockEnd: 4 }}>
+    <span style={{ fontWeight: 500 }}>{task.title}</span>
+    <span
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        gap: 6,
+        color: 'var(--pxl-fg-muted)',
+        fontSize: 'var(--pxl-text-xs)',
+      }}
+    >
+      <Avatar size="xs" name={task.owner} aria-hidden="true" />
       {task.owner}
     </span>
   </div>
@@ -74,7 +87,9 @@ export const Controlled: Story = {
             setLast(`${item.title} → ${next.find((c) => c.id === to.columnId)?.title}`);
           }}
         />
-        <p>{last}</p>
+        <p style={{ margin: 0, color: 'var(--pxl-fg-muted)', fontSize: 'var(--pxl-text-sm)' }}>
+          {last}
+        </p>
       </div>
     );
   },

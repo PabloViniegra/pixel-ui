@@ -91,17 +91,23 @@
 
 .pxl-select__chevron {
   position: absolute;
-  inset-inline-end: var(--pxl-space-1);
+  inset-block: 1px;
+  inset-inline-end: 1px;
   box-sizing: content-box;
-  padding: calc((var(--_h) - 26px) / 2);
-  border: 1px solid var(--pxl-border);
-  border-radius: var(--pxl-radius-sm);
+  padding: calc((var(--_h) - 18px) / 2);
+  border-inline-start: 1px solid var(--pxl-border);
+  border-start-end-radius: calc(var(--pxl-radius-md) - 1px);
+  border-end-end-radius: calc(var(--pxl-radius-md) - 1px);
   background: var(--pxl-gray-100);
   color: var(--pxl-fg-muted);
   pointer-events: none;
   transition:
     color var(--pxl-dur-fast) linear,
     background-color var(--pxl-dur-fast) linear;
+}
+
+.pxl-select__control:disabled + .pxl-select__chevron {
+  color: var(--pxl-gray-600);
 }
 
 .pxl-select:has(.pxl-select__control:is(:focus-visible, :open)) .pxl-select__chevron {
@@ -121,6 +127,12 @@
 @media (prefers-reduced-motion: reduce) {
   .pxl-select__chevron > path {
     transition: none;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pxl-select__control:hover:not(:disabled) + .pxl-select__chevron {
+    color: var(--pxl-fg);
   }
 }
 

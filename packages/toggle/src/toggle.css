@@ -10,7 +10,7 @@
   min-width: var(--_h);
   height: var(--_h);
   padding: 0 var(--pxl-space-3);
-  border: 1px solid var(--pxl-border);
+  border: 1px solid var(--pxl-gray-500);
   border-radius: var(--pxl-radius-md);
   background: var(--pxl-bg);
   color: var(--pxl-fg);
@@ -39,7 +39,7 @@
 }
 
 .pxl-toggle:hover:not(:disabled) {
-  border-color: var(--pxl-gray-600);
+  border-color: var(--pxl-gray-700);
   background: var(--pxl-gray-100);
   color: var(--pxl-fg);
 }

@@ -29,10 +29,19 @@
 }
 
 .pxl-radio-group__message {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--pxl-space-2);
   margin: 0;
   color: var(--pxl-fg-muted);
   font-size: var(--pxl-text-sm);
   line-height: 1.5;
+}
+
+/* Optically centre the 16px icon on the first 13px/1.5 line, as in Field. */
+.pxl-radio-group__message-icon {
+  flex: none;
+  margin-top: 2px;
 }
 
 .pxl-radio-group__message[data-tone="danger"] {

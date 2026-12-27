@@ -1,7 +1,12 @@
+import { Badge } from '@pablo-v/badge';
+import { Checkbox } from '@pablo-v/checkbox';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { expect } from 'storybook/test';
 import pkg from '../package.json' with { type: 'json' };
 import { VirtualList } from './VirtualList.js';
+import '@pablo-v/badge/style.css';
+import '@pablo-v/checkbox/style.css';
+import '@pablo-v/pixel-icons/style.css';
 import './virtual-list.css';
 
 interface LogLine {
@@ -9,6 +14,8 @@ interface LogLine {
   level: 'info' | 'warn' | 'error';
   message: string;
 }
+
+const tones = { info: 'neutral', warn: 'warning', error: 'danger' } as const;
 
 const levels = ['info', 'info', 'info', 'warn', 'error'] as const;
 const lines: LogLine[] = Array.from({ length: 10_000 }, (_, i) => ({
@@ -32,14 +39,19 @@ const meta = {
         style={{
           display: 'flex',
           alignItems: 'center',
-          gap: 8,
+          gap: 12,
           height: '100%',
           paddingInline: 12,
+          boxSizing: 'border-box',
+          overflow: 'hidden',
+          whiteSpace: 'nowrap',
           fontFamily: 'var(--pxl-font-mono)',
           borderBlockEnd: '1px solid var(--pxl-border)',
         }}
       >
-        <span style={{ flex: '0 0 5ch', color: 'var(--pxl-fg-muted)' }}>{line.level}</span>
+        <span style={{ flex: '0 0 52px' }}>
+          <Badge tone={tones[line.level]}>{line.level}</Badge>
+        </span>
         {line.message}
       </div>
     ),
@@ -53,6 +65,8 @@ const meta = {
           boxSizing: 'border-box',
           background: 'var(--pxl-bg)',
           border: '1px solid var(--pxl-border)',
+          borderRadius: 'var(--pxl-radius-lg)',
+          overflow: 'hidden',
         }}
       >
         {Story()}
@@ -102,11 +116,9 @@ export const InteractiveRows: Story = {
     items: lines.slice(0, 500),
     itemSize: 40,
     children: (line) => (
-      <label
-        style={{ display: 'flex', alignItems: 'center', gap: 8, height: '100%', paddingInline: 12 }}
-      >
-        <input type="checkbox" /> {line.message}
-      </label>
+      <div style={{ display: 'flex', alignItems: 'center', height: '100%', paddingInline: 12 }}>
+        <Checkbox label={line.message} />
+      </div>
     ),
   },
 };

@@ -43,6 +43,7 @@
     "access": "public"
   },
   "devDependencies": {
+    "@pablo-v/badge": "workspace:^",
     "@pablo-v/checkbox": "workspace:^"
   }
 }

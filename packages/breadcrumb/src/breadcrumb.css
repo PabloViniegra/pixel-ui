@@ -7,7 +7,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--pxl-space-1) var(--pxl-space-2);
+  gap: var(--pxl-space-2);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -21,14 +21,14 @@
   color: var(--pxl-fg-muted);
 }
 
-.pxl-breadcrumb__item + .pxl-breadcrumb__item::before {
+.pxl-breadcrumb__item:not(:last-child)::after {
   content: "/";
-  color: var(--pxl-gray-400);
+  color: var(--pxl-gray-600);
   font-family: var(--pxl-font-mono);
 }
 
 @supports (content: "/" / "") {
-  .pxl-breadcrumb__item + .pxl-breadcrumb__item::before {
+  .pxl-breadcrumb__item:not(:last-child)::after {
     content: "/" / "";
   }
 }

@@ -46,12 +46,29 @@ export const Filtering: Story = {
     return (
       <div style={{ display: 'grid', gap: 12 }}>
         <SearchInput {...args} value={query} onValueChange={setQuery} />
-        <ul style={{ margin: 0, paddingInlineStart: 20 }}>
+        <ul
+          style={{ display: 'grid', margin: 0, padding: 0, listStyle: 'none', minHeight: 5 * 32 }}
+        >
           {matches.map((p) => (
-            <li key={p}>{p}</li>
+            <li
+              key={p}
+              style={{
+                height: 32,
+                lineHeight: '32px',
+                paddingInline: 12,
+                boxSizing: 'border-box',
+                borderBlockEnd: '1px solid var(--pxl-border)',
+                fontSize: 'var(--pxl-text-sm)',
+              }}
+            >
+              {p}
+            </li>
           ))}
         </ul>
-        <p role="status" style={{ margin: 0, fontSize: 12 }}>
+        <p
+          role="status"
+          style={{ margin: 0, color: 'var(--pxl-fg-muted)', fontSize: 'var(--pxl-text-xs)' }}
+        >
           {matches.length} of {projects.length} projects
         </p>
       </div>

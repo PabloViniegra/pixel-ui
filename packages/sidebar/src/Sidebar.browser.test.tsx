@@ -56,6 +56,31 @@ describe('Sidebar off-canvas', () => {
     await expect.element(nav).not.toBeVisible();
   });
 
+  it('scrolls a long collapsed rail without stretching the page', async () => {
+    await page.viewport(1024, 600);
+    const host = document.body.appendChild(document.createElement('div'));
+    host.style.height = '400px';
+    host.style.setProperty('--pxl-size-sm', '32px');
+    root = createRoot(host);
+    root.render(
+      <Sidebar defaultCollapsed>
+        <SidebarContent aria-label="Main">
+          {['One', 'Two', 'Three', 'Four', 'Five', 'Six'].map((label) => (
+            <SidebarGroup key={label} label={label}>
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <SidebarItem key={n} href="#">
+                  {`${label} ${n}`}
+                </SidebarItem>
+              ))}
+            </SidebarGroup>
+          ))}
+        </SidebarContent>
+      </Sidebar>,
+    );
+    await expect.element(page.getByRole('navigation', { name: 'Main' })).toBeVisible();
+    expect(document.documentElement.scrollHeight).toBeLessThanOrEqual(600);
+  });
+
   it('stays in place with no trigger on a wide screen', async () => {
     await page.viewport(1024, 700);
     render();

@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { Radio, RadioGroup } from './Radio.js';
 
@@ -42,6 +43,34 @@ describe('RadioGroup', () => {
     );
     expect(screen.getByRole('group')).toHaveAccessibleDescription('Pick a plan');
     expect(screen.getByRole('radio', { name: 'Hobby' })).toBeDisabled();
+  });
+
+  it('shows the warning icon only with an error and keeps rich messages in one element', () => {
+    const group = (error?: ReactNode) => (
+      <RadioGroup label="Plan" description="Billed monthly" error={error}>
+        <Radio value="hobby" label="Hobby" />
+      </RadioGroup>
+    );
+    const { container, rerender } = render(
+      group(
+        <>
+          Read the <a href="#terms">terms</a> first
+        </>,
+      ),
+    );
+    const message = () => container.querySelector('.pxl-radio-group__message');
+    expect(message()?.querySelector('svg')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'terms' }).parentElement).toHaveTextContent(
+      'Read the terms first',
+    );
+    expect(screen.getByRole('link', { name: 'terms' }).parentElement).not.toBe(message());
+
+    for (const empty of ['', false, undefined]) {
+      rerender(group(empty));
+      expect(message()).toHaveTextContent('Billed monthly');
+      expect(message()?.querySelector('svg')).toBeNull();
+      expect(screen.getByRole('radio')).not.toHaveAttribute('aria-invalid');
+    }
   });
 });
 

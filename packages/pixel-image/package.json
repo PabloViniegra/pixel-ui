@@ -40,5 +40,9 @@
   },
   "publishConfig": {
     "access": "public"
+  },
+  "devDependencies": {
+    "@pablo-v/button": "workspace:^",
+    "@pablo-v/pixel-icons": "workspace:^"
   }
 }

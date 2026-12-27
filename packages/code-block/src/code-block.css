@@ -2,7 +2,9 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 2px solid var(--pxl-border-strong);
+  overflow: hidden;
+  border: 1px solid var(--pxl-border);
+  border-radius: var(--pxl-radius-lg);
   background: var(--pxl-bg-subtle);
   color: var(--pxl-fg);
 }
@@ -13,7 +15,8 @@
   gap: var(--pxl-space-2);
   min-height: var(--pxl-size-md);
   padding: var(--pxl-space-1) var(--pxl-space-1) var(--pxl-space-1) var(--pxl-space-3);
-  border-bottom: 2px solid var(--pxl-border-strong);
+  border-bottom: 1px solid var(--pxl-border);
+  background: var(--pxl-bg);
   font-family: var(--pxl-font-sans);
   font-size: var(--pxl-text-xs);
 }
@@ -28,8 +31,7 @@
 
 .pxl-code-block__language {
   color: var(--pxl-fg-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
+  font-family: var(--pxl-font-mono);
 }
 
 .pxl-code-block__copy {
@@ -71,9 +73,11 @@
   color: inherit;
 }
 
+/* One accent cell in the gutter points at each highlighted line. */
 mark.pxl-code-block__line {
-  background: var(--pxl-accent-subtle);
-  box-shadow: inset 3px 0 0 var(--pxl-accent);
+  background:
+    linear-gradient(var(--pxl-accent), var(--pxl-accent)) 4px calc(0.8em - 2px) / 4px 4px no-repeat,
+    var(--pxl-accent-subtle);
 }
 
 .pxl-code-block[data-line-numbers] .pxl-code-block__line {
@@ -89,6 +93,11 @@ mark.pxl-code-block__line {
   color: var(--pxl-fg-muted);
   text-align: end;
   user-select: none;
+}
+
+.pxl-code-block[data-line-numbers] mark.pxl-code-block__line::before {
+  color: var(--pxl-accent-text);
+  font-weight: 600;
 }
 
 @media (forced-colors: active) {

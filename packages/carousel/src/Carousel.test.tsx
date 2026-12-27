@@ -80,6 +80,24 @@ describe('Carousel', () => {
     expect(screen.getByRole('button', { name: 'Stop slide rotation' })).toHaveFocus();
   });
 
+  it('keeps the time left on the slide when its parent re-renders', () => {
+    vi.useFakeTimers();
+    const onValueChange = vi.fn();
+    const carousel = () => (
+      <Carousel aria-label="Destinations" autoplay={1000} onValueChange={onValueChange}>
+        {slides}
+      </Carousel>
+    );
+    const { rerender } = render(carousel());
+    act(() => vi.advanceTimersByTime(600));
+    rerender(carousel());
+    act(() => vi.advanceTimersByTime(400));
+    expect(onValueChange).toHaveBeenLastCalledWith(1);
+    act(() => vi.advanceTimersByTime(1000));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(onValueChange.mock.calls).toEqual([[1], [2], [0]]);
+  });
+
   it('stops for good when the pause button is clicked from outside', () => {
     vi.useFakeTimers();
     const onValueChange = vi.fn();

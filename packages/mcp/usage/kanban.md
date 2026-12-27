@@ -9,3 +9,4 @@ Use for work items that move through stages: task boards, hiring pipelines, supp
 - Keyboard and menu moves apply to the latest `value`: cards that arrive from a realtime feed during a keyboard move are kept. If the moved card or its target column disappears meanwhile, the move is dropped.
 - Translate every visible and announced string through `messages`, including `menuLabel`, `moveUp`, `moveDown` and `moveTo`.
 - Card content can include links and buttons; keep the handle as the only way to start a keyboard move.
+- An empty column shows a dashed drop slot on its own; do not add a placeholder card for it.

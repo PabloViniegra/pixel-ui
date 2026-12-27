@@ -17,7 +17,7 @@
 }
 
 .pxl-multi-select__control {
-  flex: 1 0 64px;
+  flex: 1 0 32px;
   height: var(--pxl-size-xs);
 }
 
@@ -38,6 +38,10 @@
 .pxl-multi-select[data-disabled],
 .pxl-multi-select[data-disabled] .pxl-multi-select__chevron {
   cursor: not-allowed;
+}
+
+.pxl-multi-select[data-disabled] .pxl-multi-select__chevron {
+  color: var(--pxl-gray-600);
 }
 
 @media (prefers-reduced-motion: reduce) {

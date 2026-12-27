@@ -2,7 +2,7 @@
   --_h: var(--pxl-size-sm);
   --_px: var(--pxl-space-3);
   --_text: var(--pxl-text-sm);
-  --_border: var(--pxl-border);
+  --_border: var(--pxl-gray-500);
 
   display: inline-flex;
   box-sizing: border-box;
@@ -41,7 +41,7 @@
 }
 
 .pxl-chip:has(.pxl-chip__toggle:hover:not(:disabled)) {
-  --_border: var(--pxl-gray-600);
+  --_border: var(--pxl-gray-700);
   background: var(--pxl-gray-100);
 }
 

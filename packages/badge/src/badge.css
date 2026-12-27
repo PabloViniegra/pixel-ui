@@ -37,7 +37,7 @@
   width: 6px;
   height: 6px;
   flex: none;
-  border-radius: var(--pxl-radius-full);
+  border-radius: var(--pxl-radius-xs);
   background: currentColor;
 }
 

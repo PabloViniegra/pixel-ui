@@ -5,7 +5,9 @@
   display: flex;
   flex-direction: column;
   min-width: 0;
-  border: 2px solid var(--pxl-border-strong);
+  overflow: hidden;
+  border: 1px solid var(--pxl-border);
+  border-radius: var(--pxl-radius-lg);
   background: var(--pxl-bg-subtle);
   color: var(--pxl-fg);
 }
@@ -16,7 +18,8 @@
   align-items: center;
   gap: var(--pxl-space-2) var(--pxl-space-3);
   padding: var(--pxl-space-2) var(--pxl-space-3);
-  border-bottom: 2px solid var(--pxl-border-strong);
+  border-bottom: 1px solid var(--pxl-border);
+  background: var(--pxl-bg);
   font-family: var(--pxl-font-sans);
   font-size: var(--pxl-text-xs);
 }
@@ -28,6 +31,9 @@
 }
 
 .pxl-diff-viewer__stats {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--pxl-space-2);
   margin-inline-start: auto;
   font-family: var(--pxl-font-mono);
   font-variant-numeric: tabular-nums;
@@ -39,6 +45,24 @@
 
 .pxl-diff-viewer__removed {
   color: var(--_removed);
+}
+
+/* Five cells split between additions and removals, so the balance reads before the numbers. */
+.pxl-diff-viewer__ratio {
+  display: inline-flex;
+  gap: 2px;
+}
+
+.pxl-diff-viewer__ratio > i {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--pxl-radius-xs);
+  background: var(--pxl-danger);
+  forced-color-adjust: none;
+}
+
+.pxl-diff-viewer__ratio > i[data-type="add"] {
+  background: var(--pxl-success);
 }
 
 .pxl-diff-viewer__empty {
@@ -109,20 +133,46 @@
 
 .pxl-diff-viewer__expand {
   grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--pxl-space-2);
+  min-height: 28px;
   margin-block: var(--pxl-space-1);
-  padding: var(--pxl-space-1) var(--pxl-space-3);
+  padding: 0 var(--pxl-space-3);
   border: 0;
-  border-block: 1px dashed var(--pxl-border);
-  background: none;
+  background: var(--pxl-gray-100);
   color: var(--pxl-fg-muted);
   font-family: var(--pxl-font-sans);
   font-size: var(--pxl-text-xs);
   text-align: start;
   cursor: pointer;
+  transition:
+    background-color var(--pxl-dur-fast) linear,
+    color var(--pxl-dur-fast) linear;
+}
+
+/* Three stacked cells stand for the folded lines and spread apart on hover. */
+.pxl-diff-viewer__expand::before {
+  flex: none;
+  width: 3px;
+  height: 3px;
+  margin-inline: 6px;
+  background: currentColor;
+  box-shadow:
+    0 -4px currentColor,
+    0 4px currentColor;
+  content: "";
+  transition: box-shadow var(--pxl-dur-fast) var(--pxl-ease-out);
+}
+
+.pxl-diff-viewer__expand:hover::before {
+  box-shadow:
+    0 -6px currentColor,
+    0 6px currentColor;
 }
 
 .pxl-diff-viewer__expand:hover {
-  background: var(--pxl-gray-100);
+  background: var(--pxl-gray-200);
   color: var(--pxl-fg);
 }
 

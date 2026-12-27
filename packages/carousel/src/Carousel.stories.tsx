@@ -2,6 +2,8 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import pkg from '../package.json' with { type: 'json' };
 import { Carousel } from './Carousel.js';
+import '@pablo-v/button/style.css';
+import '@pablo-v/pixel-icons/style.css';
 import './carousel.css';
 
 const releases = [
@@ -18,15 +20,21 @@ const slides = releases.map((release) => (
       display: 'grid',
       alignContent: 'center',
       gap: 8,
-      minHeight: 160,
-      padding: 24,
+      height: '100%',
+      minHeight: 200,
+      padding: 32,
       boxSizing: 'border-box',
       background: 'var(--pxl-bg-subtle)',
       border: '1px solid var(--pxl-border)',
+      borderRadius: 'var(--pxl-radius-lg)',
     }}
   >
-    <h3 style={{ margin: 0 }}>{release.title}</h3>
-    <p style={{ margin: 0, color: 'var(--pxl-fg-muted)' }}>{release.body}</p>
+    <h3 style={{ margin: 0, fontSize: 'var(--pxl-text-xl)', fontWeight: 600, lineHeight: 1.2 }}>
+      {release.title}
+    </h3>
+    <p style={{ margin: 0, color: 'var(--pxl-fg-muted)', fontSize: 'var(--pxl-text-md)' }}>
+      {release.body}
+    </p>
   </article>
 ));
 
@@ -54,7 +62,9 @@ export const Controlled: Story = {
     return (
       <div style={{ display: 'grid', gap: 12 }}>
         <Carousel {...args} value={value} onValueChange={setValue} />
-        <p>Showing: {releases[value]?.title}</p>
+        <p style={{ margin: 0, color: 'var(--pxl-fg-muted)', fontSize: 'var(--pxl-text-sm)' }}>
+          Showing: {releases[value]?.title}
+        </p>
       </div>
     );
   },

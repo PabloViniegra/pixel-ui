@@ -25,10 +25,18 @@ const meta = {
     description: 'Review the latest deployment without leaving the project.',
     trigger: <Button variant="secondary">View deployment</Button>,
     children: (
-      <dl style={{ margin: 0, display: 'grid', gap: 8 }}>
-        <dt>Project</dt>
+      <dl
+        style={{
+          margin: 0,
+          display: 'grid',
+          gridTemplateColumns: 'max-content 1fr',
+          gap: '8px 24px',
+          fontSize: 'var(--pxl-text-sm)',
+        }}
+      >
+        <dt style={{ color: 'var(--pxl-fg-muted)' }}>Project</dt>
         <dd style={{ margin: 0 }}>acme-web</dd>
-        <dt>Environment</dt>
+        <dt style={{ color: 'var(--pxl-fg-muted)' }}>Environment</dt>
         <dd style={{ margin: 0 }}>Production</dd>
       </dl>
     ),

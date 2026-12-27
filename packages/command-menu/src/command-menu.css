@@ -81,6 +81,7 @@
 }
 
 .pxl-command__item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: var(--pxl-space-3);
@@ -95,10 +96,18 @@
 
 .pxl-command__item[data-active] {
   background: var(--pxl-gray-100);
-  box-shadow: inset 2px 0 var(--pxl-accent);
 }
 
-/* Forced colours drop the fill and the inset bar, so the active row needs an outline. */
+.pxl-command__item[data-active]::before {
+  position: absolute;
+  inset-inline-start: 4px;
+  width: 4px;
+  height: 4px;
+  background: var(--pxl-accent);
+  content: "";
+}
+
+/* Forced colours drop the fill and the accent cell, so the active row needs an outline. */
 @media (forced-colors: active) {
   .pxl-command__item[data-active] {
     outline: 2px solid Highlight;
@@ -137,6 +146,16 @@
   color: var(--pxl-fg-muted);
   font-size: var(--pxl-text-sm);
   text-align: center;
+}
+
+/* A row of unlit cells: the search ran and nothing lit up. */
+.pxl-command__empty:not(:empty)::before {
+  display: block;
+  width: 38px;
+  height: 6px;
+  margin: 0 auto var(--pxl-space-3);
+  background: repeating-linear-gradient(90deg, var(--pxl-gray-500) 0 6px, transparent 6px 8px);
+  content: "";
 }
 
 .pxl-command__empty:empty {

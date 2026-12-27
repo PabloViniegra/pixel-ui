@@ -21,6 +21,14 @@
     background-color var(--pxl-dur-fast) linear;
 }
 
+/* A staircase of cells replaces the browser's diagonal grip. */
+.pxl-textarea::-webkit-resizer {
+  background:
+    linear-gradient(var(--pxl-gray-600) 0 0) right 3px bottom 3px / 2px 2px no-repeat,
+    linear-gradient(var(--pxl-gray-600) 0 0) right 7px bottom 3px / 2px 2px no-repeat,
+    linear-gradient(var(--pxl-gray-600) 0 0) right 3px bottom 7px / 2px 2px no-repeat;
+}
+
 .pxl-textarea[data-auto-resize] {
   field-sizing: content;
   resize: none;

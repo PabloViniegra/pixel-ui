@@ -6,6 +6,7 @@ import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from '@pablo-v
 import {
   Children,
   type ComponentPropsWithRef,
+  type CSSProperties,
   type FocusEvent,
   type ReactNode,
   useEffect,
@@ -105,9 +106,9 @@ export function Carousel({
 
   useEffect(() => {
     if (!rotating) return;
-    const id = setTimeout(() => go(current + 1 < total ? current + 1 : 0), autoplay);
+    const id = setTimeout(() => setValue(current + 1 < total ? current + 1 : 0), autoplay);
     return () => clearTimeout(id);
-  });
+  }, [rotating, autoplay, current, total, setValue]);
 
   useEffect(() => () => clearTimeout(settle.current), []);
 
@@ -209,7 +210,12 @@ export function Carousel({
             <ChevronLeftIcon />
           </Button>
           {indicators && (
-            <div role="group" aria-label={indicatorsLabel} className="pxl-carousel__indicators">
+            <div
+              role="group"
+              aria-label={indicatorsLabel}
+              className="pxl-carousel__indicators"
+              style={{ '--_autoplay': `${autoplay ?? 0}ms` } as CSSProperties}
+            >
               {slides.map((_, index) => (
                 <button
                   // biome-ignore lint/suspicious/noArrayIndexKey: slides are positional

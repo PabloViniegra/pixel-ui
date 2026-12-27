@@ -15,6 +15,7 @@
   scroll-snap-type: x mandatory;
   scroll-behavior: smooth;
   scrollbar-width: none;
+  border-radius: var(--pxl-radius-lg);
 }
 
 .pxl-carousel__track::-webkit-scrollbar {
@@ -39,6 +40,12 @@
   gap: var(--pxl-space-2);
 }
 
+/* Button has no icon-only size, so these squares override its padding. */
+.pxl-carousel__controls > .pxl-button {
+  width: var(--pxl-size-sm);
+  padding: 0;
+}
+
 .pxl-carousel__step svg:dir(rtl) {
   scale: -1 1;
 }
@@ -49,7 +56,7 @@
   justify-content: center;
 }
 
-/* A 24px hit target around an 8px square. */
+/* A 24px hit target around an 8px cell. */
 .pxl-carousel__indicator {
   display: grid;
   place-items: center;
@@ -57,6 +64,7 @@
   block-size: 24px;
   padding: 0;
   border: 0;
+  border-radius: var(--pxl-radius-sm);
   background: none;
   cursor: pointer;
 }
@@ -65,17 +73,49 @@
   content: "";
   inline-size: 8px;
   block-size: 8px;
-  box-shadow: inset 0 0 0 2px var(--pxl-border-strong);
-  transition: background-color var(--pxl-dur-fast);
+  grid-area: 1 / 1;
+  border-radius: var(--pxl-radius-xs);
+  background: var(--pxl-gray-600);
+  transition:
+    background-color var(--pxl-dur-fast) linear,
+    inline-size var(--pxl-dur-base) var(--pxl-ease-out);
 }
 
 .pxl-carousel__indicator:hover::before {
-  background: var(--pxl-border-strong);
+  background: var(--pxl-fg);
 }
 
 .pxl-carousel__indicator[aria-current="true"]::before {
+  inline-size: 20px;
   background: var(--pxl-accent);
-  box-shadow: inset 0 0 0 2px var(--pxl-accent);
+}
+
+/* While it rotates, the current cell fills up over the time left on the slide. */
+.pxl-carousel[data-rotating] .pxl-carousel__indicator[aria-current="true"]::before {
+  background: var(--pxl-gray-600);
+}
+
+.pxl-carousel[data-rotating] .pxl-carousel__indicator[aria-current="true"]::after {
+  grid-area: 1 / 1;
+  inline-size: 20px;
+  block-size: 8px;
+  border-radius: var(--pxl-radius-xs);
+  background: var(--pxl-accent);
+  content: "";
+  animation: pxl-carousel-fill var(--_autoplay) linear both;
+}
+
+@keyframes pxl-carousel-fill {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+.pxl-carousel__indicator:dir(rtl)::after {
+  scale: -1 1;
 }
 
 .pxl-carousel__indicator:focus-visible {
@@ -91,11 +131,16 @@
 
 @media (forced-colors: active) {
   .pxl-carousel__indicator::before {
-    box-shadow: inset 0 0 0 2px CanvasText;
+    background: CanvasText;
+    forced-color-adjust: none;
   }
 
-  .pxl-carousel__indicator[aria-current="true"]::before {
+  .pxl-carousel__indicator[aria-current="true"]::before,
+  .pxl-carousel[data-rotating] .pxl-carousel__indicator[aria-current="true"]::before {
     background: Highlight;
-    box-shadow: inset 0 0 0 2px Highlight;
+  }
+
+  .pxl-carousel[data-rotating] .pxl-carousel__indicator[aria-current="true"]::after {
+    content: none;
   }
 }

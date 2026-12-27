@@ -163,3 +163,8 @@
   font-size: var(--pxl-text-xs);
   font-variant-numeric: tabular-nums;
 }
+
+/* Inline-flex sits on the baseline, which drops a lone checkbox below the row centre. */
+.pxl-table :is(td, th) > .pxl-checkbox {
+  vertical-align: middle;
+}

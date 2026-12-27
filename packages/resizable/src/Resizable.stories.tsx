@@ -4,19 +4,44 @@ import pkg from '../package.json' with { type: 'json' };
 import { ResizablePanel, ResizablePanels } from './Resizable.js';
 import './resizable.css';
 
-const Pane = ({ children }: { children: ReactNode }) => (
-  <div
+const Pane = ({ title, children }: { title: string; children: ReactNode }) => (
+  <section
+    aria-label={title}
     style={{
       display: 'grid',
-      placeItems: 'center',
+      alignContent: 'start',
+      gap: 8,
       height: '100%',
-      color: 'var(--pxl-fg-muted)',
-      fontFamily: 'var(--pxl-font-mono)',
+      padding: 16,
+      boxSizing: 'border-box',
+      fontFamily: 'var(--pxl-font-sans)',
       fontSize: 'var(--pxl-text-sm)',
+      lineHeight: 1.6,
     }}
   >
-    {children}
-  </div>
+    <strong style={{ fontWeight: 600 }}>{title}</strong>
+    <div style={{ color: 'var(--pxl-fg-muted)' }}>{children}</div>
+  </section>
+);
+
+const mono = {
+  margin: 0,
+  fontFamily: 'var(--pxl-font-mono)',
+  whiteSpace: 'pre-wrap',
+} as const;
+
+const files = (
+  <Pane title="Files">
+    <div>Button.tsx</div>
+    <div>button.css</div>
+    <div>index.ts</div>
+  </Pane>
+);
+
+const editor = (
+  <Pane title="Button.tsx">
+    <pre style={mono}>{`export function Save() {\n  return <Button>Save</Button>;\n}`}</pre>
+  </Pane>
 );
 
 const frame = {
@@ -48,11 +73,9 @@ export const Default: Story = {
     <div style={frame}>
       <ResizablePanels {...args}>
         <ResizablePanel defaultSize={25} minSize={15}>
-          <Pane>sidebar</Pane>
+          {files}
         </ResizablePanel>
-        <ResizablePanel minSize={30}>
-          <Pane>editor</Pane>
-        </ResizablePanel>
+        <ResizablePanel minSize={30}>{editor}</ResizablePanel>
       </ResizablePanels>
     </div>
   ),
@@ -62,16 +85,14 @@ export const Nested: Story = {
   render: (args) => (
     <div style={frame}>
       <ResizablePanels {...args}>
-        <ResizablePanel defaultSize={30}>
-          <Pane>files</Pane>
-        </ResizablePanel>
+        <ResizablePanel defaultSize={30}>{files}</ResizablePanel>
         <ResizablePanel>
           <ResizablePanels orientation="vertical">
-            <ResizablePanel defaultSize={65}>
-              <Pane>editor</Pane>
-            </ResizablePanel>
+            <ResizablePanel defaultSize={65}>{editor}</ResizablePanel>
             <ResizablePanel>
-              <Pane>terminal</Pane>
+              <Pane title="Terminal">
+                <pre style={mono}>{'$ pnpm test\n24 passed in 1.8s'}</pre>
+              </Pane>
             </ResizablePanel>
           </ResizablePanels>
         </ResizablePanel>
@@ -93,10 +114,10 @@ export const Persisted: Story = {
           onLayout={(sizes) => localStorage.setItem(storageKey, JSON.stringify(sizes))}
         >
           <ResizablePanel defaultSize={saved?.[0] ?? 25} minSize={15}>
-            <Pane>reload the story</Pane>
+            {files}
           </ResizablePanel>
           <ResizablePanel defaultSize={saved?.[1]} minSize={30}>
-            <Pane>the split is kept</Pane>
+            <Pane title="Saved split">Drag the handle and reload: the split is kept.</Pane>
           </ResizablePanel>
         </ResizablePanels>
       </div>

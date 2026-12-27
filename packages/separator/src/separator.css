@@ -25,7 +25,7 @@
 
   background: repeating-linear-gradient(
     var(--_dir, 90deg),
-    var(--pxl-gray-400) 0 2px,
+    var(--pxl-gray-600) 0 2px,
     transparent 2px 4px
   );
 }
@@ -53,7 +53,7 @@
 .pxl-separator[data-labelled][data-variant="pixel"]::before,
 .pxl-separator[data-labelled][data-variant="pixel"]::after {
   height: 2px;
-  background: repeating-linear-gradient(90deg, var(--pxl-gray-400) 0 2px, transparent 2px 4px);
+  background: repeating-linear-gradient(90deg, var(--pxl-gray-600) 0 2px, transparent 2px 4px);
 }
 
 .pxl-separator__label {

@@ -113,17 +113,7 @@
 /* Narrow screens keep the arrows and drop the visible step text; it stays in
    the accessibility tree. A container query would need size containment, which
    collapses the nav inside shrink-to-fit parents. */
-@media (max-width: 420px) {
-  .pxl-pagination__page,
-  .pxl-pagination__step,
-  .pxl-pagination__ellipsis {
-    min-width: min(var(--_h), var(--pxl-size-sm));
-  }
-
-  .pxl-pagination__page {
-    padding-inline: var(--pxl-space-1);
-  }
-
+@media (max-width: 640px) {
   .pxl-pagination__step,
   .pxl-pagination__list > li:last-child .pxl-pagination__step {
     padding-inline: 0;
@@ -136,5 +126,17 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
+  }
+}
+
+@media (max-width: 420px) {
+  .pxl-pagination__page,
+  .pxl-pagination__step,
+  .pxl-pagination__ellipsis {
+    min-width: min(var(--_h), var(--pxl-size-sm));
+  }
+
+  .pxl-pagination__page {
+    padding-inline: var(--pxl-space-1);
   }
 }

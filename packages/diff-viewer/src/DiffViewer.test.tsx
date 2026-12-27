@@ -85,6 +85,33 @@ describe('DiffViewer', () => {
     expect(screen.getByText(/\+1/)).toHaveTextContent('+1 added');
   });
 
+  it.each([
+    [1, 100, 1],
+    [100, 1, 4],
+    [3, 2, 3],
+    [4, 0, 5],
+    [0, 4, 0],
+  ])('splits five cells for %i added and %i removed lines', (added, removed, addedCells) => {
+    const { container } = render(
+      <DiffViewer
+        oldValue={`same\n${lines(removed, 'old')}`}
+        newValue={`same\n${lines(added, 'new')}`}
+      />,
+    );
+    const cells = container.querySelectorAll('.pxl-diff-viewer__ratio > i');
+    expect(cells).toHaveLength(5);
+    expect(container.querySelectorAll('.pxl-diff-viewer__ratio > [data-type="add"]')).toHaveLength(
+      addedCells,
+    );
+  });
+
+  it('shows a file name shared by both sides once', () => {
+    const { container } = render(
+      <DiffViewer oldValue="a" newValue="b" oldLabel="app.ts" newLabel="app.ts" />,
+    );
+    expect(container.querySelector('.pxl-diff-viewer__files')?.textContent).toBe('app.ts');
+  });
+
   it('collapses unchanged runs and expands them on demand', async () => {
     const before = lines(30);
     const after = before.replace('line 15', 'line fifteen');

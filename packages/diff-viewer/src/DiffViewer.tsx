@@ -60,6 +60,9 @@ function toBlocks(lines: DiffLine[], context: number, opened: Set<number>): Bloc
   return blocks;
 }
 
+/** Cells in the header strip that shows the share of added and removed lines. */
+const RATIO_CELLS = [0, 1, 2, 3, 4];
+
 const markers = { add: '+', remove: '−', equal: ' ' } as const;
 
 /** Unified line diff of two texts with line numbers and collapsible unchanged runs. */
@@ -83,6 +86,13 @@ export function DiffViewer({
   const removed = lines.filter((l) => l.type === 'remove').length;
   const blocks = toBlocks(lines, context, opened);
   const header = oldLabel != null || newLabel != null;
+  const sameLabel = oldLabel === newLabel;
+  // Any addition or removal, however small, keeps at least one cell.
+  const share = Math.round((RATIO_CELLS.length * added) / (added + removed || 1));
+  const addedCells = Math.min(
+    Math.max(share, added > 0 ? 1 : 0),
+    RATIO_CELLS.length - (removed > 0 ? 1 : 0),
+  );
 
   return (
     <div className={cx('pxl-diff-viewer', className)} {...rest}>
@@ -90,8 +100,10 @@ export function DiffViewer({
         {header && (
           <span className="pxl-diff-viewer__files">
             {oldLabel}
-            {oldLabel != null && newLabel != null && <span aria-hidden="true"> → </span>}
-            {newLabel}
+            {oldLabel != null && newLabel != null && !sameLabel && (
+              <span aria-hidden="true"> → </span>
+            )}
+            {!sameLabel && newLabel}
           </span>
         )}
         <span className="pxl-diff-viewer__stats">
@@ -103,6 +115,13 @@ export function DiffViewer({
             −{removed}
             <span className="pxl-visually-hidden"> {removedLabel.toLowerCase()}</span>
           </span>
+          {added + removed > 0 && (
+            <span className="pxl-diff-viewer__ratio" aria-hidden="true">
+              {RATIO_CELLS.map((cell) => (
+                <i key={cell} data-type={cell < addedCells ? 'add' : 'remove'} />
+              ))}
+            </span>
+          )}
         </span>
       </div>
       {added + removed === 0 ? (

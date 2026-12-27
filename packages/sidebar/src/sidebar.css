@@ -54,18 +54,34 @@
 
 .pxl-sidebar__group-label {
   height: 24px;
-  padding: 0 var(--pxl-space-2);
+  padding-inline: var(--pxl-space-3) var(--pxl-space-2);
   overflow: hidden;
   color: var(--pxl-fg-muted);
   font-size: var(--pxl-text-xs);
   font-weight: 500;
   line-height: 24px;
   white-space: nowrap;
-  transition: opacity var(--pxl-dur-fast) linear;
+}
+
+/* In the rail a group is told apart by a hairline; the name stays for assistive tech. */
+.pxl-sidebar[data-collapsed] .pxl-sidebar__group {
+  position: relative;
 }
 
 .pxl-sidebar[data-collapsed] .pxl-sidebar__group-label {
-  opacity: 0;
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  clip-path: inset(50%);
+}
+
+.pxl-sidebar[data-collapsed] .pxl-sidebar__group:has(> .pxl-sidebar__group-label)::before {
+  display: block;
+  height: 1px;
+  margin-block-end: var(--pxl-space-3);
+  background: var(--pxl-gray-500);
+  content: "";
 }
 
 .pxl-sidebar__list {
@@ -84,7 +100,7 @@
   box-sizing: border-box;
   width: 100%;
   height: var(--pxl-size-sm);
-  padding: 0 var(--pxl-space-2);
+  padding-inline: var(--pxl-space-3) var(--pxl-space-2);
   border: 0;
   border-radius: var(--pxl-radius-md);
   background: transparent;
@@ -114,7 +130,7 @@
 .pxl-sidebar__item[aria-current="page"]::before {
   position: absolute;
   top: 50%;
-  inset-inline-start: calc(-1 * var(--pxl-space-3) + 2px);
+  inset-inline-start: 4px;
   width: 4px;
   height: 4px;
   border-radius: var(--pxl-radius-xs);
@@ -122,6 +138,10 @@
   content: "";
   translate: 0 -50%;
   animation: pxl-pop-in var(--pxl-dur-base) var(--pxl-ease-out);
+}
+
+.pxl-sidebar[data-collapsed] .pxl-sidebar__item[aria-current="page"]::before {
+  inset-inline-start: 2px;
 }
 
 .pxl-sidebar__item:focus-visible {
@@ -299,12 +319,24 @@
   }
 
   .pxl-sidebar[data-mobile][data-collapsed] .pxl-sidebar__group-label {
-    opacity: 1;
+    position: static;
+    width: auto;
+    height: 24px;
+    padding-inline: var(--pxl-space-3) var(--pxl-space-2);
+    clip-path: none;
+  }
+
+  .pxl-sidebar[data-mobile][data-collapsed] .pxl-sidebar__group::before {
+    content: none;
   }
 
   .pxl-sidebar[data-mobile][data-collapsed] .pxl-sidebar__item {
     justify-content: flex-start;
-    padding: 0 var(--pxl-space-2);
+    padding-inline: var(--pxl-space-3) var(--pxl-space-2);
+  }
+
+  .pxl-sidebar[data-mobile][data-collapsed] .pxl-sidebar__item[aria-current="page"]::before {
+    inset-inline-start: 4px;
   }
 
   .pxl-sidebar[data-mobile][data-collapsed] :is(.pxl-sidebar__label, .pxl-sidebar__badge) {

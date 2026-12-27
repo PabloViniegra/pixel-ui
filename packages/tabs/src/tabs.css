@@ -41,6 +41,7 @@
   color: var(--pxl-fg-muted);
   font: inherit;
   font-size: var(--pxl-text-sm);
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
   transition: color var(--pxl-dur-fast) linear;

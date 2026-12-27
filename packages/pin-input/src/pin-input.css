@@ -93,6 +93,14 @@
   }
 }
 
+/* Each empty cell shows one unlit pixel, so the code reads as cells still to be lit. */
+.pxl-pin-input .pxl-pin-input__cell:not([data-filled], :focus) {
+  background-image: linear-gradient(var(--pxl-gray-500), var(--pxl-gray-500));
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 4px 4px;
+}
+
 @media (pointer: coarse) {
   .pxl-pin-input__cell {
     font-size: max(16px, var(--_text));

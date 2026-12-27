@@ -1,5 +1,5 @@
 .pxl-scroll-area {
-  --_thumb: var(--pxl-gray-400);
+  --_thumb: var(--pxl-gray-500);
 
   overflow: hidden auto;
   overscroll-behavior: contain;
@@ -15,7 +15,7 @@
 }
 
 .pxl-scroll-area:hover {
-  --_thumb: var(--pxl-gray-500);
+  --_thumb: var(--pxl-gray-600);
 }
 
 .pxl-scroll-area:focus-visible {

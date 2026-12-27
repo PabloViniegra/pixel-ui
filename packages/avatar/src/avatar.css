@@ -145,7 +145,7 @@
 }
 
 .pxl-avatar-group > :is(.pxl-avatar, .pxl-pixel-avatar) + :is(.pxl-avatar, .pxl-pixel-avatar) {
-  margin-inline-start: calc(var(--_size) / -4);
+  margin-inline-start: calc(var(--_size) / -6);
 }
 
 .pxl-avatar__more {

@@ -1,3 +1,4 @@
+import { Badge, type BadgeProps } from '@pablo-v/badge';
 import { Checkbox } from '@pablo-v/checkbox';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
@@ -12,6 +13,7 @@ import {
   TableRow,
   type TableSortDirection,
 } from './Table.js';
+import '@pablo-v/badge/style.css';
 import '@pablo-v/checkbox/style.css';
 import './table.css';
 
@@ -21,6 +23,18 @@ const rows = [
   { id: 'dpl_9pLm4sZ', branch: 'fix/header', status: 'Error', duration: '18s', age: '2h' },
   { id: 'dpl_1cHv6dK', branch: 'main', status: 'Ready', duration: '39s', age: '1d' },
 ];
+
+const tones: Record<string, BadgeProps['tone']> = {
+  Ready: 'success',
+  Building: 'warning',
+  Error: 'danger',
+};
+
+const status = (value: string) => (
+  <Badge tone={tones[value]} dot={value === 'Building' ? 'pulse' : true}>
+    {value}
+  </Badge>
+);
 
 const meta = {
   title: 'Data display/Table',
@@ -46,7 +60,7 @@ const meta = {
           <TableRow key={r.id} selected={i === 1}>
             <TableCell mono>{r.id}</TableCell>
             <TableCell>{r.branch}</TableCell>
-            <TableCell>{r.status}</TableCell>
+            <TableCell>{status(r.status)}</TableCell>
             <TableCell align="end" mono>
               {r.duration}
             </TableCell>
@@ -171,7 +185,7 @@ function SelectableTable(args: Story['args']) {
             </TableCell>
             <TableCell mono>{r.id}</TableCell>
             <TableCell>{r.branch}</TableCell>
-            <TableCell>{r.status}</TableCell>
+            <TableCell>{status(r.status)}</TableCell>
           </TableRow>
         ))}
       </TableBody>

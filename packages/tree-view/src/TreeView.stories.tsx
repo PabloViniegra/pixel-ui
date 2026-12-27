@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import pkg from '../package.json' with { type: 'json' };
 import { TreeView, type TreeViewItem } from './TreeView.js';
+import '@pablo-v/pixel-icons/style.css';
 import './tree-view.css';
 
 const file = (id: string, label = id): TreeViewItem => ({ id, label, icon: <FileIcon /> });
@@ -43,7 +44,9 @@ export const Controlled: Story = {
     return (
       <div style={{ display: 'grid', gap: 12 }}>
         <TreeView {...args} value={value} onValueChange={setValue} />
-        <p>Open file: {value ?? 'none'}</p>
+        <p style={{ margin: 0, color: 'var(--pxl-fg-muted)', fontSize: 'var(--pxl-text-sm)' }}>
+          Open file: {value ?? 'none'}
+        </p>
       </div>
     );
   },

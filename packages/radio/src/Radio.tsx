@@ -7,6 +7,7 @@ import {
   useFormReset,
   useMergedRefs,
 } from '@pablo-v/core';
+import { WarningIcon } from '@pablo-v/pixel-icons';
 import { type ComponentPropsWithRef, createContext, type ReactNode, use, useId } from 'react';
 
 interface RadioGroupContextValue {
@@ -66,9 +67,9 @@ export function RadioGroup({
     onChange: onValueChange as ((v: string | undefined) => void) | undefined,
   });
   const mergedRef = useMergedRefs(ref, useFormReset(reset));
-  const invalid = error != null && error !== false;
+  const invalid = error != null && error !== false && error !== '';
   const messageId = `${autoId}-message`;
-  const message = error ?? description;
+  const message = invalid ? error : description;
 
   return (
     <fieldset
@@ -101,7 +102,8 @@ export function RadioGroup({
           className="pxl-radio-group__message"
           data-tone={invalid ? 'danger' : undefined}
         >
-          {message}
+          {invalid && <WarningIcon className="pxl-radio-group__message-icon" />}
+          <span>{message}</span>
         </p>
       )}
     </fieldset>

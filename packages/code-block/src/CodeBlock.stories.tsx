@@ -1,6 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import pkg from '../package.json' with { type: 'json' };
 import { CodeBlock } from './CodeBlock.js';
+import '@pablo-v/button/style.css';
+import '@pablo-v/copy-button/style.css';
+import '@pablo-v/pixel-icons/style.css';
 import './code-block.css';
 
 const sample = `import { Button } from '@pablo-v/button';

@@ -374,6 +374,13 @@ importers:
       react:
         specifier: ^19.0.0
         version: 19.3.1
+    devDependencies:
+      '@pablo-v/button':
+        specifier: workspace:^
+        version: link:../button
+      '@pablo-v/pixel-icons':
+        specifier: workspace:^
+        version: link:../pixel-icons
 
   packages/collapsible:
     dependencies:
@@ -727,6 +734,10 @@ importers:
       react:
         specifier: ^19.0.0
         version: 19.3.1
+    devDependencies:
+      '@pablo-v/avatar':
+        specifier: workspace:^
+        version: link:../avatar
 
   packages/kbd:
     dependencies:
@@ -1003,6 +1014,13 @@ importers:
       react:
         specifier: ^19.0.0
         version: 19.3.1
+    devDependencies:
+      '@pablo-v/button':
+        specifier: workspace:^
+        version: link:../button
+      '@pablo-v/pixel-icons':
+        specifier: workspace:^
+        version: link:../pixel-icons
 
   packages/pixel-matrix:
     dependencies:
@@ -1087,6 +1105,9 @@ importers:
       '@pablo-v/core':
         specifier: workspace:^
         version: link:../core
+      '@pablo-v/pixel-icons':
+        specifier: workspace:^
+        version: link:../pixel-icons
       '@pablo-v/tokens':
         specifier: workspace:^
         version: link:../tokens
@@ -1550,6 +1571,9 @@ importers:
         specifier: ^19.0.0
         version: 19.3.1
     devDependencies:
+      '@pablo-v/badge':
+        specifier: workspace:^
+        version: link:../badge
       '@pablo-v/checkbox':
         specifier: workspace:^
         version: link:../checkbox
@@ -1757,6 +1781,16 @@ importers:
       react:
         specifier: ^19.0.0
         version: 19.3.1
+    devDependencies:
+      '@pablo-v/badge':
+        specifier: workspace:^
+        version: link:../badge
+      '@pablo-v/checkbox':
+        specifier: workspace:^
+        version: link:../checkbox
+      '@pablo-v/pixel-icons':
+        specifier: workspace:^
+        version: link:../pixel-icons
 
 packages:
 

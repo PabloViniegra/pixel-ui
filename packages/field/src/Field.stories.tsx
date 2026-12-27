@@ -22,6 +22,7 @@ function Control(props: ComponentPropsWithRef<'input'>) {
         color: 'var(--pxl-fg)',
         outlineColor: `var(${invalid ? '--pxl-danger' : '--pxl-accent'})`,
         font: 'inherit',
+        fontSize: 'var(--pxl-text-sm)',
       }}
     />
   );

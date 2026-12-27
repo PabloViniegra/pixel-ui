@@ -3,8 +3,8 @@
   grid-auto-columns: minmax(15rem, 1fr);
   grid-auto-flow: column;
   gap: var(--pxl-space-3);
-  align-items: start;
   overflow-x: auto;
+  scrollbar-width: thin;
   font-family: var(--pxl-font-sans);
   font-size: var(--pxl-text-sm);
   color: var(--pxl-fg);
@@ -12,8 +12,10 @@
 
 .pxl-kanban__column {
   display: grid;
+  grid-template-rows: auto 1fr;
   gap: var(--pxl-space-2);
   padding: var(--pxl-space-2);
+  border-radius: var(--pxl-radius-lg);
   background: var(--pxl-bg-subtle);
   box-shadow: inset 0 0 0 1px var(--pxl-border);
 }
@@ -24,8 +26,9 @@
 
 .pxl-kanban__header {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  min-block-size: var(--pxl-size-xs);
   gap: var(--pxl-space-2);
   padding-inline: var(--pxl-space-1);
 }
@@ -35,8 +38,16 @@
 }
 
 .pxl-kanban__count {
-  font-family: var(--pxl-font-mono);
+  min-inline-size: 20px;
+  padding-inline: var(--pxl-space-1);
+  border-radius: var(--pxl-radius-sm);
+  background: var(--pxl-gray-200);
   color: var(--pxl-fg-muted);
+  font-family: var(--pxl-font-mono);
+  font-size: var(--pxl-text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  text-align: center;
 }
 
 .pxl-kanban__list {
@@ -50,6 +61,12 @@
   list-style: none;
 }
 
+/* An empty stage outlines the slot a card would take. */
+.pxl-kanban__list:empty {
+  border: 1px dashed var(--pxl-gray-500);
+  border-radius: var(--pxl-radius-md);
+}
+
 .pxl-kanban__card {
   position: relative;
   display: flex;
@@ -57,6 +74,7 @@
   gap: var(--pxl-space-1);
   padding: var(--pxl-space-2);
   padding-inline-start: var(--pxl-space-1);
+  border-radius: var(--pxl-radius-md);
   background: var(--pxl-bg);
   box-shadow: inset 0 0 0 1px var(--pxl-border);
   cursor: grab;
@@ -64,6 +82,14 @@
     background-color var(--pxl-dur-fast) linear,
     box-shadow var(--pxl-dur-fast) linear,
     opacity var(--pxl-dur-fast) linear;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pxl-kanban__card:not([data-grabbed]):hover {
+    box-shadow:
+      inset 0 0 0 1px var(--pxl-gray-500),
+      var(--pxl-shadow-sm);
+  }
 }
 
 /* A card moved by pointer or from its menu jumps to its new place; a brief accent shows where it
@@ -115,6 +141,7 @@
   block-size: 1.5rem;
   padding: 0;
   border: 0;
+  border-radius: var(--pxl-radius-sm);
   background: none;
   color: var(--pxl-fg-muted);
   cursor: grab;
@@ -169,6 +196,7 @@
   block-size: 1.5rem;
   padding: 0;
   border: 0;
+  border-radius: var(--pxl-radius-sm);
   background: none;
   color: var(--pxl-fg-muted);
   cursor: pointer;

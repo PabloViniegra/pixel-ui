@@ -4,7 +4,7 @@
   height: 1em;
   overflow: hidden;
   border-radius: var(--pxl-radius-md);
-  background: var(--pxl-gray-100);
+  background: var(--pxl-gray-200);
 }
 
 .pxl-skeleton[data-radius="sm"] {
@@ -20,7 +20,12 @@
   position: absolute;
   inset: 0;
   width: 40%;
-  background: linear-gradient(90deg, transparent, var(--pxl-gray-300), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--pxl-gray-500) 60%, transparent),
+    transparent
+  );
   animation: pxl-sweep var(--pxl-dur-loop-slow) var(--pxl-ease-in-out) infinite;
 }
 
